@@ -1,0 +1,154 @@
+{
+  "complete": true,
+  "errors": [],
+  "sha256": "a928e9ad7a1584736e3453a718724fd06fabed01f58a817de6c9af327be60eef",
+  "movieSHA256": "71db23fdaa511ce3f0a70337d2816354fc8f4f77e545c96c959990b18cd3a347",
+  "width": 96,
+  "height": 54,
+  "format": "RGB24, decoded MP4 minus source JPEG, 0–255, area+accurate_rnd+full_chroma_int",
+  "total": {
+    "start": 0,
+    "frames": 1440,
+    "meanErrorRGB": [
+      0.17626350308641975,
+      0.04485569915980796,
+      0.27968763395919066
+    ],
+    "meanAbsoluteError": 0.3912589395433242,
+    "worstFrameMeanAbsoluteError": 0.5753600823045267
+  },
+  "byShot": [
+    {
+      "start": 0,
+      "frames": 96,
+      "meanErrorRGB": [
+        0.12213059413580248,
+        0.044726964377572016,
+        0.2981811021090535
+      ],
+      "meanAbsoluteError": 0.4009954507458848,
+      "worstFrameMeanAbsoluteError": 0.47492283950617287
+    },
+    {
+      "start": 96,
+      "frames": 120,
+      "meanErrorRGB": [
+        0.08171778549382716,
+        0.05752314814814815,
+        0.3145045653292181
+      ],
+      "meanAbsoluteError": 0.3928990912208505,
+      "worstFrameMeanAbsoluteError": 0.45344650205761317
+    },
+    {
+      "start": 216,
+      "frames": 96,
+      "meanErrorRGB": [
+        0.19377330889917696,
+        0.07200842335390946,
+        0.3502162101337449
+      ],
+      "meanAbsoluteError": 0.3742953746570645,
+      "worstFrameMeanAbsoluteError": 0.4438014403292181
+    },
+    {
+      "start": 312,
+      "frames": 120,
+      "meanErrorRGB": [
+        0.17606095679012346,
+        0.04233699845679012,
+        0.3227928883744856
+      ],
+      "meanAbsoluteError": 0.43921574931412893,
+      "worstFrameMeanAbsoluteError": 0.5080375514403292
+    },
+    {
+      "start": 432,
+      "frames": 96,
+      "meanErrorRGB": [
+        0.07661193094135803,
+        0.04978459362139918,
+        0.2686933352623457
+      ],
+      "meanAbsoluteError": 0.3661345807613169,
+      "worstFrameMeanAbsoluteError": 0.4288837448559671
+    },
+    {
+      "start": 528,
+      "frames": 120,
+      "meanErrorRGB": [
+        0.20703285751028808,
+        0.08976015946502057,
+        0.3872492283950617
+      ],
+      "meanAbsoluteError": 0.4368982553155007,
+      "worstFrameMeanAbsoluteError": 0.5206404320987654
+    },
+    {
+      "start": 648,
+      "frames": 120,
+      "meanErrorRGB": [
+        0.20519225823045267,
+        0.045842978395061726,
+        0.33056520061728395
+      ],
+      "meanAbsoluteError": 0.43477151920438956,
+      "worstFrameMeanAbsoluteError": 0.5457818930041153
+    },
+    {
+      "start": 768,
+      "frames": 96,
+      "meanErrorRGB": [
+        0.1934497974537037,
+        0.033432195216049385,
+        0.31925355259773663
+      ],
+      "meanAbsoluteError": 0.4201763974622771,
+      "worstFrameMeanAbsoluteError": 0.501414609053498
+    },
+    {
+      "start": 864,
+      "frames": 120,
+      "meanErrorRGB": [
+        0.219921875,
+        0.042788708847736626,
+        0.28767521862139916
+      ],
+      "meanAbsoluteError": 0.4124957133058985,
+      "worstFrameMeanAbsoluteError": 0.5753600823045267
+    },
+    {
+      "start": 984,
+      "frames": 144,
+      "meanErrorRGB": [
+        0.21128445430384088,
+        0.033495156035665295,
+        0.20060924639917696
+      ],
+      "meanAbsoluteError": 0.3561193451360311,
+      "worstFrameMeanAbsoluteError": 0.42669753086419754
+    },
+    {
+      "start": 1128,
+      "frames": 120,
+      "meanErrorRGB": [
+        0.17895126028806585,
+        0.013961226851851851,
+        0.19547325102880658
+      ],
+      "meanAbsoluteError": 0.38290305641289435,
+      "worstFrameMeanAbsoluteError": 0.4521604938271605
+    },
+    {
+      "start": 1248,
+      "frames": 192,
+      "meanErrorRGB": [
+        0.20248199588477367,
+        0.028687025784465022,
+        0.18011549961419754
+      ],
+      "meanAbsoluteError": 0.3245620204260974,
+      "worstFrameMeanAbsoluteError": 0.3888888888888889
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "complete": true,
+  "errors": [],
+  "sha256": "c51eac7fa6f33d82e759cdcbd65ef4ad1974dc74e0da21aed216be1257271127",
+  "trackSHA256": "5293526ef434ebcdc9b1c2da4e238b1f728f4c68d5c75b22f4a4c68834155f2f",
+  "webmSHA256": "c4826e5de9622953810a45ecdafb7f006dc645ad07989c333f7252cb9b5f06c9",
+  "movieSHA256": "c6303d1e5b218b246f76f3cd107bd64f940226a43cb34ff22d7b8ef6ed641199",
+  "seconds": 12,
+  "frames": 360,
+  "fps": 30,
+  "ticks": 720,
+  "peak": 15.999999995644428,
+  "endSpeed": 10.29116676127856,
+  "meters": 170.39364912687807,
+  "cuts": [
+    0,
+    127,
+    193,
+    286
+  ],
+  "source": {
+    "bytes": 12049602,
+    "video": {
+      "codec_name": "vp9",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "360"
+    },
+    "audio": {
+      "codec_name": "opus",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "nb_read_frames": "601"
+    },
+    "duration": 12,
+    "minContrast": 188,
+    "minMotion": 3.006172839506173,
+    "jumps": [
+      31.35204475308642,
+      29.19097222222222,
+      24.33641975308642
+    ],
+    "samples": 576000,
+    "audioPeak": 0.5208740234375,
+    "stereoRMS": 0.03521573603556788,
+    "rms": [
+      0.05594692990704745,
+      0.0638459000135662,
+      0.07013892666644468,
+      0.06860129211900487,
+      0.07903438414532583,
+      0.07837440354516313,
+      0.07364058574637618,
+      0.07490223623451543,
+      0.07166493211211843,
+      0.08470093397265123,
+      0.07359342668717134,
+      0.05711632403988802
+    ]
+  },
+  "view": {
+    "bytes": 31348744,
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "360"
+    },
+    "audio": {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "nb_read_frames": "563"
+    },
+    "duration": 12,
+    "minContrast": 188,
+    "minMotion": 3.001929012345679,
+    "jumps": [
+      31.34934413580247,
+      29.19483024691358,
+      24.345293209876544
+    ],
+    "samples": 576000,
+    "audioPeak": 0.52008056640625,
+    "stereoRMS": 0.0348778275822956,
+    "rms": [
+      0.05577140555574227,
+      0.06343107603537737,
+      0.06970957608621879,
+      0.0680459106473406,
+      0.0785377523631904,
+      0.07782792704409268,
+      0.07310621233284645,
+      0.07442904355010882,
+      0.07116323031857452,
+      0.0842633685803494,
+      0.07324127401928013,
+      0.056830058147755956
+    ]
+  },
+  "scaledRGB": {
+    "width": 96,
+    "height": 54,
+    "mean": 0.251802912094193,
+    "worst": 0.34503600823045266
+  }
+}

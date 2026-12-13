@@ -1,0 +1,55 @@
+{
+  "build": "e97fafb5ac83f3c20b701eb9048f5d8afec12f7d28761ae1cd88736960f29c63",
+  "cases": [
+    "photo",
+    "cancel",
+    "720x1"
+  ],
+  "snow": true,
+  "renderer": "webgl2",
+  "fps": 30,
+  "results": [
+    {
+      "file": "native.jpg",
+      "bytes": 1308974,
+      "video": "mjpeg",
+      "width": 3840,
+      "height": 2160,
+      "frames": 1,
+      "contrast": 190,
+      "albumCopies": 1,
+      "albumIdentical": true,
+      "elapsedSeconds": 6.298
+    },
+    {
+      "cancelled": true,
+      "restored": true,
+      "elapsedSeconds": 6.374
+    },
+    {
+      "file": "720x1.webm",
+      "bytes": 421239,
+      "video": "vp9",
+      "width": 1280,
+      "height": 720,
+      "frames": 30,
+      "contrast": 190,
+      "seconds": 1,
+      "fps": 30,
+      "audio": "opus",
+      "audioFrames": 8000,
+      "audioPeak": 6781,
+      "meanStartEndDifference": 18.16015625,
+      "director": true,
+      "exportSeconds": 18.954,
+      "at": 5433.536010163174,
+      "restored": true,
+      "elapsedSeconds": 19.941
+    }
+  ],
+  "errors": [],
+  "complete": true,
+  "chromium": "159.0.8154.6",
+  "backend": "WebGL 2",
+  "gpu": "ANGLE (Mesa, llvmpipe (LLVM 21.1.8 256 bits), OpenGL 4.5)"
+}

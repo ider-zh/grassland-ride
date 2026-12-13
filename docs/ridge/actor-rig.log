@@ -1,0 +1,19 @@
+Set(9) {
+  'frost.glb+kite.glb',
+  'frost.glb+moon.glb',
+  'frost.glb+reed.glb',
+  'ember.glb+kite.glb',
+  'ember.glb+moon.glb',
+  'ember.glb+reed.glb',
+  'ink.glb+kite.glb',
+  'ink.glb+moon.glb',
+  'ink.glb+reed.glb'
+} {
+  maxGap: 0.06861429519148704,
+  correction: 0.0676492093984052,
+  drift: 0,
+  contacts: 971,
+  penetration: 0,
+  blends: 278,
+  strides: [ 'Idle', 'Walk', 'Trot', 'Gallop', 'Sprint' ]
+}

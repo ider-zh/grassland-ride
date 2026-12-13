@@ -1,0 +1,206 @@
+[
+  {
+    "file": "frost.glb",
+    "role": "horse",
+    "bytes": 5623576,
+    "joints": 31,
+    "meshes": 4,
+    "clips": [
+      {
+        "name": "Idle",
+        "duration": 4
+      },
+      {
+        "name": "Salute",
+        "duration": 2.5
+      },
+      {
+        "name": "Walk",
+        "duration": 1.0972130298614502
+      },
+      {
+        "name": "Trot",
+        "duration": 0.7135721445083618
+      },
+      {
+        "name": "Gallop",
+        "duration": 0.5864414572715759
+      },
+      {
+        "name": "Sprint",
+        "duration": 0.5232862234115601
+      }
+    ],
+    "vertices": 75299
+  },
+  {
+    "file": "kite.glb",
+    "role": "rider",
+    "bytes": 3235492,
+    "joints": 11,
+    "meshes": 7,
+    "clips": [
+      {
+        "name": "Idle",
+        "duration": 4
+      },
+      {
+        "name": "Salute",
+        "duration": 2.5
+      },
+      {
+        "name": "Walk",
+        "duration": 1.0972130298614502
+      },
+      {
+        "name": "Trot",
+        "duration": 0.7135721445083618
+      },
+      {
+        "name": "Gallop",
+        "duration": 0.5864414572715759
+      },
+      {
+        "name": "Sprint",
+        "duration": 0.5232862234115601
+      }
+    ],
+    "vertices": 38025
+  },
+  {
+    "file": "ember.glb",
+    "role": "horse",
+    "bytes": 5624012,
+    "joints": 31,
+    "meshes": 4,
+    "clips": [
+      {
+        "name": "Idle",
+        "duration": 4
+      },
+      {
+        "name": "Salute",
+        "duration": 2.5
+      },
+      {
+        "name": "Walk",
+        "duration": 1.0339123010635376
+      },
+      {
+        "name": "Trot",
+        "duration": 0.6724045276641846
+      },
+      {
+        "name": "Gallop",
+        "duration": 0.5526083111763
+      },
+      {
+        "name": "Sprint",
+        "duration": 0.49309664964675903
+      }
+    ],
+    "vertices": 75299
+  },
+  {
+    "file": "moon.glb",
+    "role": "rider",
+    "bytes": 2982048,
+    "joints": 11,
+    "meshes": 7,
+    "clips": [
+      {
+        "name": "Idle",
+        "duration": 4
+      },
+      {
+        "name": "Salute",
+        "duration": 2.5
+      },
+      {
+        "name": "Walk",
+        "duration": 1.0339123010635376
+      },
+      {
+        "name": "Trot",
+        "duration": 0.6724045276641846
+      },
+      {
+        "name": "Gallop",
+        "duration": 0.5526083111763
+      },
+      {
+        "name": "Sprint",
+        "duration": 0.49309664964675903
+      }
+    ],
+    "vertices": 34548
+  },
+  {
+    "file": "ink.glb",
+    "role": "horse",
+    "bytes": 5624116,
+    "joints": 31,
+    "meshes": 4,
+    "clips": [
+      {
+        "name": "Idle",
+        "duration": 4
+      },
+      {
+        "name": "Salute",
+        "duration": 2.5
+      },
+      {
+        "name": "Walk",
+        "duration": 1.0646226406097412
+      },
+      {
+        "name": "Trot",
+        "duration": 0.6923769116401672
+      },
+      {
+        "name": "Gallop",
+        "duration": 0.5690224170684814
+      },
+      {
+        "name": "Sprint",
+        "duration": 0.5077430605888367
+      }
+    ],
+    "vertices": 75299
+  },
+  {
+    "file": "reed.glb",
+    "role": "rider",
+    "bytes": 3081784,
+    "joints": 11,
+    "meshes": 7,
+    "clips": [
+      {
+        "name": "Idle",
+        "duration": 4
+      },
+      {
+        "name": "Salute",
+        "duration": 2.5
+      },
+      {
+        "name": "Walk",
+        "duration": 1.0646226406097412
+      },
+      {
+        "name": "Trot",
+        "duration": 0.6923769116401672
+      },
+      {
+        "name": "Gallop",
+        "duration": 0.5690224170684814
+      },
+      {
+        "name": "Sprint",
+        "duration": 0.5077430605888367
+      }
+    ],
+    "vertices": 36058
+  }
+]

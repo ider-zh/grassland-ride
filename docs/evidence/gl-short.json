@@ -1,0 +1,36 @@
+{
+  "build": "4dfb75faf0567af56c9fa3296c890cf50b7a4b5f62f10d09c3e5df3a819f6b20",
+  "cases": [
+    "2160x1"
+  ],
+  "snow": true,
+  "renderer": "webgl2",
+  "fps": 24,
+  "results": [
+    {
+      "file": "2160x1.webm",
+      "bytes": 2399239,
+      "video": "vp9",
+      "width": 3840,
+      "height": 2160,
+      "frames": 24,
+      "contrast": 190,
+      "seconds": 1,
+      "fps": 24,
+      "audio": "opus",
+      "audioFrames": 8000,
+      "audioPeak": 4464,
+      "meanStartEndDifference": 17.9296875,
+      "director": true,
+      "exportSeconds": 28.066,
+      "at": 5433.405098778652,
+      "restored": true,
+      "elapsedSeconds": 29.674
+    }
+  ],
+  "errors": [],
+  "complete": true,
+  "chromium": "159.0.8154.6",
+  "backend": "WebGL 2",
+  "gpu": "ANGLE (Mesa, llvmpipe (LLVM 21.1.8 256 bits), OpenGL 4.5)"
+}

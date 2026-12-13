@@ -1,0 +1,317 @@
+
+> snowline-meadows@2.0.0 build
+> npm run check && vite build && node tools/standalone.mjs && node tools/verify-assets.mjs
+
+
+> snowline-meadows@2.0.0 check
+> npm run typecheck && node --import tsx --test tests/*.test.js && node --import tsx tools/test-stride.js
+
+
+> snowline-meadows@2.0.0 typecheck
+> node tools/type-coverage.mjs && tsc --noEmit
+
+Strict TypeScript scope: all 68 source modules
+TAP version 13
+# Subtest: weather changes continuously along the trail and can be overridden
+ok 1 - weather changes continuously along the trail and can be overridden
+  ---
+  duration_ms: 53.016905
+  type: 'test'
+  ...
+# Subtest: feeding reaches the ground and can be interrupted throughout the cycle
+ok 2 - feeding reaches the ground and can be interrupted throughout the cycle
+  ---
+  duration_ms: 156.90564
+  type: 'test'
+  ...
+# Subtest: wildlife stays within fixed instance budgets through chapter changes and rewinds
+ok 3 - wildlife stays within fixed instance budgets through chapter changes and rewinds
+  ---
+  duration_ms: 85.286066
+  type: 'test'
+  ...
+# Subtest: sky preserves bound linear colors across storms, night and replay
+ok 4 - sky preserves bound linear colors across storms, night and replay
+  ---
+  duration_ms: 9.751372
+  type: 'test'
+  ...
+# Subtest: all active shadow maps contain their overlapping camera slices
+ok 5 - all active shadow maps contain their overlapping camera slices
+  ---
+  duration_ms: 15.854695
+  type: 'test'
+  ...
+# Subtest: reset clears the particle queue and replays identical seeded leaf and spray geometry
+ok 6 - reset clears the particle queue and replays identical seeded leaf and spray geometry
+  ---
+  duration_ms: 121.844316
+  type: 'test'
+  ...
+# Subtest: 180-second buffer is bounded and rejected files leave the previous timeline intact
+ok 7 - 180-second buffer is bounded and rejected files leave the previous timeline intact
+  ---
+  duration_ms: 79.304478
+  type: 'test'
+  ...
+# Subtest: angle and gait wrap correctly, teleports cut instantly
+ok 8 - angle and gait wrap correctly, teleports cut instantly
+  ---
+  duration_ms: 1.230223
+  type: 'test'
+  ...
+# Subtest: 60 Hz recording preserves three minutes including the exact last tick
+ok 9 - 60 Hz recording preserves three minutes including the exact last tick
+  ---
+  duration_ms: 176.605968
+  type: 'test'
+  ...
+# Subtest: a clock edit across midnight follows the shorter direction
+ok 10 - a clock edit across midnight follows the shorter direction
+  ---
+  duration_ms: 0.367556
+  type: 'test'
+  ...
+# Subtest: a fast camera cut preserves the old framing right until the new shot
+ok 11 - a fast camera cut preserves the old framing right until the new shot
+  ---
+  duration_ms: 2.54004
+  type: 'test'
+  ...
+# Subtest: legacy snow pass recordings follow the raised ridge, new takes stay unchanged
+ok 12 - legacy snow pass recordings follow the raised ridge, new takes stay unchanged
+  ---
+  duration_ms: 25.778602
+  type: 'test'
+  ...
+# Subtest: sprint tapes accept Ember at 17.2 m/s, sample the speed ramp, and reject impossible speeds
+ok 13 - sprint tapes accept Ember at 17.2 m/s, sample the speed ramp, and reject impossible speeds
+  ---
+  duration_ms: 1.082153
+  type: 'test'
+  ...
+# Subtest: reins stay in hand when stopping, saluting, patting and galloping
+ok 14 - reins stay in hand when stopping, saluting, patting and galloping
+  ---
+  duration_ms: 371.050462
+  type: 'test'
+  ...
+# Subtest: a rider can reach the end of all nine chapters at all four speeds
+ok 15 - a rider can reach the end of all nine chapters at all four speeds
+  ---
+  duration_ms: 2090.808268
+  type: 'test'
+  ...
+# Subtest: only shallow crossings interrupt the main trail
+ok 16 - only shallow crossings interrupt the main trail
+  ---
+  duration_ms: 23.404721
+  type: 'test'
+  ...
+# Subtest: manual steering supports a turn in place, leaving the road and returning to it
+ok 17 - manual steering supports a turn in place, leaving the road and returning to it
+  ---
+  duration_ms: 2.105841
+  type: 'test'
+  ...
+# Subtest: each chapter has a continuous side loop beyond the old boundary
+ok 18 - each chapter has a continuous side loop beyond the old boundary
+  ---
+  duration_ms: 15.52096
+  type: 'test'
+  ...
+# Subtest: a continuous high ridge runs above two valleys between the pass and lake
+ok 19 - a continuous high ridge runs above two valleys between the pass and lake
+  ---
+  duration_ms: 10.885219
+  type: 'test'
+  ...
+# Subtest: the bell overlook is connected to both ends of the crest and riders cannot leave the cliff edge
+ok 20 - the bell overlook is connected to both ends of the crest and riders cannot leave the cliff edge
+  ---
+  duration_ms: 11.192093
+  type: 'test'
+  ...
+# Subtest: the guided spur passes the bells and rejoins the same crest without a cut
+ok 21 - the guided spur passes the bells and rejoins the same crest without a cut
+  ---
+  duration_ms: 169.613995
+  type: 'test'
+  ...
+# Subtest: the 60-second edit includes all nine landscapes and a full five-second ridge shot
+ok 22 - the 60-second edit includes all nine landscapes and a full five-second ridge shot
+  ---
+  duration_ms: 15.248151
+  type: 'test'
+  ...
+# Subtest: the eastern shoulder meets the cloud layer below the descent with no exposed distant plateau
+ok 23 - the eastern shoulder meets the cloud layer below the descent with no exposed distant plateau
+  ---
+  duration_ms: 9.308357
+  type: 'test'
+  ...
+# Subtest: the mountain sequence follows one branch continuously, meeting the chimes and reaching the lake
+ok 24 - the mountain sequence follows one branch continuously, meeting the chimes and reaching the lake
+  ---
+  duration_ms: 46.388192
+  type: 'test'
+  ...
+# Subtest: the same input produces the same 60Hz clock at 24, 30, 60 and 144 Hz
+ok 25 - the same input produces the same 60Hz clock at 24, 30, 60 and 144 Hz
+  ---
+  duration_ms: 15.672666
+  type: 'test'
+  ...
+# Subtest: auto quality is bounded and recovers after sustained improvements
+ok 26 - auto quality is bounded and recovers after sustained improvements
+  ---
+  duration_ms: 3.238489
+  type: 'test'
+  ...
+# Subtest: a single scene cut is ignored, sustained stalls reduce load within two frames
+ok 27 - a single scene cut is ignored, sustained stalls reduce load within two frames
+  ---
+  duration_ms: 0.593387
+  type: 'test'
+  ...
+# Subtest: fast run stays at the former speed and a tap gives Frost a short, faster stride
+ok 28 - fast run stays at the former speed and a tap gives Frost a short, faster stride
+  ---
+  duration_ms: 16.554371
+  type: 'test'
+  ...
+# Subtest: an early double press costs nothing, only the last part of a stride can queue another charge
+ok 29 - an early double press costs nothing, only the last part of a stride can queue another charge
+  ---
+  duration_ms: 36.647625
+  type: 'test'
+  ...
+# Subtest: each horse has a distinct burst and recovers a spent charge after a short rest
+ok 30 - each horse has a distinct burst and recovers a spent charge after a short rest
+  ---
+  duration_ms: 77.694299
+  type: 'test'
+  ...
+# Subtest: slowing down and meeting an obstacle both clear the pending sprint
+ok 31 - slowing down and meeting an obstacle both clear the pending sprint
+  ---
+  duration_ms: 22.785528
+  type: 'test'
+  ...
+# Subtest: continuing a ride preserves a pending sprint, changing horse cannot reset energy
+ok 32 - continuing a ride preserves a pending sprint, changing horse cannot reset energy
+  ---
+  duration_ms: 4.925189
+  type: 'test'
+  ...
+# Subtest: extended sprinting still responds to steering and cannot skip a thin collision
+ok 33 - extended sprinting still responds to steering and cannot skip a thin collision
+  ---
+  duration_ms: 3.571643
+  type: 'test'
+  ...
+# Subtest: at full speed all three mounts lengthen their stride and increase cadence without slipping
+ok 34 - at full speed all three mounts lengthen their stride and increase cadence without slipping
+  ---
+  duration_ms: 173.048761
+  type: 'test'
+  ...
+# Ridge surface samples 6534 maximum error in metres 0.015776456885852497
+# Subtest: generated scenery keeps all nine paths open and within the tile budget
+ok 35 - generated scenery keeps all nine paths open and within the tile budget
+  ---
+  duration_ms: 6064.214058
+  type: 'test'
+  ...
+# Subtest: calling the dog changes its path, stoking brightens the fire and both can be restored
+ok 36 - calling the dog changes its path, stoking brightens the fire and both can be restored
+  ---
+  duration_ms: 146.147653
+  type: 'test'
+  ...
+# Subtest: bird and herd responses depend on speed and replay deterministically
+ok 37 - bird and herd responses depend on speed and replay deterministically
+  ---
+  duration_ms: 145.040967
+  type: 'test'
+  ...
+# Subtest: the listener follows a parented camera in absolute world coordinates
+ok 38 - the listener follows a parented camera in absolute world coordinates
+  ---
+  duration_ms: 1.250239
+  type: 'test'
+  ...
+# Subtest: the upper meadow and wooded side trails have resident animals
+ok 39 - the upper meadow and wooded side trails have resident animals
+  ---
+  duration_ms: 4.020952
+  type: 'test'
+  ...
+# Subtest: trampled grass springs back, resets on seek and clears for replay
+ok 40 - trampled grass springs back, resets on seek and clears for replay
+  ---
+  duration_ms: 18.372938
+  type: 'test'
+  ...
+# Subtest: the bell overlook stays on solid ground in reverse views and is released after the lake
+ok 41 - the bell overlook stays on solid ground in reverse views and is released after the lake
+  ---
+  duration_ms: 629.402355
+  type: 'test'
+  ...
+# Subtest: rendered terrain and hoof contact elevation agree along both sides of the climb
+ok 42 - rendered terrain and hoof contact elevation agree along both sides of the climb
+  ---
+  duration_ms: 3816.350706
+  type: 'test'
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11736.463272
+{
+  steps: 185375,
+  contacts: 14889,
+  ridgeSteps: 72513,
+  sprintSteps: 34573,
+  sprintContacts: 3463,
+  drift: 0,
+  lateral: 0.18920267337935698,
+  loaded: 4.125296124944538,
+  folded: 114.59155902616472
+}
+vite v6.4.6 building for production...
+transforming...
+✓ 85 modules transformed.
+rendering chunks...
+computing gzip size...
+../dist/shell.html                     19.10 kB │ gzip:   7.39 kB
+../dist/assets/moon-DtEW-rKF.glb    2,982.05 kB
+../dist/assets/reed-CRmxGHG-.glb    3,081.78 kB
+../dist/assets/kite-CLpUdxOK.glb    3,235.49 kB
+../dist/assets/frost-BmoOYM_g.glb   5,623.58 kB
+../dist/assets/ember-BYCkliWO.glb   5,624.01 kB
+../dist/assets/ink-C1KK5BMf.glb     5,624.12 kB
+../dist/assets/shell-DokYM5yK.css      11.51 kB │ gzip:   3.69 kB
+../dist/assets/samples-CJIZhaM1.js    333.80 kB │ gzip: 244.95 kB
+../dist/assets/shell-v665W0Ei.js      340.53 kB │ gzip: 140.18 kB
+../dist/assets/three-CucImjZl.js      565.70 kB │ gzip: 142.48 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.73s
+风过雪岭.html 36164508
+frost.glb 5623576 6cf63787f7b05d5611d72ee036fcb54ea9236533ac3d3ae6b69e8faaf00c7ff4
+kite.glb 3235492 b3bb0fcaa40cc88edef382aed159ec31039b2db6deb57c1929064dce4160e8a4
+ember.glb 5624012 26b579f17bb6c35378174c93aa5e5713c96547156e2e80dd73eb9cc46c0f100c
+moon.glb 2982048 98a10362c4ab09c1ed0b11cad5d3d3fc2b0bd5a0d17386256be554cab649894b
+ink.glb 5624116 6c8bdeda4327173fc235a576942533a3114ce3cc6b5a09ae3a4dc8d2798a96b4
+reed.glb 3081784 2462d97f6562340b7c39ab09a0cc8a13135f4653e281b8933dd6460f4838a144
+Verified both packages. Offline SHA-256 c51eac7fa6f33d82e759cdcbd65ef4ad1974dc74e0da21aed216be1257271127

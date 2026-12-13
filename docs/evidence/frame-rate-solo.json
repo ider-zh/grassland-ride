@@ -1,0 +1,149 @@
+{
+  "complete": true,
+  "sha256": "e97fafb5ac83f3c20b701eb9048f5d8afec12f7d28761ae1cd88736960f29c63",
+  "cpu": "Intel(R) Core(TM) i7-5820K CPU @ 3.30GHz",
+  "platform": "linux",
+  "browser": "159.0.8154.6",
+  "requested": "webgl2",
+  "viewport": {
+    "width": 812,
+    "height": 480
+  },
+  "dpr": 1,
+  "warmup": 6,
+  "duration": 18,
+  "results": [
+    {
+      "scene": "风起牧场",
+      "requestedTier": "自动",
+      "actualTier": "流畅",
+      "backend": "WebGL 2",
+      "quality": 0,
+      "width": 446,
+      "height": 264,
+      "startS": 38.03587644356997,
+      "endS": 117.45096363750304,
+      "simulationSeconds": 10.816666666667007,
+      "frames": 57,
+      "seconds": 18.3,
+      "fps": 3.11,
+      "meanMs": 321.04,
+      "p50Ms": 283.3,
+      "p95Ms": 400,
+      "maxMs": 1133.3,
+      "callbacks": {
+        "frames": 57,
+        "seconds": 18.3,
+        "fps": 3.11,
+        "meanMs": 321.04,
+        "p50Ms": 283.3,
+        "p95Ms": 400,
+        "maxMs": 1133.3
+      },
+      "transitions": [
+        {
+          "afterMs": 0,
+          "width": 633,
+          "height": 374,
+          "quality": 0
+        },
+        {
+          "afterMs": 1183,
+          "width": 446,
+          "height": 264,
+          "quality": 0
+        }
+      ]
+    },
+    {
+      "scene": "白桦溪谷",
+      "requestedTier": "自动",
+      "actualTier": "流畅",
+      "backend": "WebGL 2",
+      "quality": 0,
+      "width": 446,
+      "height": 264,
+      "startS": 2099.8539211519324,
+      "endS": 2162.9004917588104,
+      "simulationSeconds": 9.49999999999946,
+      "frames": 50,
+      "seconds": 18.23,
+      "fps": 2.74,
+      "meanMs": 364.65,
+      "p50Ms": 366.7,
+      "p95Ms": 400,
+      "maxMs": 1033.4,
+      "callbacks": {
+        "frames": 50,
+        "seconds": 18.23,
+        "fps": 2.74,
+        "meanMs": 364.65,
+        "p50Ms": 366.7,
+        "p95Ms": 400,
+        "maxMs": 1033.4
+      },
+      "transitions": [
+        {
+          "afterMs": 0,
+          "width": 633,
+          "height": 374,
+          "quality": 0
+        },
+        {
+          "afterMs": 2000,
+          "width": 446,
+          "height": 264,
+          "quality": 0
+        }
+      ]
+    },
+    {
+      "scene": "镜湖",
+      "requestedTier": "自动",
+      "actualTier": "流畅",
+      "backend": "WebGL 2",
+      "quality": 0,
+      "width": 446,
+      "height": 264,
+      "startS": 6777.592237135675,
+      "endS": 6873.27858077871,
+      "simulationSeconds": 13.033333333332592,
+      "frames": 66,
+      "seconds": 18.17,
+      "fps": 3.63,
+      "meanMs": 275.24,
+      "p50Ms": 283.3,
+      "p95Ms": 300,
+      "maxMs": 316.7,
+      "callbacks": {
+        "frames": 66,
+        "seconds": 18.17,
+        "fps": 3.63,
+        "meanMs": 275.24,
+        "p50Ms": 283.3,
+        "p95Ms": 300,
+        "maxMs": 316.7
+      },
+      "transitions": [
+        {
+          "afterMs": 0,
+          "width": 633,
+          "height": 374,
+          "quality": 0
+        },
+        {
+          "afterMs": 1517,
+          "width": 446,
+          "height": 264,
+          "quality": 0
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "device": {
+    "backend": "WebGL 2",
+    "gpu": "ANGLE (Mesa, llvmpipe (LLVM 21.1.8 256 bits), OpenGL 4.5)",
+    "vendor": "Google Inc. (Mesa)"
+  }
+}

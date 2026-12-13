@@ -1,0 +1,79 @@
+{
+  "build": "a928e9ad7a1584736e3453a718724fd06fabed01f58a817de6c9af327be60eef",
+  "cases": [
+    "photo",
+    "cancel",
+    "720x1",
+    "1080x1"
+  ],
+  "snow": false,
+  "ridge": true,
+  "station": 6042,
+  "hour": 18.12,
+  "renderer": "webgl2",
+  "fps": 30,
+  "results": [
+    {
+      "file": "native.jpg",
+      "bytes": 1389385,
+      "video": "mjpeg",
+      "width": 3840,
+      "height": 2160,
+      "frames": 1,
+      "contrast": 208,
+      "albumCopies": 1,
+      "albumIdentical": true,
+      "elapsedSeconds": 5.204
+    },
+    {
+      "cancelled": true,
+      "restored": true,
+      "elapsedSeconds": 5.667
+    },
+    {
+      "file": "720x1.webm",
+      "bytes": 490581,
+      "video": "vp9",
+      "width": 1280,
+      "height": 720,
+      "frames": 30,
+      "contrast": 180,
+      "seconds": 1,
+      "fps": 30,
+      "audio": "opus",
+      "audioFrames": 8000,
+      "audioPeak": 3757,
+      "meanStartEndDifference": 16.139322916666668,
+      "director": true,
+      "exportSeconds": 17.186,
+      "at": 6049.298284090915,
+      "restored": true,
+      "elapsedSeconds": 18.3
+    },
+    {
+      "file": "1080x1.webm",
+      "bytes": 982628,
+      "video": "vp9",
+      "width": 1920,
+      "height": 1080,
+      "frames": 30,
+      "contrast": 179,
+      "seconds": 1,
+      "fps": 30,
+      "audio": "opus",
+      "audioFrames": 8000,
+      "audioPeak": 3706,
+      "meanStartEndDifference": 16.466145833333332,
+      "director": true,
+      "exportSeconds": 24.72,
+      "at": 6049.368598929121,
+      "restored": true,
+      "elapsedSeconds": 26.267
+    }
+  ],
+  "errors": [],
+  "complete": true,
+  "chromium": "159.0.8154.6",
+  "backend": "WebGL 2",
+  "gpu": "ANGLE (Mesa, llvmpipe (LLVM 21.1.8 256 bits), OpenGL 4.5)"
+}

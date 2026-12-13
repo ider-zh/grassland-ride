@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>风过雪岭 · 草原骑行</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMxOTJlMmUiLz48cGF0aCBkPSJNMjQgMyA0NSAyNCAyNCA0NSAzIDI0WiBNOCAyOCAxOSAxNSAyNCAyMiAyOSAxMyA0MCAyNiBNMTMgMzBxNi00IDExIDB0MTEgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjdkNDk0IiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4="><title>风过雪岭 · 远行 2.0</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#747e6f;color:#fff9e7;font-family:"Microsoft YaHei",sans-serif}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 #hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#182c364a,transparent 17%,transparent 76%,#1d251d63);text-shadow:0 1px 6px #272b2780}
@@ -8,15 +8,148 @@ footer{bottom:5.2%;left:3.6%;display:flex;align-items:center;gap:15px}.stroke{wi
 #info{right:3.6%;bottom:5.2%;font-size:11px;display:flex;gap:14px;align-items:center;color:#f7eed9}kbd{font:11px Georgia,sans-serif;border:1px solid #fff1d874;padding:2px 4px;border-radius:3px;margin-right:3px}
 #message{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}#msgCard{padding:19px 28px;border:1px solid #f3dca65e;background:#23302bd9;border-radius:6px;line-height:1.8;max-width:85vw}#msgCard[hidden]{display:none}#msgCard button{margin-top:9px}#touch{bottom:13%;left:3.6%;right:3.6%;display:none;justify-content:space-between}#touch button{font-size:19px;min-width:43px;touch-action:none}
 @media(pointer:coarse){#touch{display:flex}#info{display:none}}@media(max-width:700px){header svg{width:33px}header{gap:7px}header small{font-size:7px}#info{display:none}nav{gap:4px}nav button{padding:5px}#時{display:none}}
-</style></head><body>
+#hud{background:linear-gradient(180deg,#0d232e75,transparent 21%,transparent 72%,#111c1e99);transition:opacity .45s}
+header,nav{top:4.2%}header,footer,#sequence{left:4%}nav,#info{right:4%}
+header svg{width:40px;height:40px}header small{font-size:8px;letter-spacing:.32em}
+h1{font-size:clamp(19px,2.1vw,32px);font-weight:500;letter-spacing:.21em}
+nav button,#clean{display:flex;align-items:center;justify-content:center;width:37px;height:37px;border-radius:50%;background:#17282657;border:1px solid #fff8}
+nav #mode,nav #timeBtn{width:auto;border-radius:22px;padding:0 17px;letter-spacing:.1em;font-size:13px}
+nav #mode{background:#fff7de;color:#24322e;border:none;font-weight:600;order:5;margin-left:6px}
+nav button:hover,nav #mode:hover{background:#ffe6aa;color:#172826}
+#sequence,#filmHint{display:none}
+.film footer,.film #info,.film #timeBtn,body:not(.film) #replay{display:none}
+.film #sequence{position:absolute;bottom:5%;display:flex;align-items:center;gap:14px;right:4%;font:14px Georgia,serif}
+#number{font:italic 24px Georgia,serif;color:#ffe1a1}
+#chapter{font:18px "STKaiti","KaiTi",serif;letter-spacing:.2em}
+#track{flex:1;background:#ffffff50;height:2px;position:relative;margin:0 7px}
+#bar{position:absolute;inset:0;transform-origin:left;background:#ffe2a3}
+#track i{position:absolute;top:-1.5px;transform:rotate(45deg);width:5px;height:5px;background:#ffe6b9}
+#elapsed{font-variant-numeric:tabular-nums;letter-spacing:.07em}
+#elapsed:after{content:"  /  01:00";white-space:pre;color:#fffa}
+.clean #hud{opacity:0;pointer-events:none}.clean #hud button{pointer-events:none}
+.film #filmHint{display:block;position:absolute;top:5%;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.15em;animation:fade 1s 4s forwards}
+@keyframes fade{to{opacity:0}}
+#msgCard{border-radius:14px;backdrop-filter:blur(16px);padding:28px 44px;letter-spacing:.17em}
+#resume{border-radius:24px;padding:9px 20px}
+@media(max-width:850px){.film #filmHint,#clean,nav #replay{display:none}nav button{width:32px;height:32px}nav #mode,nav #timeBtn{padding:0 10px;font-size:11px}header small{display:none}header{gap:5px}header svg{width:28px}#sequence{gap:8px}}
+@media(max-width:460px){header svg,nav #timeBtn{display:none}h1{font-size:17px}.film #sequence{gap:7px;font-size:11px}#number{font-size:18px}#chapter{font-size:14px}#touch{bottom:16%}}
+
+#castBtn{width:auto;border-radius:22px;gap:8px;padding:0 14px;font-size:13px}
+#castBtn svg{color:#ffe7aa}
+#wardrobe{pointer-events:auto;position:absolute;left:4%;top:50%;transform:translateY(-46%);width:min(318px,31vw);padding:22px;background:linear-gradient(135deg,#15262df5,#112327db);border:1px solid #ecdcaa52;box-shadow:0 16px 52px #0003;border-radius:17px;backdrop-filter:blur(16px)}
+#wardrobe h2{font:22px serif;letter-spacing:.15em}
+#wardrobe h3{margin:20px 0 8px;font-size:12px;font-weight:400;color:#f3d298;letter-spacing:.2em}
+#wardrobe h3 span{float:right;font-size:11px;color:#e8e6d8ad;letter-spacing:.05em}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.choices button{padding:12px 0 10px;border-radius:9px;border-color:#ffffff20;background:#ffffff08}
+.choices button[aria-pressed=true]{background:#dbb26e25;border-color:#f5d18e}
+.choices i{display:block;margin:0 auto 8px;width:24px;height:24px;transform:rotate(45deg);border:1px solid #ffffff70;border-radius:45% 15%;background:linear-gradient(90deg,var(--base) 60%,var(--edge) 60%)}
+.choices b{display:block;font:16px serif;letter-spacing:.08em}
+.choices small{display:block;font:10px sans-serif;color:#ffffffa8;margin-top:5px}
+#focus{margin-top:12px;width:100%;border-radius:20px;color:#ffe2ab}#actions{display:flex;gap:8px;margin-top:8px}#actions button{padding:9px 4px;border-radius:20px;flex:1;font-size:12px}#done{background:#fff0c9;color:#1d2c30}
+body:has(#wardrobe:not([hidden])) :is(footer,#info,#touch){display:none}
+@media(max-width:970px){#wardrobe{padding:14px}#castName,.film #filmHint{display:none}#castBtn{padding:0;width:32px}}
+@media(max-aspect-ratio:116/100){#wardrobe{top:auto;bottom:2%;left:50%;transform:translateX(-50%);width:min(94vw,420px);padding:12px}#wardrobe h2,.choices small{display:none}#wardrobe h3{margin:5px 0}.choices button{padding:8px 0}.choices b,.choices i{display:inline-block;vertical-align:middle}.choices i{width:14px;height:14px;margin:0 8px 0 0}#actions{margin-top:9px}}
+@media(max-height:540px){#wardrobe h2,.choices small{display:none}#wardrobe h3{margin:6px 0}.choices button{padding:5px 0}.choices i{width:12px;height:12px}#actions{margin-top:7px}}
+</style><link rel="stylesheet" href="./interface.css"></head><body class="film">
 <canvas id="view" aria-label="可以拖动环视的第三人称草原骑行场景"></canvas>
 <div id="hud"><header><svg viewBox="0 0 48 48" fill="none" stroke="#fce8b4" stroke-width="1.45"><path d="M24 2 46 24 24 46 2 24Z"/><path d="m7 28 11-13 5 7 6-10 12 16M15 24l4-4 3 4m4-6 3 2 2-3M13 30q8-5 14 0t10 0m-18 5q5-3 10 0"/></svg><div><h1>风过雪岭</h1><small>SNOWLINE MEADOWS</small></div></header>
-<nav><button id="timeBtn" title="跳到下一时段（T）" aria-label="跳到下一时段"><span id="時">清晨</span><span id="clock">07:20</span></button>
+<section id="sequence"><span id="number"></span> <span id="chapter"></span><div id="track"><div id="bar"></div></div><span id="elapsed"></span></section>
+<div id="filmHint">B 选择人马 · F 致意 · G 拍颈</div><aside id="wardrobe" hidden>
+<h2>人马行装</h2>
+<h3>坐骑 <span>1 切换</span></h3><div class="choices" id="horses"></div>
+<h3>骑手 <span>2 切换</span></h3><div class="choices" id="riders"></div>
+<button id="focus">鬃毛特写 · J</button><div id="actions"><button id="greet">致意 · F</button><button id="pat">拍颈 · G</button><button id="done">返回骑行</button></div>
+</aside>
+<div id="trail"><button data-page="map" id="location"></button><b id="guide"></b></div><div id="sign"></div>
+<button id="ridgeFork" hidden aria-pressed="false"></button>
+<div id="hearth" hidden><button id="stoke">添柴 · E</button><button id="whistle">唤犬 · L</button><button id="dawn">歇至天明 · N</button></div>
+<div id="tools"><button id="lens">随行</button><button id="photo">摄影</button><button data-page="map">行记</button></div>
+<nav><button id="castBtn" title="选择坐骑和骑手（B）" aria-label="选择坐骑和骑手" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 21c1-5 5-6 6-10l-7 4-3-3 5-7 1-4 4 3c8 1 9 10 9 17zM7 9l2-1m4-4 4 5 1 6"/></svg><span id="castName"></span></button><button id="mode" title="接管或重播序章（C）">接管骑行</button><button id="replay" title="从头播放" aria-label="从头播放"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg></button><button id="clean" title="隐藏界面（H 或双击恢复）" aria-label="隐藏界面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="timeBtn" title="跳到下一时段（T）" aria-label="跳到下一时段"><span id="時">清晨</span><span id="clock">07:20</span></button>
 <button id="audioBtn" title="开启环境声（M）" aria-label="开启环境声"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="soundMark" d="m16 9 6 6m0-6-6 6"/></svg></button>
 <button id="pauseBtn" title="暂停或继续（空格）" aria-label="暂停或继续"><svg viewBox="0 0 24 24" fill="currentColor"><path id="pauseMark" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button></nav>
-<footer><div><div class="label">步态</div><div class="large"><span id="gait">慢步</span><span id="marks"><i></i><i></i><i></i></span></div></div><div class="stroke"></div><div><div class="label">行程</div><div class="large"><span id="distance">0</span> <span class="small" id="unit">m</span></div></div></footer>
-<div id="info"><span><kbd>W</kbd><kbd>S</kbd> 变速</span><span><kbd>A</kbd><kbd>D</kbd> 微调方向</span><span>拖动环视 · 滚轮调距</span></div>
+<footer>
+  <button id="spur" type="button" aria-keyshortcuts="Shift" title="点按 Shift 冲刺，末段再按可接下一次">
+    <span id="feathers" aria-hidden="true"></span><span id="spurLabel">冲刺</span><kbd>Shift</kbd>
+  </button>
+  <div><div class="label">步态 <span id="velocity"></span></div><div class="large"><span id="gait">慢步</span><span id="marks"><i></i><i></i><i></i><i></i></span></div></div>
+  <div class="stroke"></div><div><div class="label">行程</div><div class="large"><span id="distance">0</span> <span class="small" id="unit">m</span></div></div>
+</footer>
+<div id="info"><span><kbd>W</kbd><kbd>S</kbd> 变速</span><span><kbd>A</kbd><kbd>D</kbd> 转向</span><span><kbd>R</kbd> 归路</span><span><kbd>Tab</kbd> 地图</span></div>
 <div id="touch"><div><button data-dir="-1" aria-label="偏左">‹</button> <button data-dir="1" aria-label="偏右">›</button></div><div><button data-speed="-1" aria-label="减速">−</button> <button data-speed="1" aria-label="加速">＋</button></div></div></div>
 <div id="message"><div id="msgCard">正在铺开草原…</div></div>
-<!--MODULES-->
+<section id="start" hidden>
+  <article>
+    <div class="plate">SNOWLINE MEADOWS</div>
+    <h2>风过雪岭<i>远行</i></h2>
+    <p>沿风而行，越过九段山野。</p>
+    <div class="begin">
+      <button id="rideNew" class="primary">启程骑行　→</button><button id="continue" hidden>续行</button>
+      <button id="trySprint" title="花海并肩试骑，点按 Shift 冲刺，不覆盖骑行进度">
+        <svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 20 15 7M5 17c-1-4 1-12 15-15l-2 7-5 3 3-.2c-3 4-6 5-11 5Z"/>
+        </svg>冲刺试骑</button>
+      <button id="playTour">巡游　▷　01′00″</button>
+    </div>
+    <div class="more"><button id="rideRidge"><svg viewBox="0 0 24 14" width="21" height="13" aria-hidden="true"><path d="M1 13 7 5l3 3 5-7 8 12H1M12 6l3 1 2-2" stroke="currentColor" fill="none" stroke-linejoin="round"/></svg>云海山脊</button><button id="ridgeFilm" title="风铃小径 · 60 秒跟拍">山脊跟拍</button><button id="playFilm">序章短片</button><button data-page="map">旅程地图</button><button data-page="options">画面与声音</button><button data-page="help">操作</button></div>
+  </article>
+  <div class="credit">8.4 KM　 /　 VOL. 02</div>
+</section>
+<section id="logbook" hidden><article>
+  <div class="tabs"><button data-page="map">旅程</button><button data-page="album">相册</button><button data-page="reel">回放</button><button data-page="options">设置</button><button data-page="help">操作</button><button id="closeBook" aria-label="关闭">×</button></div>
+  <section data-panel="map">
+    <h2>山野行记<small id="mileage"></small></h2>
+    <svg id="atlas" viewBox="0 0 760 200" role="img" aria-label="九章路线图"></svg>
+    <div id="waypoints"></div>
+    <details id="detours"><summary>支路风景与篝火营地</summary><div id="sites"></div></details>
+    <div class="row"><p>选一站启程，或回到当前位置附近的路上。</p><button id="home">回到封面</button><button id="return" class="primary">返回路线　R</button></div>
+  </section>
+  <section data-panel="album" hidden><h2>旅途相册</h2><div id="album"></div></section>
+  <section data-panel="reel" hidden>
+    <h2>重温旅程 <small id="duration"></small></h2>
+    <p>从最近的骑行中截取一段。可重看原视角，也可自动切换镜头。跳转章节会开始新的一段。</p>
+    <div class="option">
+      <label>片长<select id="durationPick"><option value="30">最近 30 秒</option><option value="60">最近 60 秒</option><option value="180">最近 3 分钟</option></select></label>
+      <label>分镜<select id="edit"><option value="director">自动运镜</option><option value="rider">骑行视角</option></select></label>
+      <label>导出画幅<select id="pixels"><option value="720">1280 × 720</option><option value="1080">1920 × 1080</option><option value="2160">3840 × 2160</option></select></label>
+      <label>帧率<select id="fps"><option>24</option><option>30</option></select></label>
+    </div>
+    <div class="row"><button id="review" class="primary">播放回忆</button><button id="encode">逐帧导出</button><button id="saveRide">保存轨迹</button><button id="openRide">读取轨迹</button><input id="rideFile" type="file" accept="application/json,.json" hidden></div>
+    <p id="movieNote">逐帧渲染需要时间。4K 占用较多内存和显存，建议先保存轨迹，再试短片。</p>
+  </section>
+  <section data-panel="options" hidden>
+    <h2>画面与声音</h2>
+    <div class="option">
+      <label>渲染器<select id="backend"><option value="auto">自动</option><option value="webgpu">WebGPU</option><option value="webgl2">WebGL 2</option></select></label>
+      <label>画质<select id="tier"><option value="-1">自动</option><option value="0">流畅</option><option value="1">均衡</option><option value="2">精致</option></select></label>
+      <label>时钟<select id="cycle"><option value="day">30 分钟一天</option><option value="fixed">固定时间</option><option value="real">本地时间</option><option value="story">跟随章节</option></select></label>
+      <label>天气<select id="climate"><option value="auto">随地形变化</option><option value="sun">晴朗</option><option value="breeze">劲风</option><option value="cloud">多云</option><option value="mist">山雾</option><option value="rain">阵雨</option><option value="clear">雨后</option><option value="snow">细雪</option></select></label>
+      <label>当前时刻<input id="sunTime" type="range" min="0" max="23.95" step=".05"></label>
+      <label>辉光<input id="bloom" type="range" min="0" max="1" step=".05" value=".35"></label>
+      <label>运动模糊<input id="blur" type="range" min="0" max="1" step=".05" value="1"></label>
+      <label>冲刺时拓宽视野、降低跟随视角<input type="checkbox" id="sprintFov" checked></label>
+      <label>环境声<input type="checkbox" id="listen"></label><label>旅途配乐<input type="checkbox" id="music"></label>
+    </div>
+    <p id="graphics"></p>
+    <div id="diagnostics" hidden><button id="metricsFile">保存本机骑行性能记录</button><p>含浏览器信息、帧间隔、触控与转屏次数。文件仅保留在本机。</p></div><button id="switchBackend" hidden>重新加载以切换渲染器</button><div class="row"><button id="defaults">恢复预设</button><button id="apply" class="primary">完成</button></div>
+  </section>
+  <section data-panel="help" hidden><h2>策马入山</h2><div id="helpList"></div>
+    <p>封面「冲刺试骑」从花海快跑起步，方便从侧面观察步态，不覆盖进度。骑行中点按 Shift 或左下的羽毛，快跑时再按 W 也可冲刺。每次用一片羽毛。「续冲」亮起后再按一次，下一段会重新发力。按 S 收回快跑，羽毛逐片恢复。行装中可查看各匹马的冲刺能力。</p>
+    <p>启程时自动沿路前行。转向后可自由骑行，遇到障碍可回头，或按 R 返回路线。连续减速至驻足，马儿会低头吃草或在浅滩喝水。双击画面可恢复隐藏的界面。</p></section>
+</article></section>
+<section id="studio" hidden>
+  <h2>定格山风</h2>
+  <p>拖动环视，滚轮推拉。用方向键或 WASD 平移，Q / E 升降。隐藏面板后双击画面恢复。</p>
+  <label>镜头<input type="range" id="focal" min="16" max="85"></label>
+  <label>景深<input type="range" id="dof" min="0" max="1" step=".02" value=".45"></label>
+  <label>焦点<input type="range" id="focusAt" min=".5" max="45" step=".05"></label>
+  <label>时刻<input type="range" id="exposure" min="0" max="23.98" step=".02"></label>
+  <label>色调<select id="look"><option value="none">本色</option><option value="warm">旧日</option><option value="cold">青墨</option><option value="mono">黑白</option></select></label>
+  <label>照片<select id="format"><option value="0">原画幅</option><option value="2160">4K 宽屏</option></select></label>
+  <button id="shutter" class="primary">下载并收入相册</button>
+  <button id="hidePanel">隐藏面板</button> <button id="exitStudio">返回骑行</button>
+</section>
+<button id="showPanel" hidden>返回摄影</button>
+<div id="toast" role="status" hidden></div><div id="watch" hidden><span></span><button id="stopScreen">结束</button></div>
+<script type="module" src="./ride.ts"></script>
 </body></html>

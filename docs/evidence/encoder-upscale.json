@@ -1,0 +1,23 @@
+{
+  "frames": 4320,
+  "cancelledAt": 8,
+  "peakJsHeapMiB": 533.9803829193115,
+  "bytes": 558868276,
+  "elapsedSeconds": 466.591,
+  "chromium": "159.0.8154.6",
+  "input": "1280x720 tour.cjs JPEGs, 1440 frames repeated, canvas upscale, software encoding",
+  "rssMiB": {
+    "start": 750.359375,
+    "peak": 4417.89453125,
+    "end": 2857.46484375,
+    "samples": 241
+  },
+  "decoded": {
+    "width": 3840,
+    "height": 2160,
+    "frames": 4320,
+    "duration": 180,
+    "video": "vp9",
+    "audio": "opus"
+  }
+}

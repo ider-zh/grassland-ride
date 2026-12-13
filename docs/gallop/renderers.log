@@ -1,0 +1,65 @@
+
+> snowline-meadows@2.0.0 test:gpu
+> node tools/test-expedition.cjs && node tools/test-recovery.cjs
+
+Loaded WebGPU
+WebGPU {
+  geometries: 107,
+  textures: 6,
+  instances: 18481,
+  joints: 95,
+  draws: 149,
+  uploaded: 1127664,
+  hdr: true,
+  colorFormat: 'rgba16float',
+  toneMapping: 'Neutral',
+  autoExposure: true,
+  motion: { strength: 0, burst: 0 },
+  antialias: 'FXAA',
+  mistBanks: 3,
+  ssao: { width: 416, height: 234, samples: 14 },
+  bloom: true,
+  cascades: 3,
+  reflection: true
+}
+Resource counts after swaps {
+  geometries: 118,
+  textures: 14,
+  instances: 18482,
+  joints: 95,
+  draws: 150,
+  uploaded: 1179504,
+  hdr: true,
+  colorFormat: 'rgba16float',
+  toneMapping: 'Neutral',
+  autoExposure: true,
+  motion: { strength: 0, burst: 0 },
+  antialias: 'FXAA',
+  mistBanks: 3,
+  ssao: { width: 416, height: 234, samples: 14 },
+  bloom: true,
+  cascades: 3,
+  reflection: true
+}
+All side trails and camp
+Track 211 frames
+rider 524df62f90d719c6cdc6e470c58f58e2d49d1c55aaef363063df605b563552b1
+rider 524df62f90d719c6cdc6e470c58f58e2d49d1c55aaef363063df605b563552b1
+director 2f9148610f97a778b7812e2f615fa0d72dd379dfc26b989f8bb64d7d819eb6c6
+director 2f9148610f97a778b7812e2f615fa0d72dd379dfc26b989f8bb64d7d819eb6c6
+Loaded WebGL 2
+Fallback {
+  hdr: true,
+  colorFormat: 'RGBA16F',
+  toneMapping: 'Neutral',
+  autoExposure: true,
+  msaa: 2,
+  mistBanks: 3,
+  motion: { strength: 0, burst: 0 },
+  cascades: [ { far: 12, resolution: 1024 }, { far: 58, resolution: 768 } ],
+  ssao: { samples: 8, width: 312, height: 176 },
+  geometries: 114,
+  textures: 23,
+  programs: 54
+}
+Context loss → recovered → resumed. Diagnostic export 4 frames, 0 orientation change(s), 0 touch(es).

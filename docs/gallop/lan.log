@@ -1,0 +1,16 @@
+
+> snowline-meadows@2.0.0 test:sprint
+> node tests/sprint.browser.cjs && node tests/sprint-pixels.browser.cjs && node tests/sprint-save.browser.cjs && node tests/gallop.browser.cjs
+
+WebGL 2 fast run 10.5 sprint 15.998568579535906 charges 2
+motion { strength: 1, burst: 0.9999997968321614 } fov 48 54.499998679409046 off { strength: 0, burst: 0 }
+pause, photo, link, brake, W, rider swap, exhaustion and recovery passed
+sprint tape 630 ticks, replay speed and lens matched, previous release tape played
+Legacy high-speed recording played at full extension with no synthetic spur
+mount capacity and wardrobe, return to trail passed
+{"backend":"WebGL 2","w":1280,"h":720,"verge":{"pixels":142274,"mae":6.3040002624045,"changed":0.7810000421721467,"contrast":0.5691833311803632},"subject":{"pixels":5772,"mae":0,"changed":0,"contrast":1},"sky":{"pixels":118947,"mae":0.002538945917089123,"changed":0.0002017705364574138,"contrast":0.9984153422136647}}
+Legacy checkpoint upgraded, active sprint saved, reduced motion respected
+Reload restored charge, remaining time and independent display preferences
+Real-time quick trial exceeded autosave interval with two charges, normal checkpoint unchanged
+Homepage side trial reached full gallop and left the checkpoint unchanged
+Gallop replay {"backend":"WebGL 2","step":382,"fov":37,"shutter":0,"run":0.3250500000000011,"peak":0.313032881125673,"leanDelta":0.7387353257510156,"gripDelta":0.49938138617184324,"impulses":[-1,0.9991759259259262,-1,0.9991759259259262],"linkedSpeed":[15.999999973044751,15.999999990723246],"released":0.0045553420165564355,"samples":7,"maxError":0}

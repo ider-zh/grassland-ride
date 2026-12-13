@@ -1,0 +1,9 @@
+{
+  "samples": 5760000,
+  "different": 1168,
+  "maxDifference": 1,
+  "firstPeakSecond": 0.49694791666666666,
+  "differenceDBFS": -127.23879510566266,
+  "sourceDBFS": -21.620650765563425,
+  "snr": 105.61814434009925
+}

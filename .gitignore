@@ -4,3 +4,16 @@ __pycache__/
 Thumbs.db
 /*.mp4
 /骑行实景.jpg
+
+/node_modules/
+/frames/
+/frames-ridge/
+/frames-proof/
+/frames-stone/
+/frames-sprint/
+/frames-gallop/
+/dist/
+/output/
+/.wrangler/
+
+/release/

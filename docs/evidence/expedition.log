@@ -1,0 +1,58 @@
+Loaded WebGPU
+WebGPU {
+  geometries: 107,
+  textures: 6,
+  instances: 18481,
+  joints: 95,
+  draws: 149,
+  uploaded: 1127664,
+  hdr: true,
+  colorFormat: 'rgba16float',
+  toneMapping: 'Neutral',
+  autoExposure: true,
+  antialias: 'FXAA',
+  mistBanks: 3,
+  ssao: { width: 416, height: 234, samples: 14 },
+  bloom: true,
+  cascades: 3,
+  reflection: true
+}
+Resource counts after swaps {
+  geometries: 118,
+  textures: 14,
+  instances: 18482,
+  joints: 95,
+  draws: 150,
+  uploaded: 1179504,
+  hdr: true,
+  colorFormat: 'rgba16float',
+  toneMapping: 'Neutral',
+  autoExposure: true,
+  antialias: 'FXAA',
+  mistBanks: 3,
+  ssao: { width: 416, height: 234, samples: 14 },
+  bloom: true,
+  cascades: 3,
+  reflection: true
+}
+All side trails and camp
+Track 211 frames
+rider d7bc0b0546a784b232341b8cdd2b7f431767d2919f5afe184ff63bebf053600d
+rider d7bc0b0546a784b232341b8cdd2b7f431767d2919f5afe184ff63bebf053600d
+director edeb99d8c71de431b3639eac3c5ac9ecdd874678d9967884338b37189218099e
+director edeb99d8c71de431b3639eac3c5ac9ecdd874678d9967884338b37189218099e
+Loaded WebGL 2
+Fallback {
+  hdr: true,
+  colorFormat: 'RGBA16F',
+  toneMapping: 'Neutral',
+  autoExposure: true,
+  msaa: 2,
+  mistBanks: 3,
+  cascades: [ { far: 12, resolution: 1024 }, { far: 58, resolution: 768 } ],
+  ssao: { samples: 8, width: 312, height: 176 },
+  geometries: 113,
+  textures: 23,
+  programs: 52
+}
+PASS

@@ -1,0 +1,195 @@
+struct Frame {
+  vp:mat4x4f, inverseVP:mat4x4f,
+  cascades:array<mat4x4f,3>, reflection:mat4x4f,
+  eye:vec4f, sun:vec4f, zenith:vec4f, horizon:vec4f, lit:vec4f, shade:vec4f,
+  fog:vec4f, weather:vec4f, origin:vec4f, viewport:vec4f,
+  direct:vec4f, skyLight:vec4f, ground:vec4f, flame:vec4f, split:vec4f,
+  rings:array<vec4f,10>, prints:array<vec4f,16>
+}
+struct ObjectData {model:mat4x4f, tint:vec4f, params:vec4f, flags:vec4f}
+@group(0) @binding(0) var<uniform> frame:Frame;
+@group(0) @binding(1) var<storage,read> objects:array<ObjectData>;
+@group(0) @binding(2) var<storage,read> palette:array<mat4x4f>;
+@group(1) @binding(0) var shadowmap:texture_depth_2d_array;
+@group(1) @binding(1) var compareShadow:sampler_comparison;
+@group(1) @binding(2) var mirrorMap:texture_2d<f32>;
+@group(1) @binding(3) var linearFilter:sampler;
+@group(2) @binding(0) var surface:texture_2d<f32>;
+@group(2) @binding(1) var surfaceFilter:sampler;
+struct Input{
+  @location(0) pos:vec3f, @location(1) normal:vec4f, @location(2) color:vec4f,
+  @location(3) uv:vec2f, @location(4) feature:vec3f,
+  @location(5) bones:vec4u, @location(6) weights:vec4f,
+  @builtin(instance_index) id:u32
+}
+struct Vertex{
+  @builtin(position) pos:vec4f, @location(0) world:vec3f,
+  @location(1) normal:vec3f,@location(2) color:vec4f,@location(3) uv:vec2f,
+  @location(4) feature:vec3f,@location(5) @interpolate(flat) info:vec4f,
+  @location(6) @interpolate(flat) flags:vec4f
+}
+fn project(p:vec4f)->vec4f{return vec4f(p.xy,(p.w+p.z)*.5,p.w);}
+fn rig(v:Input)->mat4x4f{
+  let object=objects[v.id];
+  if(object.params.w<1.){return object.model;}
+  let i=v.bones+vec4u(u32(object.params.w)-1u);
+  let weights=v.weights/max(.001,dot(v.weights,vec4f(1.)));
+  return object.model*(palette[i.x]*weights.x+palette[i.y]*weights.y+
+    palette[i.z]*weights.z+palette[i.w]*weights.w);
+}
+@vertex fn castShadow(v:Input)->@builtin(position) vec4f{
+  return project(frame.vp*rig(v)*vec4f(v.pos,1.));
+}
+fn wind(p:vec2f,t:f32)->f32{
+  let walk=2.05*t+1.75*sin(.5*t)+.58*sin(1.12*t);
+  let a=p.x*.17+p.y*.092-walk*.67+.82*sin(.081*p.y+t*.25);
+  let crest=smoothstep(-.27,.89,sin(a)+.28*sin(1.9*a+.10*p.y));
+  return (.08+crest*(.93+.20*sin(p.x*.46-p.y*.28-t*3.4)))*(.84+.55*frame.weather.z);
+}
+@vertex fn worldVertex(v:Input)->Vertex{
+  var out:Vertex;
+  let obj=objects[v.id];
+  let m=rig(v);
+  var p=(m*vec4f(v.pos,1.)).xyz;
+  let time=frame.eye.w;
+  if(obj.params.x==2.){
+    let flex=v.feature.x;
+    let coord=vec2f(m[3].x,frame.origin.w-m[3].z);
+    let gust=wind(coord,time-flex*.37);
+    let size=length(m[1].xyz);
+    let noise=sin(coord.x*2.7+coord.y*3.6-time*5.3-flex*3.);
+    var press=0.;
+    if(abs(m[3].z)<40. && abs(coord.x-frame.origin.x)<40.){
+      for(var i=0;i<16;i++){
+        let stamp=frame.prints[i];
+        let delta=coord-stamp.xy;
+        press=max(press,(1.-smoothstep(.1,4.,time-stamp.z))*max(0.,1.-1.45*dot(delta,delta)));
+      }
+    }
+    p+=size*flex*vec3f(.06+gust+noise*.09,-.31*gust-.86*press,-.24*gust+press*.54);
+  }
+  let a=m[0].xyz;let b=m[1].xyz;let c=m[2].xyz;
+  let unscaled=mat3x3f(cross(b,c),cross(c,a),cross(a,b))*v.normal.xyz;
+  out.normal=normalize(unscaled+vec3f(0.,1e-9,0.));
+  out.world=p;out.pos=project(frame.vp*vec4f(p,1.));
+  out.color=obj.tint*mix(vec4f(1.),v.color,obj.flags.x);
+  out.uv=v.uv;out.feature=v.feature;out.info=obj.params;out.flags=obj.flags;
+  return out;
+}
+fn hash2(p:vec2f)->f32{
+  let a=fract(vec3f(p.xyx)*vec3f(.1031,.1030,.0973));
+  let b=a+vec3f(dot(a,a.yzx+vec3f(33.33)));
+  return fract((b.x+b.y)*b.z);
+}
+fn fieldNoise(p:vec2f)->f32{
+  let i=floor(p);let f=fract(p);let u=f*f*(3.-2.*f);
+  return mix(mix(hash2(i),hash2(i+vec2f(1.,0.)),u.x),
+    mix(hash2(i+vec2f(0.,1.)),hash2(i+vec2f(1.)),u.x),u.y);
+}
+fn soil(v:Vertex)->vec3f{
+  let p=vec2f(v.world.x,frame.origin.w-v.world.z);
+  let t=frame.eye.w;let detail=fieldNoise(p*6.8);
+  let n=.56*fieldNoise(p*.125)+.31*fieldNoise(p*.46)+.13*fieldNoise(p*2.);
+  let edge=v.feature.y+fieldNoise(p*2.4)-.5+.41*(detail-.5);
+  let meadow=smoothstep(-.81,.70,edge);
+  let grass=mix(vec3f(.07,.177,.061),vec3f(.32,.44,.13),smoothstep(.16,.86,n))*(1.+.17*wind(p,t));
+  let rut=(abs(v.feature.x)-.82+.12*(n-.5))*4.6;
+  let trail=mix(vec3f(.29,.174,.091),vec3f(.56,.394,.213),n+.15*(detail-.5))*(1.-.30*exp(-rut*rut));
+  let side=smoothstep(.2,2.,abs(v.feature.z))*(1.-smoothstep(.55,1.78,abs(v.feature.x-v.feature.z)+.52*(detail-.5)));
+  let green=mix(.27*smoothstep(-1.2,-.3,edge),1.,meadow)*(1.-side*.64);
+  let snow=smoothstep(.1,.7,n+.42*meadow-.37)*smoothstep(5220.,5540.,p.y)*(1.-smoothstep(6050.,6350.,p.y));
+  var dry=mix(mix(trail,grass,green),vec3f(.77,.84,.94),snow);
+  let ridge=smoothstep(5788.,5880.,p.y)*(1.-smoothstep(6200.,6320.,p.y));
+  if(ridge>0.){
+    let face=smoothstep(.08,.45,1.-v.normal.y);
+    let vein=v.world.y*1.59+p.x*.42+p.y*.22+4.2*n+sin(.089*p.y)*2.;
+    let strata=smoothstep(-.55,.5,sin(vein));
+    let rock=mix(vec3f(.072,.055,.084),vec3f(.24,.186,.182),.25*strata+.75*n)*(.67+.36*smoothstep(-.78,-.58,sin(vein*2.3)));
+    let swath=fieldNoise(vec2f(p.x*.038+p.y*.026,p.y*.14));
+    let cover=smoothstep(.27,.76,swath*.47+n*.38+detail*.19);
+    let sedge=mix(vec3f(.21,.116,.04),vec3f(.63,.385,.085),cover);
+    let tread=mix(vec3f(.198,.089,.044),vec3f(.52,.283,.144),.72*n+.28*detail)*(1.-exp(-rut*rut)*.14);
+    let path=1.-(1.-smoothstep(-.66,.32,edge))*(.93-.1*cover);
+    let soilColor=mix(tread,sedge,path*(1.-.92*side));
+    dry=mix(dry,mix(soilColor,rock,max(face,(1.-cover)*meadow*.47)),ridge);
+  }
+  let cloudPatch=smoothstep(.25,.72,fieldNoise(p*.052-vec2f(.023,.006)*t));
+  return dry*(.85+.26*detail)*mix(.58,1.12,cloudPatch)*(1.-.34*frame.weather.x);
+}
+fn shadow(p:vec3f,d:f32,normal:vec3f)->f32{
+  var visibility=1.;
+  for(var i=0;i<i32(frame.viewport.w);i++){
+    if(d>frame.split[i]){continue;}
+    let h=frame.cascades[i]*vec4f(p+normal*(.012+.016*f32(i)),1.);
+    let coord=h.xyz/h.w*vec3f(.5,-.5,.5)+vec3f(.5);
+    if(any(coord<vec3f(.003))||any(coord>vec3f(.997))){continue;}
+    let z=coord.z-(.00013+.00015*f32(i));
+    let px=1./f32(textureDimensions(shadowmap).x);
+    let r=vec2f(.47*px);
+    visibility=.25*(textureSampleCompareLevel(shadowmap,compareShadow,coord.xy+r,i,z)+
+      textureSampleCompareLevel(shadowmap,compareShadow,coord.xy-r,i,z)+
+      textureSampleCompareLevel(shadowmap,compareShadow,coord.xy+vec2f(-r.x,r.y),i,z)+
+      textureSampleCompareLevel(shadowmap,compareShadow,coord.xy+vec2f(r.x,-r.y),i,z));
+    break;
+  }
+  return visibility;
+}
+fn reflected(p:vec3f,eye:vec3f,d:f32)->vec3f{
+  let q=vec2f(p.x,frame.origin.w-p.z);let t=frame.eye.w;
+  var ripple=0.;
+  for(var i=0;i<10;i++){
+    let ring=frame.rings[i];
+    let dt=t-ring.z;
+    if(dt>=0.&&dt<1.36){
+      let r=distance(q,ring.xy)-.048-dt*1.08;
+      ripple+=ring.w*exp(-54.*r*r)*(1.-smoothstep(.24,1.36,dt))*cos(47.*r);
+    }
+  }
+  let wave=sin(q.y*9.+q.x*2.+t*2.+sin(q.x*4.))+sin(q.y*17.-t*3.+sin(q.x*3.+t)*1.7)+ripple*2.;
+  let h=frame.reflection*vec4f(p,1.);
+  let uv=h.xy/h.w*vec2f(.5,-.5)+vec2f(.5)+vec2f(.002,.009)*wave/(1.+d*.033);
+  let refl=textureSampleLevel(mirrorMap,linearFilter,uv,0.).rgb;
+  let fresnel=pow(1.-abs(eye.y),3.);
+  return mix(vec3f(.021,.19,.19)*(1.-.84*frame.zenith.w),refl,.2+.7*fresnel)+max(0.,ripple)*vec3f(.3,.41,.4);
+}
+@fragment fn worldFragment(v:Vertex)->@location(0) vec4f{
+  let delta=frame.eye.xyz-v.world;let d=length(delta);
+  let view=delta/max(d,.001);let light=frame.sun.xyz;
+  let kind=v.info.x;
+  var n=normalize(v.normal);
+  if(v.flags.w>.5&&dot(n,view)<0.){n=-n;}
+  var col=v.color;
+  if(v.flags.y>.5){col*=textureSampleLevel(surface,surfaceFilter,v.uv,0.);}
+  if(kind==1.){col=vec4f(soil(v),1.);}
+  if(kind==3.){return vec4f(reflected(v.world,view,d),select(.58,.94,abs(frame.origin.w-v.world.z-6820.)<480.||abs(frame.origin.w-v.world.z-368.)<90.));}
+  if(col.a<.01){discard;}
+  let dist=distance(frame.origin.xyz,v.world);
+  if(kind==0.&&dist>2.2&&d<distance(frame.eye.xyz,frame.origin.xyz)){
+    let toward=frame.origin.xyz+vec3f(0.,1.5,0.)-frame.eye.xyz;
+    let along=dot(-delta,toward)/dot(toward,toward);
+    if(along>0.&&along<.92&&length(delta+along*toward)<1.23){discard;}
+  }
+  let visibility=shadow(v.world,d,n);
+  let nl=max(0.,dot(n,light));
+  let halfVector=normalize(view+light);
+  let rough=max(.16,v.info.y);let metallic=v.info.z;
+  let alpha=rough*rough;let a2=alpha*alpha;
+  let nv=max(.01,dot(n,view));let nh=max(0.,dot(n,halfVector));
+  let denom=nh*nh*(a2-1.)+1.;
+  let distribution=a2/max(.0001,3.14159*denom*denom);
+  let fresnel=mix(vec3f(.04),col.rgb,metallic);
+  let F=fresnel+(1.-fresnel)*pow(max(0.,1.-dot(view,halfVector)),5.);
+  let k=(rough+1.)*(rough+1.)*.125;
+  let G=.25/max(.001,(nv*(1.-k)+k)*(nl*(1.-k)+k));
+  let ambient=mix(frame.ground.xyz,frame.skyLight.xyz,n.y*.5+.5)*frame.skyLight.w;
+  let spec=distribution*G*F;
+  let diffuse=col.rgb*(1.-metallic)*.31831;
+  let glow=frame.flame.xyz-v.world;
+  let fire=frame.flame.w*vec3f(1.,.33,.08)*max(.12,dot(n,normalize(glow)))/(1.+dot(glow,glow));
+  var rgb=diffuse*(ambient+fire)+(diffuse*(1.-F)+spec)*frame.direct.xyz*frame.sun.w*visibility*nl;
+  if(kind==2.){rgb+=vec3f(.023,.021,.003)+.08*col.rgb*visibility;}
+  if(kind==4.){rgb=col.rgb;}
+  let haze=frame.fog.w*d;
+  rgb=mix(rgb,frame.fog.rgb,1.-exp(-haze*haze));
+  return vec4f(skyPrecipitation(rgb,v.pos.xy,d),col.a);
+}

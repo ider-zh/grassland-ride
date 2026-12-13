@@ -1,0 +1,21 @@
+Set(9) {
+  'frost/kite',
+  'frost/moon',
+  'frost/reed',
+  'ember/kite',
+  'ember/moon',
+  'ember/reed',
+  'ink/kite',
+  'ink/moon',
+  'ink/reed'
+} {
+  contacts: 358,
+  drift: 0,
+  turn: 1,
+  stretch: 0.00002100664136306385,
+  penetration: 1.3597399555105182e-16,
+  slow: 0.37459779166754964,
+  fast: 0.9004564828869102,
+  swing: 1.1552964605675538,
+  end: false
+}

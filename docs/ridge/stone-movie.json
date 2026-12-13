@@ -1,0 +1,48 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "24/1",
+      "nb_read_frames": "144"
+    },
+    {
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "nb_read_frames": "282"
+    }
+  ],
+  "format": {
+    "duration": "6.000000"
+  },
+  "sha256": "0346ae1ced55a9c6220ce94c0c6608be4c358fe8874cf0b4fdfc6c15108dec11",
+  "trackSHA256": "56a839d823f56878ca0a0792154b2e726282b431ed8af65d680a283b2f9bf891",
+  "original": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp9",
+        "width": 1280,
+        "height": 720,
+        "avg_frame_rate": "24/1",
+        "nb_read_frames": "144"
+      },
+      {
+        "codec_name": "opus",
+        "sample_rate": "48000",
+        "channels": 2,
+        "avg_frame_rate": "0/0",
+        "nb_read_frames": "301"
+      }
+    ],
+    "format": {
+      "duration": "6.000000"
+    }
+  }
+}

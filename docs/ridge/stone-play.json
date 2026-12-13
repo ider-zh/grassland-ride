@@ -1,0 +1,25 @@
+{
+  "path": {
+    "x": 4.252055406570435,
+    "s": 1012.1503818667094,
+    "chimes": false,
+    "yaw": 0,
+    "speed": 0,
+    "turn": 0,
+    "auto": false,
+    "blocked": true,
+    "arrived": false
+  },
+  "s": 1012.1503818667094,
+  "gait": 2,
+  "first": 42,
+  "blocked": 312,
+  "lower": 1,
+  "replay": {
+    "screening": true,
+    "s": 1012.1503818667094,
+    "gait": 2,
+    "speed": 0,
+    "lower": 1
+  }
+}

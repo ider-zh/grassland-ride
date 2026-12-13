@@ -1,0 +1,20 @@
+Set(9) {
+  'frost.glb+kite.glb',
+  'frost.glb+moon.glb',
+  'frost.glb+reed.glb',
+  'ember.glb+kite.glb',
+  'ember.glb+moon.glb',
+  'ember.glb+reed.glb',
+  'ink.glb+kite.glb',
+  'ink.glb+moon.glb',
+  'ink.glb+reed.glb'
+} {
+  maxGap: 0.06861429519148704,
+  correction: 0.0676492093984052,
+  drift: 0,
+  contacts: 971,
+  penetration: 0,
+  blends: 278,
+  strides: [ 'Idle', 'Walk', 'Trot', 'Gallop', 'Sprint' ]
+}
+Sprint pairs {"pairs":[{"horse":"frost","rider":"kite","lean":0.21898054697442715,"reach":0.16265711554489615},{"horse":"frost","rider":"moon","lean":0.21898054697442715,"reach":0.16216018405179777},{"horse":"frost","rider":"reed","lean":0.21898054697442715,"reach":0.16264384494699557},{"horse":"ember","rider":"kite","lean":0.21831530393752618,"reach":0.15343957525361296},{"horse":"ember","rider":"moon","lean":0.21831530393752618,"reach":0.15269210864375138},{"horse":"ember","rider":"reed","lean":0.21831530393752618,"reach":0.15346722345626596},{"horse":"ink","rider":"kite","lean":0.2129106335903933,"reach":0.13121934299311422},{"horse":"ink","rider":"moon","lean":0.2129106335903933,"reach":0.13099806189869145},{"horse":"ink","rider":"reed","lean":0.2129106335903933,"reach":0.13114817603956885}],"contacts":435,"drift":0,"stretch":0.000006074025273083983,"hairPenetration":1.2719202621569003e-16,"clothPenetration":0}

@@ -1,0 +1,13 @@
+
+> snowline-meadows@2.0.0 test:sprint
+> node tests/sprint.browser.cjs && node tests/sprint-pixels.browser.cjs && node tests/sprint-save.browser.cjs
+
+WebGPU fast run 10.5 sprint 15.982168881393791 charges 2
+motion { strength: 1, burst: 0.9999685287475586 } fov 48 54.48482584319824 off { strength: 0, burst: 0 }
+pause, photo, link, brake, W, rider swap, exhaustion and recovery passed
+sprint tape 630 ticks, replay speed and lens matched, previous release tape played
+mount capacity and wardrobe, return to trail passed
+{"backend":"WebGPU","w":864,"h":486,"verge":{"pixels":64930,"mae":7.294286154320045,"changed":0.8506083474511011,"contrast":0.6765667986140427},"subject":{"pixels":2700,"mae":0,"changed":0,"contrast":1},"sky":{"pixels":54369,"mae":0,"changed":0,"contrast":1}}
+Legacy checkpoint upgraded, active sprint saved, reduced motion respected
+Reload restored charge, remaining time and independent display preferences
+Real-time quick trial exceeded autosave interval with two charges, normal checkpoint unchanged

@@ -1,0 +1,8 @@
+gpu-short snapshot 3cb509258e66
+gl-short snapshot 4dfb75faf056
+gl-long snapshot 3cb509258e66
+gl-4k-long snapshot 4dfb75faf056
+Evidence consistent for e97fafb5ac83f3c20b701eb9048f5d8afec12f7d28761ae1cd88736960f29c63
+Concurrent software rendering (fps) [ 2.44, 1.94, 2.25 ]
+Software rendering after export (fps) [ 3.11, 2.74, 3.63 ]
+Hardware frame rate, WebGPU hardware, and the affected AMD driver remain unverified.

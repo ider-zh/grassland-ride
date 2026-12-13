@@ -1,0 +1,39 @@
+{
+  "name": "snowline-meadows",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open /shell.html",
+    "check": "npm run typecheck && node --import tsx --test tests/*.test.js && node --import tsx tools/test-stride.js",
+    "build": "npm run check && vite build && node tools/standalone.mjs && node tools/verify-assets.mjs",
+    "test:browser": "node tools/test-cast.cjs && node tools/test-journey.cjs && npm run test:ridge && npm run test:sprint",
+    "test:sprint": "node tests/sprint.browser.cjs && node tests/sprint-pixels.browser.cjs && node tests/sprint-save.browser.cjs && node tests/gallop.browser.cjs",
+    "test:ridge": "node tests/ridge.browser.cjs",
+    "probe:stone": "node --import tsx tools/probe-stone.js",
+    "survey:stones": "node --import tsx tools/survey-stones.js",
+    "typecheck": "node tools/type-coverage.mjs && tsc --noEmit",
+    "offline": "npm run typecheck && node tools/standalone.mjs",
+    "test:rig": "node tools/test-actor-rig.cjs",
+    "test:effects": "node tests/lighting.browser.cjs && node tests/sound.browser.cjs",
+    "test:shutter": "node tests/shutter.browser.cjs",
+    "test:gpu": "node tools/test-expedition.cjs && node tools/test-recovery.cjs",
+    "test:engines": "node tools/test-browsers.cjs",
+    "test:soak": "node tools/soak.cjs",
+    "test:fps": "node tools/frame-rate.cjs",
+    "test:movie": "node tools/test-movie.cjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "0.180.0",
+    "@webgpu/types": "0.1.74",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "tsx": "4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.1"
+  }
+}

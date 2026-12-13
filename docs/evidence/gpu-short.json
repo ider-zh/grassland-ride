@@ -1,0 +1,69 @@
+{
+  "build": "3cb509258e6602d4d12c117954405c87819bdd6e7e23ce2bd8fb18799fb04bdb",
+  "cases": [
+    "720x1",
+    "2160x1",
+    "1080x1"
+  ],
+  "results": [
+    {
+      "file": "720x1.webm",
+      "bytes": 379192,
+      "video": "vp9",
+      "width": 1280,
+      "height": 720,
+      "frames": 24,
+      "contrast": 197,
+      "seconds": 1,
+      "fps": 24,
+      "audio": "opus",
+      "audioFrames": 8000,
+      "audioPeak": 9708,
+      "meanStartEndDifference": 14.809027777777779,
+      "director": true,
+      "restored": true,
+      "elapsedSeconds": 52.934
+    },
+    {
+      "file": "2160x1.webm",
+      "bytes": 2658429,
+      "video": "vp9",
+      "width": 3840,
+      "height": 2160,
+      "frames": 24,
+      "contrast": 198,
+      "seconds": 1,
+      "fps": 24,
+      "audio": "opus",
+      "audioFrames": 8000,
+      "audioPeak": 9057,
+      "meanStartEndDifference": 14.875868055555555,
+      "director": true,
+      "restored": true,
+      "elapsedSeconds": 349.814
+    },
+    {
+      "file": "1080x1.webm",
+      "bytes": 748002,
+      "video": "vp9",
+      "width": 1920,
+      "height": 1080,
+      "frames": 24,
+      "contrast": 199,
+      "seconds": 1,
+      "fps": 24,
+      "audio": "opus",
+      "audioFrames": 8000,
+      "audioPeak": 8593,
+      "meanStartEndDifference": 12.022135416666666,
+      "director": true,
+      "restored": true,
+      "elapsedSeconds": 101.326
+    }
+  ],
+  "errors": [],
+  "complete": true,
+  "chromium": "159.0.8154.6",
+  "backend": "WebGPU",
+  "gpu": "google swiftshader "
+}

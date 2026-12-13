@@ -1,0 +1,118 @@
+{
+  "build": "e20249beb2e67c4ce7878895fcc4bf5fc68d71281be22f7651e5dcb5ae7d1f26",
+  "camera": [
+    -1.5707963267948966,
+    7.44,
+    2.18,
+    1.57,
+    0.02,
+    45,
+    true
+  ],
+  "keys": [
+    [
+      90,
+      "Shift"
+    ],
+    [
+      240,
+      "Shift"
+    ],
+    [
+      360,
+      "s"
+    ]
+  ],
+  "seconds": 12,
+  "fps": 30,
+  "frames": 360,
+  "complete": true,
+  "errors": [],
+  "impulses": [
+    92,
+    272
+  ],
+  "run": {
+    "speed": 10.5,
+    "phase": 0.7967000000000033,
+    "lean": -0.2689325185109346,
+    "contact": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "ride": {
+    "speed": 15.99939022549285,
+    "phase": 0.313032881125673,
+    "lean": -1.061580352910357,
+    "contact": [
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "end": {
+    "speed": 10.430042355359683,
+    "phase": 0.08688350304342995,
+    "lean": -0.2840012014826246,
+    "contact": [
+      0,
+      0,
+      1,
+      0
+    ]
+  },
+  "identicalTicks": 91,
+  "realTime": [
+    30,
+    450,
+    2
+  ],
+  "halfSpeed": [
+    60,
+    210,
+    1
+  ],
+  "shutter": 0,
+  "audio": {
+    "spurs": 3,
+    "hits": 84,
+    "peak": 0.5085303783416748,
+    "rms": 0.06527187575358671,
+    "side": 0.028589895850102957,
+    "rate": 48000,
+    "frames": 576000
+  },
+  "video": {
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuv420p",
+    "color_space": "bt709",
+    "avg_frame_rate": "30/1",
+    "nb_read_frames": "360",
+    "side_data_list": [
+      {}
+    ]
+  },
+  "track": {
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "avg_frame_rate": "0/0",
+    "nb_read_frames": "563"
+  },
+  "decodedPeak": 0.50701904296875,
+  "minMotion": [
+    4.029583333333333,
+    4.785
+  ],
+  "posterSHA256": "c70ddb1ba8b6efc56c96b7b31d6dbbb3933bd1c984c5efa74d544412b5579504",
+  "movieSHA256": "0cbc19ccb6723a1611e4582eaefb2fb491669a329173b2c750bc09b2a5ec2fa3",
+  "bytes": 73973718
+}
