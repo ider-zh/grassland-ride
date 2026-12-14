@@ -1,0 +1,269 @@
+{
+  "sha256": "5af7474986a221e7e09cb9bc46b8cf706eb02296bf9eb4d9ff964aeaa4aaf757",
+  "complete": true,
+  "errors": [],
+  "retries": [
+    {
+      "case": "passage-gpu",
+      "initial": "page.click: Timeout 90000ms exceeded.",
+      "action": "- waiting for locator('#home')"
+    }
+  ],
+  "tests": {
+    "cast": {
+      "exitCode": 0,
+      "lines": [
+        "Set(9) {",
+        "  'frost/kite',",
+        "  'frost/moon',",
+        "  'frost/reed',",
+        "  'ember/kite',",
+        "  'ember/moon',",
+        "  'ember/reed',",
+        "  'ink/kite',",
+        "  'ink/moon',",
+        "  'ink/reed'",
+        "} {",
+        "  contacts: 358,",
+        "  drift: 0,",
+        "  turn: 1,",
+        "  stretch: 0.00002100664136306385,",
+        "  penetration: 1.3597399555105182e-16,",
+        "  slow: 0.37459779166754964,",
+        "  fast: 0.9004564828869102,",
+        "  swing: 1.1552964605675538,",
+        "  end: false",
+        "}"
+      ]
+    },
+    "journey": {
+      "exitCode": 0,
+      "lines": [
+        "Drinking, resting, sprint and free riding passed.",
+        "Thirteen chapters, nine cameras, camp passage, gate merge, settings and photo album passed.",
+        "Video export and playback restore passed.",
+        "All 12 tour shots and the 60 s handoff passed.",
+        "Standalone start, prologue and save/resume passed."
+      ]
+    },
+    "effects": {
+      "exitCode": 0,
+      "lines": [
+        "> snowline-meadows@2.0.0 test:effects",
+        "> node tests/lighting.browser.cjs && node tests/sound.browser.cjs",
+        "",
+        "{\"webgl\":[253,239,253,82,85,88,100,228],\"webgpu\":[253,239,253,82,85,88,100,228],\"shadows\":[[166,65],[166,65],[166,65],[166,65],[166,65]],\"info\":{\"hdr\":true,\"colorFormat\":\"RGBA16F\",\"toneMapping\":\"Neutral\",\"autoExposure\":true,\"msaa\":4,\"mistBanks\":1,\"motion\":{\"strength\":0,\"burst\":0},\"cascades\":[{\"far\":11,\"resolution\":1536},{\"far\":36,\"resolution\":1024},{\"far\":112,\"resolution\":1024}],\"ssao\":{\"samples\":14,\"width\":32,\"height\":32}},\"memory\":{\"geometries\":0,\"textures\":0},\"glError\":0}",
+        "{\"right\":{\"rms\":[0.0029546435892448216,0.06300500397669373],\"events\":{\"decoded\":15,\"beat\":9,\"next\":2.2877142857142863,\"breath\":2.9015642337394882,\"bird\":5.098862319029868,\"animal\":0,\"drop\":0,\"last\":1.9989999999999999,\"eventCount\":2,\"signature\":439239895,\"chimes\":0,\"spurs\":0}},\"left\":{\"rms\":[0.06302543663328082,0.0014254113116544355],\"events\":{\"decoded\":15,\"beat\":9,\"next\":2.2877142857142863,\"breath\":2.9015642337394882,\"bird\":5.098862319029868,\"animal\":0,\"drop\":0,\"last\":1.9989999999999999,\"eventCount\":2,\"signature\":439239895,\"chimes\":0,\"spurs\":0}},\"far\":{\"rms\":[0.000262953242825769,0.005607233176335813],\"events\":{\"decoded\":15,\"beat\":9,\"next\":2.2877142857142863,\"breath\":2.9015642337394882,\"bird\":5.098862319029868,\"animal\":0,\"drop\":0,\"last\":1.9989999999999999,\"eventCount\":2,\"signature\":439239895,\"chimes\":0,\"spurs\":0}},\"repeated\":{\"rms\":[0.0029546437316888205,0.06300500375992121],\"events\":{\"decoded\":15,\"beat\":9,\"next\":2.2877142857142863,\"breath\":2.9015642337394882,\"bird\":5.098862319029868,\"animal\":0,\"drop\":0,\"last\":1.9989999999999999,\"eventCount\":2,\"signature\":439239895,\"chimes\":0,\"spurs\":0}},\"alternate\":{\"rms\":[0.003668496723614494,0.08404781798635558],\"events\":{\"decoded\":15,\"beat\":9,\"next\":2.2877142857142863,\"breath\":2.0278888760896696,\"bird\":10.049326435513795,\"animal\":0,\"drop\":0,\"last\":1.9989999999999999,\"eventCount\":2,\"signature\":251063465,\"chimes\":0,\"spurs\":0}}}",
+        "Bell strikes {\"near\":{\"hits\":4,\"peak\":0.1724378615617752},\"far\":{\"hits\":0,\"peak\":0.14733116328716278},\"video\":{\"hits\":4,\"peak\":0.18119801580905914},\"summit\":{\"hits\":4,\"peak\":0.09908125549554825},\"lake\":{\"hits\":0,\"peak\":0.1365196406841278}}",
+        "Air and breath {\"fast\":[{\"rms\":0.03425073860738966,\"peak\":0.13993491232395172},{\"rms\":0.0349442351932445,\"peak\":0.19632959365844727}],\"sprint\":[{\"rms\":0.047236446809764125,\"peak\":0.18782097101211548},{\"rms\":0.04541614672510854,\"peak\":0.2478439062833786}]}",
+        "Spur transients [{\"fps\":24,\"spurs\":2,\"reference\":0,\"rms\":0.013223801038469641,\"peak\":0.19712361693382263},{\"fps\":30,\"spurs\":2,\"reference\":0,\"rms\":0.013210541775488515,\"peak\":0.19717079401016235},{\"fps\":60,\"spurs\":2,\"reference\":0,\"rms\":0.013224541671523104,\"peak\":0.21064187586307526}]"
+      ]
+    },
+    "shutter": {
+      "exitCode": 0,
+      "lines": [
+        "> snowline-meadows@2.0.0 test:shutter",
+        "> node tests/shutter.browser.cjs",
+        "",
+        "{\"webgl\":{\"off\":{\"verge\":[56,63],\"center\":[508,515]},\"fast\":{\"verge\":[51,63],\"center\":[508,515]},\"slow\":{\"verge\":[42,63],\"center\":[508,515]},\"sprint\":{\"verge\":[42,63],\"center\":[508,515]},\"high\":{\"verge\":[42,63],\"center\":[508,515]},\"reverse\":{\"verge\":[56,77],\"center\":[508,515]},\"still\":{\"verge\":[56,63],\"center\":[508,515]},\"seek\":{\"verge\":[56,63],\"center\":[508,515]}},\"webgpu\":{\"off\":{\"verge\":[56,63],\"center\":[508,515]},\"fast\":{\"verge\":[51,63],\"center\":[508,515]},\"slow\":{\"verge\":[42,63],\"center\":[508,515]},\"sprint\":{\"verge\":[42,63],\"center\":[508,515]},\"high\":{\"verge\":[42,63],\"center\":[508,515]},\"reverse\":{\"verge\":[56,77],\"center\":[508,515]},\"still\":{\"verge\":[56,63],\"center\":[508,515]},\"seek\":{\"verge\":[56,63],\"center\":[508,515]}}}"
+      ]
+    },
+    "expedition": {
+      "exitCode": 0,
+      "lines": [
+        "> snowline-meadows@2.0.0 test:gpu",
+        "> node tools/test-expedition.cjs && node tools/test-recovery.cjs",
+        "",
+        "Loaded WebGPU",
+        "WebGPU {",
+        "  geometries: 107,",
+        "  textures: 6,",
+        "  instances: 18481,",
+        "  joints: 95,",
+        "  draws: 149,",
+        "  uploaded: 1127664,",
+        "  hdr: true,",
+        "  colorFormat: 'rgba16float',",
+        "  toneMapping: 'Neutral',",
+        "  autoExposure: true,",
+        "  motion: { strength: 0, burst: 0 },",
+        "  antialias: 'FXAA',",
+        "  mistBanks: 3,",
+        "  ssao: { width: 416, height: 234, samples: 14 },",
+        "  bloom: true,",
+        "  cascades: 3,",
+        "  reflection: true",
+        "}",
+        "Resource counts after swaps {",
+        "  geometries: 118,",
+        "  textures: 14,",
+        "  instances: 18482,",
+        "  joints: 95,",
+        "  draws: 150,",
+        "  uploaded: 1179504,",
+        "  hdr: true,",
+        "  colorFormat: 'rgba16float',",
+        "  toneMapping: 'Neutral',",
+        "  autoExposure: true,",
+        "  motion: { strength: 0, burst: 0 },",
+        "  antialias: 'FXAA',",
+        "  mistBanks: 3,",
+        "  ssao: { width: 416, height: 234, samples: 14 },",
+        "  bloom: true,",
+        "  cascades: 3,",
+        "  reflection: true",
+        "}",
+        "All side trails, summit overlook and camp",
+        "Track 211 frames",
+        "rider fc37afad6c0609d3455eb43250a0612ca27c3464fb135e1fc495846967a60cea",
+        "rider fc37afad6c0609d3455eb43250a0612ca27c3464fb135e1fc495846967a60cea",
+        "director 62cd195c2658b26daa6efe27521a99c759db0a555e3e638c339dc8afa57bee62",
+        "director 62cd195c2658b26daa6efe27521a99c759db0a555e3e638c339dc8afa57bee62",
+        "Loaded WebGL 2",
+        "Fallback {",
+        "  hdr: true,",
+        "  colorFormat: 'RGBA16F',",
+        "  toneMapping: 'Neutral',",
+        "  autoExposure: true,",
+        "  msaa: 2,",
+        "  mistBanks: 3,",
+        "  motion: { strength: 0, burst: 0 },",
+        "  cascades: [ { far: 12, resolution: 1024 }, { far: 58, resolution: 768 } ],",
+        "  ssao: { samples: 8, width: 312, height: 176 },",
+        "  geometries: 114,",
+        "  textures: 23,",
+        "  programs: 55",
+        "}",
+        "Context loss → recovered → resumed. Diagnostic export 5 frames, 0 orientation change(s), 0 touch(es)."
+      ]
+    },
+    "ridge": {
+      "exitCode": 0,
+      "lines": [
+        "Ridge renderer WebGL 2",
+        "Guided ride from crest to lake {\"frames\":46,\"highest\":52.17043163965711,\"minClearance\":1.7499426311133988}",
+        "Map, site, photo, steering, return to the main ridge and late Q passed.",
+        "Taking control at the bells kept the path, gait and speed.",
+        "60-second continuous camera, lake handoff, track import, playback and restoration passed.",
+        "Ridge branch choice survived save, reload and resume.",
+        "All three direct links preserve the previous checkpoint."
+      ]
+    },
+    "ridge-gpu": {
+      "exitCode": 0,
+      "lines": [
+        "Ridge renderer WebGPU",
+        "Guided ride from crest to lake {\"frames\":46,\"highest\":52.17043163965711,\"minClearance\":1.7499426311133988}",
+        "Map, site, photo, steering, return to the main ridge and late Q passed.",
+        "Taking control at the bells kept the path, gait and speed.",
+        "60-second continuous camera, lake handoff, track import, playback and restoration passed.",
+        "Ridge branch choice survived save, reload and resume.",
+        "All three direct links preserve the previous checkpoint."
+      ]
+    },
+    "passage": {
+      "exitCode": 0,
+      "lines": [
+        "WebGL 2 close-up {\"forehead\":0.8461084905660378,\"muzzle\":0.4037878787878788,\"neck\":0.7987179487179488,\"collar\":0.2290720311486048}",
+        "WebGL 2 half orbit at maximum zoom { min: 3.26208115213585, end: 3.4086358624316686 }",
+        "WebGL 2 studio clearance { close: 0.7257764764157271, away: 0.7965119112239581 }",
+        "WebGL 2 new ride from the meadow {\"click\":{\"move\":0,\"time\":0,\"eye\":0,\"target\":0,\"lens\":0},\"peak\":0.09610566304757164,\"cuts\":0,\"continuity\":true,\"speed\":1.5175851019843594,\"fov\":48,\"auto\":true,\"lane\":0,\"meters\":14.382002248186282}",
+        "WebGL 2 canter over stone {\"air\":30,\"crest\":0.4068400804631465,\"tick\":75,\"blocked\":0,\"guide\":\"跃过矮石\"}",
+        "WebGL 2 reloaded jump {\"drift\":0,\"crest\":0.4068400804631465,\"air\":true}",
+        "WebGL 2 return after save and reload {\"returning\":\"return\",\"auto\":true,\"lane\":0,\"s\":1228.2657948216781,\"speed\":7.399999608372854,\"guide\":\"自动循路\"}",
+        "WebGL 2 shore {\"s\":355.7617284821628,\"gait\":2,\"kinds\":[\"none\",\"return\"],\"auto\":true,\"min\":3.0263854873240597,\"blocked\":0}",
+        "WebGL 2 step {\"s\":1017.2765200000118,\"gait\":0,\"kinds\":[\"none\"],\"auto\":false,\"min\":1.65000000000191,\"blocked\":0}",
+        "WebGL 2 stone {\"s\":934.7437799735973,\"gait\":0,\"kinds\":[\"none\",\"skirt\"],\"auto\":false,\"min\":1.5459473943208422,\"blocked\":0}",
+        "WebGL 2 stone&pace=run {\"s\":936.9710829586613,\"gait\":2,\"kinds\":[\"none\",\"leap\"],\"auto\":false,\"min\":7.010883278403526,\"blocked\":0}"
+      ]
+    },
+    "passage-gpu": {
+      "exitCode": 0,
+      "lines": [
+        "WebGPU close-up {\"forehead\":0.8596698113207547,\"muzzle\":0.38636363636363635,\"neck\":0.8032051282051282,\"collar\":0.2426995457495133}",
+        "WebGPU half orbit at maximum zoom { min: 3.26208115213585, end: 3.4086358624316686 }",
+        "WebGPU studio clearance { close: 0.7257764764157271, away: 0.7965119112239581 }",
+        "WebGPU new ride from the meadow {\"click\":{\"move\":0,\"time\":0,\"eye\":0,\"target\":0,\"lens\":0},\"peak\":0.09610566304757164,\"cuts\":0,\"continuity\":true,\"speed\":1.5175851019843594,\"fov\":48,\"auto\":true,\"lane\":0,\"meters\":14.382002248186282}",
+        "WebGPU canter over stone {\"air\":30,\"crest\":0.4068400804631465,\"tick\":75,\"blocked\":0,\"guide\":\"跃过矮石\"}",
+        "WebGPU reloaded jump {\"drift\":0,\"crest\":0.4068400804631465,\"air\":true}",
+        "WebGPU return after save and reload {\"returning\":\"return\",\"auto\":true,\"lane\":0,\"s\":1227.6887390992254,\"speed\":7.399999552082124,\"guide\":\"自动循路\"}",
+        "WebGPU shore {\"s\":355.7617284821628,\"gait\":2,\"kinds\":[\"none\",\"return\"],\"auto\":true,\"min\":3.0263854873240597,\"blocked\":0}",
+        "WebGPU step {\"s\":1017.2765200000118,\"gait\":0,\"kinds\":[\"none\"],\"auto\":false,\"min\":1.65000000000191,\"blocked\":0}",
+        "WebGPU stone {\"s\":934.4325020309564,\"gait\":0,\"kinds\":[\"none\",\"skirt\"],\"auto\":false,\"min\":1.5459473943208422,\"blocked\":0}",
+        "WebGPU stone&pace=run {\"s\":935.5683066762791,\"gait\":2,\"kinds\":[\"none\",\"leap\"],\"auto\":false,\"min\":7.018295735258562,\"blocked\":0}"
+      ]
+    },
+    "gallop": {
+      "exitCode": 0,
+      "lines": [
+        "> snowline-meadows@2.0.0 test:sprint",
+        "> node tests/sprint.browser.cjs && node tests/sprint-pixels.browser.cjs && node tests/sprint-save.browser.cjs && node tests/gallop.browser.cjs",
+        "",
+        "WebGL 2 fast run 10.5 sprint 15.998568579535906 charges 2",
+        "motion { strength: 1, burst: 0.9999997968321614 } fov 48 54.499998679409046 off { strength: 0, burst: 0 }",
+        "pause, photo, link, brake, W, rider swap, exhaustion and recovery passed",
+        "sprint tape 630 ticks, replay speed and lens matched, previous release tape played",
+        "Legacy high-speed recording played at full extension with no synthetic spur",
+        "mount capacity and wardrobe, return to trail passed",
+        "{\"backend\":\"WebGL 2\",\"w\":1280,\"h\":720,\"verge\":{\"pixels\":142274,\"mae\":6.178193720098796,\"changed\":0.7756090360853002,\"contrast\":0.5690736473308778},\"subject\":{\"pixels\":5772,\"mae\":0,\"changed\":0,\"contrast\":1},\"sky\":{\"pixels\":118947,\"mae\":0.0024492701231080506,\"changed\":0.0002017705364574138,\"contrast\":0.9984627016129032}}",
+        "Legacy checkpoint upgraded, active sprint saved, reduced motion respected",
+        "Reload restored charge, remaining time and independent display preferences",
+        "Real-time quick trial exceeded autosave interval with two charges, normal checkpoint unchanged",
+        "Homepage side trial reached full gallop and left the checkpoint unchanged",
+        "Gallop replay {\"backend\":\"WebGL 2\",\"step\":382,\"fov\":37,\"shutter\":0,\"run\":0.3250500000000011,\"peak\":0.313032881125673,\"leanDelta\":0.7387353257510156,\"gripDelta\":0.49938138617184324,\"impulses\":[-1,0.9991759259259262,-1,0.9991759259259262],\"linkedSpeed\":[15.999999973044751,15.999999990723246],\"released\":0.0045553420165564355,\"samples\":7,\"maxError\":0}"
+      ]
+    },
+    "gallop-gpu": {
+      "exitCode": 0,
+      "lines": [
+        "> snowline-meadows@2.0.0 test:sprint",
+        "> node tests/sprint.browser.cjs && node tests/sprint-pixels.browser.cjs && node tests/sprint-save.browser.cjs && node tests/gallop.browser.cjs",
+        "",
+        "WebGPU fast run 10.5 sprint 15.998568579535906 charges 2",
+        "motion { strength: 1, burst: 0.9999998211860657 } fov 48 54.499998679409046 off { strength: 0, burst: 0 }",
+        "pause, photo, link, brake, W, rider swap, exhaustion and recovery passed",
+        "sprint tape 630 ticks, replay speed and lens matched, previous release tape played",
+        "Legacy high-speed recording played at full extension with no synthetic spur",
+        "mount capacity and wardrobe, return to trail passed",
+        "{\"backend\":\"WebGPU\",\"w\":864,\"h\":486,\"verge\":{\"pixels\":64930,\"mae\":5.634257405410848,\"changed\":0.7368858770984137,\"contrast\":0.7286524250655343},\"subject\":{\"pixels\":2700,\"mae\":0,\"changed\":0,\"contrast\":1},\"sky\":{\"pixels\":54369,\"mae\":0.0023604137161495216,\"changed\":0.00018392834151814453,\"contrast\":1.0000304448757469}}",
+        "Legacy checkpoint upgraded, active sprint saved, reduced motion respected",
+        "Reload restored charge, remaining time and independent display preferences",
+        "Real-time quick trial exceeded autosave interval with two charges, normal checkpoint unchanged",
+        "Homepage side trial reached full gallop and left the checkpoint unchanged",
+        "Gallop replay {\"backend\":\"WebGPU\",\"step\":382,\"fov\":37,\"shutter\":0,\"run\":0.3250500000000011,\"peak\":0.313032881125673,\"leanDelta\":0.7387353257510156,\"gripDelta\":0.49938138617184324,\"impulses\":[-1,0.9991759259259262,-1,0.9991759259259262],\"linkedSpeed\":[15.999999973044751,15.999999990723246],\"released\":0.0045553420165564355,\"samples\":7,\"maxError\":0}"
+      ]
+    },
+    "rig": {
+      "exitCode": 0,
+      "lines": [
+        "> snowline-meadows@2.0.0 test:rig",
+        "> node tools/test-actor-rig.cjs",
+        "",
+        "Set(9) {",
+        "  'frost.glb+kite.glb',",
+        "  'frost.glb+moon.glb',",
+        "  'frost.glb+reed.glb',",
+        "  'ember.glb+kite.glb',",
+        "  'ember.glb+moon.glb',",
+        "  'ember.glb+reed.glb',",
+        "  'ink.glb+kite.glb',",
+        "  'ink.glb+moon.glb',",
+        "  'ink.glb+reed.glb'",
+        "} {",
+        "  maxGap: 0.06861429516568307,",
+        "  correction: 0.08663051834256587,",
+        "  drift: 0,",
+        "  contacts: 1123,",
+        "  penetration: 0,",
+        "  blends: 278,",
+        "  strides: [ 'Idle', 'Walk', 'Trot', 'Gallop', 'Sprint' ]",
+        "}",
+        "Sprint pairs {\"pairs\":[{\"horse\":\"frost\",\"rider\":\"kite\",\"lean\":0.6841808951281638,\"reach\":0.42197382167393704,\"rise\":0.08640011234636735,\"drop\":0.1960400915636602,\"forward\":0.3643291699026856,\"neck\":0.26475322114411126,\"run\":19.107715809612255,\"burst\":58.30839352393883},{\"horse\":\"frost\",\"rider\":\"moon\",\"lean\":0.6817947756045875,\"reach\":0.42171737138689513,\"rise\":0.08633427393580928,\"drop\":0.19550866380371268,\"forward\":0.3629781114927654,\"neck\":0.26475322114411126,\"run\":19.24443038772695,\"burst\":58.30839352393883},{\"horse\":\"frost\",\"rider\":\"reed\",\"lean\":0.6842218626197363,\"reach\":0.42196778880144203,\"rise\":0.08636611937451955,\"drop\":0.19608244705166733,\"forward\":0.3643517827927764,\"neck\":0.26475322114411126,\"run\":19.10536854524792,\"burst\":58.30839352393883},{\"horse\":\"ember\",\"rider\":\"kite\",\"lean\":0.6798064243029964,\"reach\":0.37701573927564247,\"rise\":0.08879785486040137,\"drop\":0.19105039769951437,\"forward\":0.3597121639813168,\"neck\":0.25238218139635427,\"run\":19.084519104264896,\"burst\":58.03455810270627},{\"horse\":\"ember\",\"rider\":\"moon\",\"lean\":0.677366001229905,\"reach\":0.3766652876922817,\"rise\":0.08877588768892819,\"drop\":0.1904615399343621,\"forward\":0.35833041755760264,\"neck\":0.25238218139635427,\"run\":19.22434504657938,\"burst\":58.03455810270627},{\"horse\":\"ember\",\"rider\":\"reed\",\"lean\":0.6798388905772264,\"reach\":0.37701499228712176,\"rise\":0.0887861954347049,\"drop\":0.1910681472067819,\"forward\":0.3597300184460688,\"neck\":0.25238218139635427,\"run\":19.082658923775004,\"burst\":58.03455810270627},{\"horse\":\"ink\",\"rider\":\"kite\",\"lean\":0.6827536872447133,\"reach\":0.32947777215109153,\"rise\":0.08754103181422024,\"drop\":0.194209918512239,\"forward\":0.3652712346692176,\"neck\":0.2872923243032215,\"run\":19.122815757123245,\"burst\":58.241720483240314},{\"horse\":\"ink\",\"rider\":\"moon\",\"lean\":0.6803335753601597,\"reach\":0.32930622316528024,\"rise\":0.0874945396398128,\"drop\":0.19364981632647327,\"forward\":0.363901956434866,\"neck\":0.2872923243032215,\"run\":19.26147795405762,\"burst\":58.241720483240314},{\"horse\":\"ink\",\"rider\":\"reed\",\"lean\":0.6827867187467263,\"reach\":0.32947160837309464,\"rise\":0.08751709323031043,\"drop\":0.19424016566609392,\"forward\":0.36528969744905004,\"neck\":0.2872923243032215,\"run\":19.120923191466932,\"burst\":58.241720483240314}],\"contacts\":435,\"drift\":0,\"stretch\":8.180549837533135e-8,\"hairPenetration\":9.614813431917819e-17,\"clothPenetration\":0}",
+        "Matched link {\"pairs\":[{\"horse\":\"frost\",\"rider\":\"kite\",\"speed\":16,\"charges\":1,\"start\":0,\"phase\":0,\"lean\":15.719728701311055,\"neck\":-0.16832348944162323,\"reach\":0.25628120833248735,\"release\":0.005601028601752489},{\"horse\":\"frost\",\"rider\":\"moon\",\"speed\":16,\"charges\":1,\"start\":0,\"phase\":0,\"lean\":15.719728701311055,\"neck\":-0.16832348944162323,\"reach\":0.25628120833248735,\"release\":0.005601028601752489},{\"horse\":\"frost\",\"rider\":\"reed\",\"speed\":16,\"charges\":1,\"start\":0,\"phase\":0,\"lean\":15.719728701311055,\"neck\":-0.16832348944162323,\"reach\":0.25628120833248735,\"release\":0.005601028601752489},{\"horse\":\"ember\",\"rider\":\"kite\",\"speed\":17.2,\"charges\":0,\"start\":0,\"phase\":0,\"lean\":15.719761074002612,\"neck\":-0.1388572017759111,\"reach\":0.24903331961625053,\"release\":0.0056011517090510665},{\"horse\":\"ember\",\"rider\":\"moon\",\"speed\":17.2,\"charges\":0,\"start\":0,\"phase\":0,\"lean\":15.719761074002612,\"neck\":-0.1388572017759111,\"reach\":0.24903331961625053,\"release\":0.0056011517090510665},{\"horse\":\"ember\",\"rider\":\"reed\",\"speed\":17.2,\"charges\":0,\"start\":0,\"phase\":0,\"lean\":15.719761074002612,\"neck\":-0.1388572017759111,\"reach\":0.24903331961625053,\"release\":0.0056011517090510665},{\"horse\":\"ink\",\"rider\":\"kite\",\"speed\":15.4,\"charges\":2,\"start\":0,\"phase\":0,\"lean\":15.71980186717142,\"neck\":-0.17754717663535002,\"reach\":0.20214301004378754,\"release\":0.005601209804048324},{\"horse\":\"ink\",\"rider\":\"moon\",\"speed\":15.4,\"charges\":2,\"start\":0,\"phase\":0,\"lean\":15.71980186717142,\"neck\":-0.17754717663535002,\"reach\":0.20214301004378754,\"release\":0.005601209804048324},{\"horse\":\"ink\",\"rider\":\"reed\",\"speed\":15.4,\"charges\":2,\"start\":0,\"phase\":0,\"lean\":15.71980186717142,\"neck\":-0.17754717663535002,\"reach\":0.20214301004378754,\"release\":0.005601209804048324}]}",
+        "Rider view {\"eyes\":[{\"horse\":\"frost\",\"intrusion\":0.015369489834535344,\"highestEar\":-0.12326939251152429,\"jump\":0.1040539335651971,\"tips\":920,\"stretch\":8.117595928780474e-9,\"penetration\":9.614813431917819e-17},{\"horse\":\"ember\",\"intrusion\":0.015563210707976838,\"highestEar\":-0.36363065486253116,\"jump\":0.08508386359488214,\"tips\":920,\"stretch\":0.0000021435441099892927,\"penetration\":7.97218214573518e-17},{\"horse\":\"ink\",\"intrusion\":0.015295625153297632,\"highestEar\":-0.24948792072209863,\"jump\":0.08892252738088106,\"tips\":920,\"stretch\":0.000025071996302195032,\"penetration\":8.326672684688674e-17}]}",
+        "Gallop gestures {\"pairs\":[{\"horse\":\"frost\",\"rider\":\"kite\",\"sharp\":false,\"stretch\":0.00007793333358829813,\"penetration\":7.97218214573518e-17,\"cloth\":0,\"pat\":1,\"salute\":1},{\"horse\":\"frost\",\"rider\":\"moon\",\"sharp\":false,\"stretch\":0.00007793333358829813,\"penetration\":1.249000902703301e-16,\"cloth\":0,\"pat\":1,\"salute\":1},{\"horse\":\"frost\",\"rider\":\"reed\",\"sharp\":false,\"stretch\":0.00007793333358763199,\"penetration\":1.1443916996305594e-16,\"cloth\":0,\"pat\":1,\"salute\":1},{\"horse\":\"ember\",\"rider\":\"kite\",\"sharp\":false,\"stretch\":2.6832878141647143e-9,\"penetration\":7.97218214573518e-17,\"cloth\":0,\"pat\":1,\"salute\":1},{\"horse\":\"ember\",\"rider\":\"moon\",\"sharp\":false,\"stretch\":2.6832875921201094e-9,\"penetration\":5.551115123125783e-17,\"cloth\":0,\"pat\":1,\"salute\":1},{\"horse\":\"ember\",\"rider\":\"reed\",\"sharp\":false,\"stretch\":2.6832885913208315e-9,\"penetration\":5.551115123125783e-17,\"cloth\":0,\"pat\":1,\"salute\":1},{\"horse\":\"ink\",\"rider\":\"kite\",\"sharp\":false,\"stretch\":0.0000032921406128982866,\"penetration\":5.551115123125783e-17,\"cloth\":0,\"pat\":1,\"salute\":1},{\"horse\":\"ink\",\"rider\":\"moon\",\"sharp\":false,\"stretch\":0.0000032929563058559097,\"penetration\":1.2719202621569003e-16,\"cloth\":0,\"pat\":1,\"salute\":1},{\"horse\":\"ink\",\"rider\":\"reed\",\"sharp\":false,\"stretch\":0.0000032917650775177165,\"penetration\":1.2719202621569003e-16,\"cloth\":0,\"pat\":1,\"salute\":1},{\"horse\":\"frost\",\"rider\":\"kite\",\"sharp\":true,\"stretch\":0.00002602111182392619,\"penetration\":9.614813431917819e-17,\"cloth\":0,\"pat\":1,\"salute\":0},{\"horse\":\"frost\",\"rider\":\"moon\",\"sharp\":true,\"stretch\":0.0000759493607080941,\"penetration\":7.97218214573518e-17,\"cloth\":0,\"pat\":1,\"salute\":0},{\"horse\":\"frost\",\"rider\":\"reed\",\"sharp\":true,\"stretch\":0.00005446866541447548,\"penetration\":8.326672684688674e-17,\"cloth\":0,\"pat\":1,\"salute\":0},{\"horse\":\"ember\",\"rider\":\"kite\",\"sharp\":true,\"stretch\":0.000004194501251886251,\"penetration\":1.2719202621569003e-16,\"cloth\":0,\"pat\":1,\"salute\":0},{\"horse\":\"ember\",\"rider\":\"moon\",\"sharp\":true,\"stretch\":9.763117203576144e-9,\"penetration\":9.614813431917819e-17,\"cloth\":0,\"pat\":1,\"salute\":0},{\"horse\":\"ember\",\"rider\":\"reed\",\"sharp\":true,\"stretch\":7.958804726371227e-10,\"penetration\":8.326672684688674e-17,\"cloth\":0,\"pat\":1,\"salute\":0},{\"horse\":\"ink\",\"rider\":\"kite\",\"sharp\":true,\"stretch\":0.000011327655204729226,\"penetration\":1.2719202621569003e-16,\"cloth\":0,\"pat\":1,\"salute\":0},{\"horse\":\"ink\",\"rider\":\"moon\",\"sharp\":true,\"stretch\":0.000003906700575928568,\"penetration\":1.2719202621569003e-16,\"cloth\":0,\"pat\":1,\"salute\":0},{\"horse\":\"ink\",\"rider\":\"reed\",\"sharp\":true,\"stretch\":0.00004907638329876285,\"penetration\":8.326672684688674e-17,\"cloth\":0,\"pat\":1,\"salute\":0}]}",
+        "Gait sheet {\"profiles\":[{\"speed\":10.5,\"hz\":1.9110000000000003,\"frames\":[{\"phase\":0.06249999999999978,\"support\":[\"左后\"]},{\"phase\":0.3124999999999998,\"support\":[\"左前\",\"右后\"]},{\"phase\":0.5624999999999998,\"support\":[\"右前\"]},{\"phase\":0.8124999999999998,\"support\":[]}]},{\"speed\":16,\"hz\":2.29908,\"frames\":[{\"phase\":0.0625,\"support\":[\"左后\"]},{\"phase\":0.3125,\"support\":[\"右后\"]},{\"phase\":0.5625,\"support\":[\"右前\"]},{\"phase\":0.8125,\"support\":[]}]}],\"sha256\":\"fde47b22c7a12fc57094235878ca1e0ea13767ef4c49e3c876df35c2a4e1e1c5\"}"
+      ]
+    }
+  }
+}

@@ -39,18 +39,22 @@ async function test(){
     console.log('Resource counts after swaps',await info())
     await tab('options');await page.selectOption('#tier','0');await click('#apply')
     await key('h')
-    assert.equal(await page.locator('#sites button').count(),10)
-    for(let i=0;i<10;i++){
+    assert.equal(await page.locator('#sites button').count(),11)
+    for(const i of [0,1,2,3,4,5,6,7,8,10,9]){
       await key('Tab')
       if(!await page.locator('#detours').evaluate(d=>d.open))await click('#detours summary')
       await click('#sites button:nth-child('+(i+1)+')')
       await step(.15,true)
       const state=await page.evaluate(()=>rideInspect.state())
-      assert.equal(state.chapter,Math.min(8,i));assert.equal(state.gait,-1)
+      assert.equal(state.chapter,i===10?12:Math.min(8,i));assert.equal(state.gait,-1)
+      if(i===10){
+        assert.equal(state.path.leg,'meadow')
+        assert(Math.hypot(state.path.x-630,state.s-6810)<.01)
+      }
       if(i<9)assert(Math.abs(state.lane)>80)
       await shot('site'+i)
     }
-    console.log('All side trails and camp')
+    console.log('All side trails, summit overlook and camp')
     assert(await page.locator('#hearth').isVisible())
     await key('e');await step(.1);await key('l')
     await key('n');await step(.25);await key('g');await step(.5)

@@ -122,7 +122,7 @@ export function attachActors(root:T.Group,body:T.Group,horseId:string,riderId:st
     rider.mix(weights,t,pose.phase,gesture);
     // Fade the base clip as the legs leave the diagonal canter. At full
     // extension the keyed racing cycle owns the trunk and all four contacts.
-    const fk=.83*(1-.78*pose.run)*(1-pose.extension);
+    const fk=.83*(1-.78*pose.run)*(1-pose.extension)*(1-pose.flight);
     body.position.lerp(trunk.position,fk);
     body.quaternion.slerp(trunk.quaternion,fk);
     body.rotateZ(-fk*turn*.025*move);
@@ -134,7 +134,7 @@ export function attachActors(root:T.Group,body:T.Group,horseId:string,riderId:st
   function posture(source:{seat:T.Group;chest:T.Group;head:T.Group;neck:T.Group;poll:T.Group},mood:Mood,pose:StridePose){
     // The historical GLB "Sprint" cycle is the fast-run base pose. Leave
     // room for the extra fold at the hips and the horse's extended neck.
-    const free=(1-mood.pat)*(1-mood.lower)*(1-.74*pose.run)*(1-pose.extension);
+    const free=(1-mood.pat)*(1-mood.lower)*(1-.74*pose.run)*(1-pose.extension)*(1-pose.flight);
     source.seat.position.lerp(seat.position,.68*free);
     source.seat.quaternion.slerp(seat.quaternion,.45*free);
     source.chest.quaternion.slerp(chest.quaternion,.46*free);

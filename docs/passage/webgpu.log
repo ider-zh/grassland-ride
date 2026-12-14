@@ -1,0 +1,11 @@
+WebGPU close-up {"forehead":0.8599646226415094,"muzzle":0.4,"neck":0.8032051282051282,"collar":0.22972096041531473}
+WebGPU half orbit at maximum zoom { min: 3.26208115213585, end: 3.4086358624316686 }
+WebGPU studio clearance { close: 0.7257764764157271, away: 0.7965119112239581 }
+WebGPU new ride from the meadow {"click":{"move":0,"time":0,"eye":0,"target":0,"lens":0},"peak":0.09610566304757164,"cuts":0,"continuity":true,"speed":1.5175851019843594,"fov":48,"auto":true,"lane":0,"meters":14.330268241249158}
+WebGPU canter over stone {"air":30,"crest":0.4068400804631465,"tick":75,"blocked":0,"guide":"跃过矮石"}
+WebGPU reloaded jump {"drift":0,"crest":0.4068400804631465,"air":true}
+WebGPU return after save and reload {"returning":"return","auto":true,"lane":0,"s":1229.5260806503545,"speed":7.399999707808106,"guide":"自动循路"}
+WebGPU shore {"s":355.7617284821628,"gait":2,"kinds":["none","return"],"auto":true,"min":3.0263854873240597,"blocked":0}
+WebGPU step {"s":1016.9465200000114,"gait":0,"kinds":["none"],"auto":false,"min":1.65000000000191,"blocked":0}
+WebGPU stone {"s":934.4325020309564,"gait":0,"kinds":["none","skirt"],"auto":false,"min":1.5459473943208422,"blocked":0}
+WebGPU stone&pace=run {"s":936.9710829586613,"gait":2,"kinds":["none","leap"],"auto":false,"min":7.010883278403526,"blocked":0}

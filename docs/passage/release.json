@@ -1,0 +1,72 @@
+{
+  "rides": 1464,
+  "hz": 60,
+  "groups": {
+    "walk": {
+      "rides": 366,
+      "auto": 337,
+      "chimes": 3,
+      "free": 29,
+      "returns": 337,
+      "skirts": 208,
+      "jumps": 0,
+      "ticks": 3450399,
+      "heldBlocked": 0,
+      "blocked": 0,
+      "unsafe": 0,
+      "maxYaw": 2.0000000000000067,
+      "maxSlip": 0.13319243133042422,
+      "maxStep": 0.02750143503257456
+    },
+    "trot": {
+      "rides": 366,
+      "auto": 348,
+      "chimes": 3,
+      "free": 18,
+      "returns": 348,
+      "skirts": 185,
+      "jumps": 0,
+      "ticks": 1479315,
+      "heldBlocked": 0,
+      "blocked": 0,
+      "unsafe": 0,
+      "maxYaw": 2.0000000000000067,
+      "maxSlip": 0.156387118695343,
+      "maxStep": 0.06250704608676581
+    },
+    "canter": {
+      "rides": 366,
+      "auto": 352,
+      "chimes": 3,
+      "free": 14,
+      "returns": 352,
+      "skirts": 181,
+      "jumps": 16,
+      "ticks": 823202,
+      "heldBlocked": 0,
+      "blocked": 0,
+      "unsafe": 0,
+      "maxYaw": 2.0000000000000067,
+      "maxSlip": 0.15836170092126442,
+      "maxStep": 0.12335991770990017
+    },
+    "fast": {
+      "rides": 366,
+      "auto": 353,
+      "chimes": 3,
+      "free": 13,
+      "returns": 353,
+      "skirts": 191,
+      "jumps": 16,
+      "ticks": 601227,
+      "heldBlocked": 0,
+      "blocked": 0,
+      "unsafe": 0,
+      "maxYaw": 2.0000000000000067,
+      "maxSlip": 0.17551156208663304,
+      "maxStep": 0.17504907957507562
+    }
+  },
+  "errors": [],
+  "complete": true
+}

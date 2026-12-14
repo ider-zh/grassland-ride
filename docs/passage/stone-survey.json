@@ -1,0 +1,79 @@
+{
+  "tiles": 234,
+  "stoneCount": 5806,
+  "all": {
+    "registered": 5806,
+    "step": 2925,
+    "jumpSize": 1820,
+    "wideOrTall": 1061
+  },
+  "currentBlocks": 3185,
+  "dryGentle": {
+    "registered": 2178,
+    "step": 1097,
+    "jumpSize": 708,
+    "wideOrTall": 373
+  },
+  "height": {
+    "min": 0.08923,
+    "median": 0.249,
+    "max": 0.41598
+  },
+  "depth": {
+    "min": 0.20274,
+    "median": 0.95861,
+    "max": 2.20212
+  },
+  "reference": {
+    "height": 0.21491,
+    "depth": 0.96303,
+    "contactRadius": 0.99103,
+    "step": true,
+    "slope": 0.09555
+  },
+  "examples": {
+    "long": {
+      "x": 0.32116,
+      "s": 925.4222,
+      "offset": -7.31971,
+      "height": 0.31682,
+      "depth": 1.5072,
+      "slope": 0.08276
+    },
+    "short": {
+      "x": 4.79052,
+      "s": 928.201,
+      "offset": -4.00679,
+      "height": 0.32218,
+      "depth": 1.23869,
+      "slope": 0.06431
+    }
+  },
+  "hoofSpacing": 1.169,
+  "motion": [
+    {
+      "speed": 1.65,
+      "brakeDistance": 0.50539,
+      "brakeTicks": 72,
+      "turnRadius": 1.07174
+    },
+    {
+      "speed": 3.75,
+      "brakeDistance": 1.16554,
+      "brakeTicks": 88,
+      "turnRadius": 2.70514
+    },
+    {
+      "speed": 7.4,
+      "brakeDistance": 2.31336,
+      "brakeTicks": 102,
+      "turnRadius": 6.60832
+    },
+    {
+      "speed": 10.5,
+      "brakeDistance": 3.28724,
+      "brakeTicks": 108,
+      "turnRadius": 11.75154
+    }
+  ]
+}

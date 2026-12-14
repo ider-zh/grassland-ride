@@ -1,0 +1,69 @@
+{
+  "complete": true,
+  "errors": [],
+  "sha256": "5af7474986a221e7e09cb9bc46b8cf706eb02296bf9eb4d9ff964aeaa4aaf757",
+  "movieSHA256": "e986b42cc6859aaf0016e64a54eba390e1de92ea59bef13206697689a9d04822",
+  "trackSHA256": null,
+  "posterSHA256": "a1e63e6a14ab4d7aaa6cbe6a42186d831c07928ba45cfb7e0c3593ab56cf1572",
+  "frames": 210,
+  "fps": 30,
+  "seconds": 7,
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1280,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "color_space": "bt709",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "210",
+      "side_data_list": [
+        {}
+      ]
+    },
+    {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "nb_read_frames": "329"
+    }
+  ],
+  "audio": {
+    "rate": 48000,
+    "hits": 53,
+    "chimes": 0,
+    "peak": 0.4193858206272125,
+    "rms": 0.05676491921169301,
+    "stereo": 0.028328700270339048,
+    "samples": 336000
+  },
+  "shots": [
+    {
+      "id": "fire",
+      "offset": 0,
+      "frames": 210,
+      "ticks": 420,
+      "first": 8360.299751556673,
+      "last": 8431.063679341398,
+      "minSpeed": 10.27631284176133,
+      "step": 0.17495986867203525,
+      "clock": 0.00041267817424284203,
+      "hits": 53,
+      "from": "valley",
+      "to": "pines",
+      "lap": 0,
+      "meters": 72.79974194313587,
+      "meanChange": 3.9905950956937803,
+      "frozenFrames": 0
+    }
+  ],
+  "stills": [
+    0,
+    69,
+    138,
+    207
+  ]
+}

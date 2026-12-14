@@ -1,0 +1,60 @@
+{
+  "build": "1e2e34af18a4a69ec3a504a6718456c9bfff2a3f2c74cb03b5604a0046cea7e1",
+  "cases": [
+    "photo",
+    "cancel",
+    "720x5"
+  ],
+  "snow": false,
+  "ridge": false,
+  "merge": true,
+  "station": 14784,
+  "hour": 7.32,
+  "renderer": "webgpu",
+  "fps": 24,
+  "results": [
+    {
+      "file": "native.jpg",
+      "bytes": 1560502,
+      "video": "mjpeg",
+      "width": 3840,
+      "height": 2160,
+      "frames": 1,
+      "contrast": 218,
+      "albumCopies": 1,
+      "albumIdentical": true,
+      "elapsedSeconds": 43.264
+    },
+    {
+      "cancelled": true,
+      "restored": true,
+      "elapsedSeconds": 29.216
+    },
+    {
+      "file": "720x5.webm",
+      "bytes": 1959705,
+      "video": "vp9",
+      "width": 1280,
+      "height": 720,
+      "frames": 120,
+      "contrast": 217,
+      "seconds": 5,
+      "fps": 24,
+      "audio": "opus",
+      "audioFrames": 40000,
+      "audioPeak": 10526,
+      "meanStartEndDifference": 37.62934027777778,
+      "director": false,
+      "exportSeconds": 427.415,
+      "at": 5338.973426181865,
+      "lap": 1,
+      "restored": true,
+      "elapsedSeconds": 432.685
+    }
+  ],
+  "errors": [],
+  "complete": true,
+  "chromium": "159.0.8154.6",
+  "backend": "WebGPU",
+  "gpu": "google swiftshader "
+}

@@ -80,7 +80,7 @@ assert(hosted.length===12&&hosted.every(f=>f.code===200))
 assert.equal(hosted.filter(f=>f.mime==='model/gltf-binary').length,6)
 // The deployed bundle changed with the new controls and shaders. Keep
 // the old manifest tied to its own recorded assets and check today's
-// bytes against the current gallop manifest below.
+// bytes against the summit manifest below.
 for(const f of hosted)assert(f.bytes>0&&/^[a-f0-9]{64}$/.test(f.sha256))
 const desktop=ridge('browsers.log').trim().split('\n').map(line=>JSON.parse(line))
 assert.deepEqual(desktop.map(b=>b.name).sort(),['chromium','firefox','webkit'])
@@ -195,5 +195,10 @@ console.log('Color check, decoded frame count and mean absolute error',colors.to
 console.log('Archived ridge records consistent for',ridgeSHA256)
 const {verifySprint}=await import('./verify-sprint.mjs')
 verifySprint('c51eac7fa6f33d82e759cdcbd65ef4ad1974dc74e0da21aed216be1257271127','sprint')
-verifySprint(playerSHA256,'gallop')
+verifySprint('e20249beb2e67c4ce7878895fcc4bf5fc68d71281be22f7651e5dcb5ae7d1f26','gallop')
+const {verifyPassage}=await import('./verify-passage.mjs')
+const passageSHA256='b3dd157aea0bb14727b8df1fb5100d02181ae74ccbf79400b54fcdd3c4e05353'
+verifyPassage(passageSHA256)
+const {verifySummit}=await import('./verify-summit.mjs')
+verifySummit(playerSHA256,passageSHA256)
 console.log('Hardware frame rate, WebGPU hardware, and the affected AMD driver remain unverified.')

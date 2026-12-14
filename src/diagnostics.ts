@@ -34,3 +34,26 @@ export function diagnostics(canvas:HTMLCanvasElement,renderer:Renderer){
     elapsed.push(dt*1000)
   }
 }
+
+// Count backing arrays once even when the same blade or fir is instanced
+// in many tiles. This is geometry payload, not driver-reported VRAM.
+export function geometryPayload(root:import('three').Object3D){
+  const buffers=new Set<ArrayBufferLike>()
+  let instanced=0,drawables=0
+  root.traverse(node=>{
+    const m=node as import('three').InstancedMesh
+    if(!m.isMesh)return
+    drawables++
+    for(const a of Object.values(m.geometry.attributes))buffers.add(a.array.buffer)
+    const index=m.geometry.index
+    if(index)buffers.add(index.array.buffer)
+    if(m.isInstancedMesh){
+      instanced+=m.instanceMatrix.count
+      buffers.add(m.instanceMatrix.array.buffer)
+      if(m.instanceColor)buffers.add(m.instanceColor.array.buffer)
+    }
+  })
+  let bytes=0
+  for(const b of buffers)bytes+=b.byteLength
+  return {bytes,drawables,instanced}
+}

@@ -5,14 +5,17 @@ import {routeX,terrain,finish,isWet,passable,chapterAt,trailLimit,landmarks,near
 test('a rider can reach the end of all nine chapters at all four speeds',()=>{
   for(const gait of [0,1,2,3]){
     const path=startAt(0),seen=new Set();
-    for(let n=0;n<360000&&path.s<finish;n++){
+    for(let n=0;n<360000&&path.leg==='valley';n++){
       travel(path,1/60,gait,0,false);
-      seen.add(chapterAt(path.s));
-      assert.equal(path.x,routeX(path.s));
+      if(path.leg==='valley'){
+        seen.add(chapterAt(path.s));
+        assert.equal(path.x,routeX(path.s));
+      }
       assert.ok(passable(path.x,path.s));
     }
     assert.equal(seen.size,9);
-    assert.equal(path.s,finish);
+    assert.equal(path.leg,'pines');
+    assert.ok(path.s>=finish&&path.s<finish+.2&&path.speed>0);
   }
 });
 test('only shallow crossings interrupt the main trail',()=>{
@@ -134,9 +137,11 @@ test('the 60-second edit includes all nine landscapes and a full five-second rid
   }
 });
 
-test('the eastern shoulder meets the cloud layer below the descent with no exposed distant plateau',()=>{
+test('the eastern shoulder drops into the cloud layer before reaching the separate return ridge',()=>{
   for(let s=6235;s<=6310;s+=2){
-    for(let dx=55;dx<=480;dx+=5)assert.ok(terrain(routeX(s)+dx,s)<14,s+' at '+dx);
+    for(let dx=55;dx<=265;dx+=5)assert.ok(terrain(routeX(s)+dx,s)<14,s+' at '+dx);
+    const slopes=Array.from({length:215},(_,i)=>terrain(routeX(s)+266+i,s));
+    assert.ok(Math.max(...slopes)>38,'return ridge at '+s);
   }
 });
 

@@ -1,0 +1,43 @@
+{
+  "before": {
+    "mark": 13002.965568065469,
+    "lap": 0,
+    "leg": "meadow",
+    "along": 2.995803899906605,
+    "x": 630,
+    "s": 6810,
+    "yaw": 2.2,
+    "level": 128,
+    "auto": false,
+    "blocked": false,
+    "clear": true,
+    "hour": 6.062092373023969,
+    "t": 1.3000000000000003,
+    "gait": -1,
+    "speed": 0,
+    "meters": 0
+  },
+  "view": {
+    "camera": [
+      638.2260433750777,
+      132.05360835606993,
+      -1.901765364783012
+    ],
+    "target": [
+      629.4583074094409,
+      129.72,
+      0.39429574856108174
+    ],
+    "photo": true,
+    "backend": "WebGL 2",
+    "fov": 53,
+    "hr": 16.3
+  },
+  "errors": [],
+  "sha256": "1e2e34af18a4a69ec3a504a6718456c9bfff2a3f2c74cb03b5604a0046cea7e1",
+  "photoSHA256": "02a08d68c4511572cdf04ae0c33c753830c85a47c4cf62c2e818dd2be3a33920",
+  "mapSHA256": "35614f19b1a411b63c58fe2cbb6e637538da9e6cb3ccba15cb12c9957203d9e9",
+  "width": 3840,
+  "height": 2160,
+  "complete": true
+}

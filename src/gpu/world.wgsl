@@ -51,6 +51,9 @@ fn wind(p:vec2f,t:f32)->f32{
   let obj=objects[v.id];
   let m=rig(v);
   var p=(m*vec4f(v.pos,1.)).xyz;
+  if(obj.params.x==6.){
+    p.y+=v.uv.x*smoothstep(56.,64.,distance(frame.origin.xz,p.xz)/v.uv.y);
+  }
   let time=frame.eye.w;
   if(obj.params.x==2.){
     let flex=v.feature.x;
@@ -113,6 +116,18 @@ fn soil(v:Vertex)->vec3f{
     let soilColor=mix(tread,sedge,path*(1.-.92*side));
     dry=mix(dry,mix(soilColor,rock,max(face,(1.-cover)*meadow*.47)),ridge);
   }
+  if(v.info.x==6. && v.color.r>0.){
+    let face=smoothstep(.075,.57,1.-v.normal.y);
+    let swath=fieldNoise(vec2f(p.x*.038+p.y*.026,p.y*.14));
+    let grain=sin(v.world.y*.67+p.x*.48+p.y*.29+6.2*n+1.7*swath);
+    let shale=mix(vec3f(.068,.056,.084),vec3f(.27,.226,.237),.54*n+.27*swath+.19*grain);
+    let moss=mix(vec3f(.102,.182,.078),vec3f(.43,.38,.143),n*.7+swath*.3)*(1.-v.color.b*.51);
+    let ice=smoothstep(.19,.70,v.color.g+.87*(n-.53)+.13*grain-.66*face);
+    var rock=mix(moss,shale,max(face,smoothstep(25.,88.,v.world.y)*.94));
+    rock=mix(rock,mix(vec3f(.53,.68,.84),vec3f(1.,.956,.97),n),ice);
+    let path=mix(trail,vec3f(.49,.575,.67)*(.56+.47*n)*(1.-.23*exp(-rut*rut)),v.color.g);
+    dry=mix(dry,mix(path,rock,meadow*(1.-side*.85)),v.color.r);
+  }
   let cloudPatch=smoothstep(.25,.72,fieldNoise(p*.052-vec2f(.023,.006)*t));
   return dry*(.85+.26*detail)*mix(.58,1.12,cloudPatch)*(1.-.34*frame.weather.x);
 }
@@ -160,14 +175,29 @@ fn reflected(p:vec3f,eye:vec3f,d:f32)->vec3f{
   if(v.flags.w>.5&&dot(n,view)<0.){n=-n;}
   var col=v.color;
   if(v.flags.y>.5){col*=textureSampleLevel(surface,surfaceFilter,v.uv,0.);}
-  if(kind==1.){col=vec4f(soil(v),1.);}
+  if(kind==6.&&frame.eye.y<0.&&v.world.y<.025){discard;}
+  if(kind==1.||kind==6.){col=vec4f(soil(v),1.);}
+  if(kind==8.){
+    let x=v.uv.x;let d0=v.uv.y+frame.eye.w*1.72;
+    let u=sin(12.1*x+.88*d0)+.54*cos(27.*x-1.63*d0+.9*sin(.78*d0+2.7*x));
+    let waves=sin(52.*x+u*2.2)+cos(42.*x+.9*d0+u*1.4)+.62*sin(18.*x+3.4*d0);
+    let crest=smoothstep(1.42,2.51,waves+.66*smoothstep(.57,1.,abs(x)));
+    col=vec4f(mix(col.rgb*(1.+.19*u),vec3f(.79,.969,1.),crest),1.);
+  }
   if(kind==3.){return vec4f(reflected(v.world,view,d),select(.58,.94,abs(frame.origin.w-v.world.z-6820.)<480.||abs(frame.origin.w-v.world.z-368.)<90.));}
   if(col.a<.01){discard;}
-  let dist=distance(frame.origin.xyz,v.world);
-  if(kind==0.&&dist>2.2&&d<distance(frame.eye.xyz,frame.origin.xyz)){
-    let toward=frame.origin.xyz+vec3f(0.,1.5,0.)-frame.eye.xyz;
-    let along=dot(-delta,toward)/dot(toward,toward);
-    if(along>0.&&along<.92&&length(delta+along*toward)<1.23){discard;}
+  // The camera can approach or cross the horse's silhouette. Apply the
+  // sightline cut only to roadside scenery, never to the default material.
+  if(kind==5.){
+    let toward=frame.origin.xyz+vec3f(0.,1.58,0.)-frame.eye.xyz;
+    let along=dot(-delta,toward)/max(.001,dot(toward,toward));
+    if(along>0.&&along<1.&&dot(toward,toward)>.64){
+      let offAxis=length(delta+along*toward);
+      let cone=max(smoothstep(.86,1.21,offAxis/mix(1.08,2.11,along)),smoothstep(.92,1.,along));
+      let keep=max(cone,1.-smoothstep(.43,.86,v.world.y-frame.origin.y));
+      let threshold=fract(52.982*fract(dot(v.pos.xy,vec2f(.06711,.00584))));
+      if(keep<=threshold){discard;}
+    }
   }
   let visibility=shadow(v.world,d,n);
   let nl=max(0.,dot(n,light));
@@ -189,7 +219,10 @@ fn reflected(p:vec3f,eye:vec3f,d:f32)->vec3f{
   var rgb=diffuse*(ambient+fire)+(diffuse*(1.-F)+spec)*frame.direct.xyz*frame.sun.w*visibility*nl;
   if(kind==2.){rgb+=vec3f(.023,.021,.003)+.08*col.rgb*visibility;}
   if(kind==4.){rgb=col.rgb;}
-  let haze=frame.fog.w*d;
+  if(kind==9.){return col;}
+  if(kind==8.){rgb+=.135*col.rgb+vec3f(.017,.064,.074)*pow(1.-abs(dot(n,view)),2.);}
+  let air=max(0.,d-45.);
+  let haze=frame.fog.w*select(d,min(45.,d)+air*(.206+.794/(1.+.006*air)),kind==6.||kind==7.);
   rgb=mix(rgb,frame.fog.rgb,1.-exp(-haze*haze));
   return vec4f(skyPrecipitation(rgb,v.pos.xy,d),col.a);
 }

@@ -8,7 +8,7 @@ const versions={
   sprint:{modules:68,tests:42,steps:34573,contacts:3463},
   gallop:{modules:70,tests:49,steps:34535,contacts:3469}
 }
-function records(version){
+export function records(version){
   const dir=new URL('../docs/'+version+'/',import.meta.url)
   const raw=name=>readFileSync(new URL(name,dir))
   const read=name=>raw(name).toString()
@@ -28,8 +28,27 @@ function records(version){
   return {raw,read,json,fromLog,complete}
 }
 
+export function verifyFiles(files,compare=false){
+  assert.equal(files.length,12)
+  assert.equal(files.filter(f=>f.mime==='model/gltf-binary').length,6)
+  const local=compare&&existsSync(new URL('index.html',dist))
+  if(local){
+    const all=['index.html','LICENSE-three.txt',...readdirSync(new URL('assets/',dist)).map(n=>'assets/'+n)]
+    assert.deepEqual(files.map(f=>f.file).sort(),all.sort())
+  }
+  for(const f of files){
+    assert(/^(?:assets\/[\w.-]+|LICENSE-three\.txt|index\.html)$/.test(f.file))
+    assert(f.code===200&&f.bytes>0&&/^[a-f0-9]{64}$/.test(f.sha256))
+    if(local){
+      const bytes=readFileSync(new URL(f.file,dist))
+      assert.equal(bytes.length,f.bytes)
+      assert.equal(sha(bytes),f.sha256,f.file)
+    }
+  }
+}
+
 export function verifySprint(player,version){
-  const {modules,tests,steps,contacts}=versions[version],current=version==='gallop'
+  const {modules,tests,steps,contacts}=versions[version],gallop=version==='gallop'
   const data=records(version),{raw,read,json,fromLog,complete}=data
   const build=read('build.log')
   assert(build.includes('Offline SHA-256 '+player))
@@ -39,24 +58,9 @@ export function verifySprint(player,version){
   const host=json('served.json')
   assert.equal(host.build,player)
   const entries=['','?scene=sprint','?scene=ridge','?scene=chimes','?scene=ridge-film']
-  if(current)entries.splice(2,0,'?scene=sprint&view=side')
+  if(gallop)entries.splice(2,0,'?scene=sprint&view=side')
   assert.deepEqual(host.entries,entries)
-  assert.equal(host.files.length,12)
-  assert.equal(host.files.filter(f=>f.mime==='model/gltf-binary').length,6)
-  const local=current&&existsSync(new URL('index.html',dist))
-  if(local){
-    const all=['index.html','LICENSE-three.txt',...readdirSync(new URL('assets/',dist)).map(n=>'assets/'+n)]
-    assert.deepEqual(host.files.map(f=>f.file).sort(),all.sort())
-  }
-  for(const f of host.files){
-    assert(/^(?:assets\/[\w.-]+|LICENSE-three\.txt|index\.html)$/.test(f.file))
-    assert(f.code===200&&f.bytes>0&&/^[a-f0-9]{64}$/.test(f.sha256))
-    if(local){
-      const bytes=readFileSync(new URL(f.file,dist))
-      assert.equal(bytes.length,f.bytes)
-      assert.equal(sha(bytes),f.sha256,f.file)
-    }
-  }
+  verifyFiles(host.files)
   const engines=read('browsers.log').trim().split('\n').map(s=>JSON.parse(s))
   assert.deepEqual(engines.map(a=>a.name).sort(),['chromium','firefox','webkit'])
   for(const b of engines){
@@ -65,7 +69,7 @@ export function verifySprint(player,version){
     assert(s.label==='冲刺'&&s.speed>15&&s.charges===2&&s.motion.burst>.9&&s.fov>53)
     assert(Math.abs(s.speed-engines[0].sprint.speed)<1e-6)
     assert(Math.abs(s.fov-engines[0].sprint.fov)<1e-6)
-    if(current){
+    if(gallop){
       const [queued,gather,drive]=s.link
       assert(queued.charges===2&&queued.cue===0)
       assert(gather.charges===1&&gather.cue<-.98&&drive.cue>.98)
@@ -141,7 +145,7 @@ export function verifySprint(player,version){
     assert(audio.channels===2&&+audio.sample_rate===48000&&media.audioPeak>0&&media.audioPeak<1)
   }
   assert(film.scaledRGB.mean<2&&film.scaledRGB.worst<4)
-  if(current)verifyGallop(data,player,rig,take)
+  if(gallop)verifyGallop(data,player,rig,take)
   console.log('Endurance run, sprint track, WebM and H.264 records verified for',player)
 }
 

@@ -1,0 +1,151 @@
+{
+  "backend": "WebGPU",
+  "sha256": "1e2e34af18a4a69ec3a504a6718456c9bfff2a3f2c74cb03b5604a0046cea7e1",
+  "errors": [],
+  "checks": {
+    "titles": {
+      "merge": "归雁草甸　·　合流",
+      "return": "雪岭之门",
+      "meadow": "归雁草甸",
+      "lookout": "双角峰　·　雪台"
+    },
+    "legacyCamp": {
+      "before": 8395,
+      "after": 8434.249325430734,
+      "atRest": 0,
+      "through": 7.318160270997955,
+      "stoked": 427.9999999999982,
+      "dog": 428.199999999998
+    },
+    "summitResume": {
+      "mark": 13007.960422189013,
+      "level": 128,
+      "error": 0
+    },
+    "snowShelf": {
+      "photoBytes": 63935,
+      "height": 128,
+      "forwardError": 0
+    },
+    "mergeReel": {
+      "frames": 313,
+      "firstReturn": 181,
+      "lap": 1,
+      "metres": 1.0836544615031016
+    },
+    "afterMerge": {
+      "mark": 5334.98555149033,
+      "hour": 7.401448968712824,
+      "lap": 1,
+      "photoBytes": 79911,
+      "meters": 14815.854194366113
+    },
+    "optionalDawn": {
+      "mark": 8388.156674394857,
+      "speed": 0,
+      "hour": 6.519999999999915
+    },
+    "fixedLight": {
+      "overlook": 13.5,
+      "beforeMerge": 13.5,
+      "afterMerge": 13.5
+    },
+    "riddenShelf": {
+      "away": 0.24204874604342905,
+      "height": 128,
+      "stopped": 0,
+      "rejoin": 13021.525455587196
+    },
+    "riddenFord": {
+      "entries": 2,
+      "far": 33.73800563759312,
+      "rejoin": 10274.350630685723,
+      "speed": 3.367673207259556
+    },
+    "sprints": [
+      {
+        "scene": "camp",
+        "peak": 15.999963913724143,
+        "step": 0.26666606522829467,
+        "meters": 55.69647859633411,
+        "mark": 8439.653553964406,
+        "leg": "pines",
+        "lap": 0,
+        "charges": 2
+      },
+      {
+        "scene": "bridge",
+        "peak": 15.727943582594882,
+        "step": 0.26213239304330377,
+        "meters": 55.06530563180101,
+        "mark": 11227.042500558951,
+        "leg": "glacier",
+        "lap": 0,
+        "charges": 2
+      },
+      {
+        "scene": "summit",
+        "peak": 15.999999948649462,
+        "step": 0.2666666658102429,
+        "meters": 56.11369509854449,
+        "mark": 13040.772397190402,
+        "leg": "meadow",
+        "lap": 0,
+        "charges": 2
+      },
+      {
+        "scene": "merge",
+        "peak": 15.600114957779827,
+        "step": 0.2600019159628506,
+        "meters": 53.98915810466719,
+        "mark": 5356.649519578371,
+        "leg": "valley",
+        "lap": 1,
+        "charges": 2
+      }
+    ],
+    "legacyTakes": [
+      {
+        "name": "ridge/stone-track",
+        "sha256": "56a839d823f56878ca0a0792154b2e726282b431ed8af65d680a283b2f9bf891",
+        "frames": 360,
+        "error": 0
+      },
+      {
+        "name": "gallop/track",
+        "sha256": "3dc575e4962ef80bffc12b75328edb13610257cd7b40d9a2bf85416b51ee9e4d",
+        "frames": 721,
+        "error": 0
+      },
+      {
+        "name": "passage/shore",
+        "sha256": "e460b9c410a9e1662e2c795729e38723b62c2442afd94a229fedeaea6184e53c",
+        "frames": 511,
+        "error": 0
+      }
+    ],
+    "trialSaves": {
+      "visits": [
+        "before summit",
+        "entered summit",
+        "before ford",
+        "entered ford",
+        "before camp",
+        "entered camp",
+        "before bridge",
+        "entered bridge",
+        "before summit",
+        "entered summit",
+        "before merge",
+        "entered merge",
+        "after sprints",
+        "after archive playback"
+      ],
+      "lap": 1,
+      "meters": 14829.945134876612,
+      "sha256": "9f249ff8dce75887aaac4c1a3f3d73070f0a276c303b13badac88d049124d74f"
+    }
+  },
+  "complete": true,
+  "browser": "159.0.8154.6"
+}

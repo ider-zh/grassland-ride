@@ -1,0 +1,91 @@
+{
+  "source": "Two game exports, audio from the preset D/A input run only",
+  "sha256": "b1531309ba356c1a8e670a54cf84edf1175d57a8f94b6cefe1c48aed2c270785",
+  "straightTrackSHA256": "3e53ce80e8b2c2c9651482cb38ad1919e3e97574b759fc9485461bec894968d5",
+  "steeredTrackSHA256": "d63142394a89e0af7544a7fdb035b11e7bf3e029a2148e3a0bc01b61f5aa187a",
+  "straightSHA256": "4a918cdcee2b69b02987dd2b534a4eee199c52f373cae3a5cca4fc146ec1c827",
+  "steeredSHA256": "2da19f023da14f3ba94f1cd817ae6b8f5dcf30703f616996c937a327bbfae3d3",
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "color_space": "bt709",
+      "avg_frame_rate": "24/1",
+      "duration": "6.000000",
+      "nb_read_frames": "144"
+    },
+    {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "duration": "6.000000",
+      "nb_read_frames": "282"
+    }
+  ],
+  "format": {
+    "duration": "6.000000"
+  },
+  "straight": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp9",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "24/1",
+        "nb_read_frames": "144"
+      },
+      {
+        "codec_name": "opus",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "avg_frame_rate": "0/0",
+        "nb_read_frames": "301"
+      }
+    ],
+    "format": {
+      "duration": "6.000000"
+    }
+  },
+  "steered": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp9",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "24/1",
+        "nb_read_frames": "144"
+      },
+      {
+        "codec_name": "opus",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "avg_frame_rate": "0/0",
+        "nb_read_frames": "301"
+      }
+    ],
+    "format": {
+      "duration": "6.000000"
+    }
+  },
+  "straightPlaySHA256": "d2104c367ef4bf1792c2c02575d143ad4647593d19902e38de12fde586606259",
+  "steeredPlaySHA256": "29edcbb7e4f056bf0a5453abd87df5bb3643f234e9a2b8ca2e6d08329639795c"
+}

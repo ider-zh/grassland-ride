@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {exposure} from './ridgeline.js'
+import {aerialMist} from './relief.js'
 
 const {sin,cos,abs,PI}=Math
 const {lerp,smoothstep:smooth}=T.MathUtils
 const tau=2*PI
-const centre=6040
+const centre=6810
 
 // Value noise in mountain coordinates. Distant faces have finer subdivisions
 // along their silhouettes than down their slopes.
@@ -69,7 +69,7 @@ function range(far:boolean){
       const d=abs(turn)/angle
       height=Math.max(height,h*(1-(.86+.24*sin(theta*7+1.12)*Math.sign(turn))*d))
     }
-    const radius=(far?419:274)-(far?164:142)*run+27*(f-.5)-15*run*ridge
+    const radius=(far?419:274)-(far?132:81)*run+27*(f-.5)-15*run*ridge
     if(j>rows)return [(radius+30)*x,-17,(radius+30)*z,foot.r,foot.g,foot.b]
     const relief=(far?.72:.54)*height+(f-.5)*19+(ridge-.4)*9+(ledge-.5)*4
     // Shallow fan-shaped saddles and snow-fed gullies break up each face.
@@ -80,7 +80,10 @@ function range(far:boolean){
     const haze=smooth(y,12,far?75:58)
     color.copy(foot).lerp(rock,haze).lerp(snow,coat)
     color.multiplyScalar(lerp(1.06,.35+.44*ledge+.33*fan+.38*ridge+.09*seam,haze))
-    return [radius*x,y,radius*z,color.r,color.g,color.b]
+    // Keep the east-facing saddle open behind the two rideable shoulders.
+    const window=smooth(a,.29,.74)*(1-smooth(a,2.10,2.68))
+    const crown=lerp(far?1.35:1.09,.32,window)
+    return [radius*x,lerp(y*crown,-15,smooth(z,.78,.972)),radius*z,color.r,color.g,color.b]
   })
   // Wind scours steep faces. Sparse ribbons of snow remain on ledges.
   const normals=g.attributes.normal,colors=g.attributes.color
@@ -92,26 +95,22 @@ function range(far:boolean){
   }
   const mesh=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
   mesh.name=far?'glacier-cirque':'rock-spurs'
+  mesh.material.onBeforeCompile=aerialMist
+  mesh.userData.horizon=true
+  mesh.layers.enable(1)
+  mesh.scale.set(far?7.62:6.45,far?4.8:4.3,far?10.6:10.15)
   return mesh
 }
 
-// Construct once on first approach. Subsequent visits, photo orbit and
-// rewind all reuse the same geometry, including on the WebGPU path.
+// Two permanent mountain chains outside the playable basin. Only the floating
+// origin moves. No link to the local cliff, fog or cloud-sea envelopes.
 export function createVista(scene:T.Scene){
   const group=new T.Group()
-  group.name='ridge-vista'
-  scene.add(group)
-  let near:ReturnType<typeof range>,far:ReturnType<typeof range>
-  return (s:number,x:number)=>{
-    const amount=exposure(s)
-    group.visible=amount>0
+  group.name='ridge-vista';scene.add(group)
+  return (s:number,_x:number)=>{
+    group.visible=s>3180
     if(!group.visible)return
-    if(!near){
-      far=range(true);near=range(false)
-      group.add(near,far)
-    }
-    const z=s-centre
-    near.position.set(x*.65,-126*(1-amount),z*.115)
-    far.position.set(x*.89,-214*(1-amount),z*.063)
+    if(!group.children.length)group.add(range(false),range(true))
+    group.position.set(490,0,s-centre)
   }
 }

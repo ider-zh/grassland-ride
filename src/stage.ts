@@ -62,7 +62,7 @@ function contactShadow(scene:T.Scene){
 }
 
 export async function createStage(canvas:HTMLCanvasElement,horse:T.Group){
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.08,790)
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.08,8192)
   scene.add(horse)
   const sky=createSky(scene),land=createLand(scene),life=createLife(scene),camp=createCamp(scene)
   const air=createTrailAir(scene),shadow=contactShadow(scene),dust=trailDust(scene)
@@ -78,10 +78,10 @@ export async function createStage(canvas:HTMLCanvasElement,horse:T.Group){
   }
   function render(s:number,t:number,hour:number,speed:number,density:number,options:ShutterOptions,cut:boolean){
     dust.draw(camera)
-    const {rain,wind}=conditions(s,options.weather)
-    land(s,t,density,horse.position.x,rain,wind)
+    const {rain,wind}=conditions(options.mark??s,options.weather)
+    land(s,t,density,horse.position.x,rain,wind,hour)
     const lighting=sky(hour,t,s,camera,horse.position,options)
-    camp(s,t);renderer.draw(s,t,speed,hour,{...options,lighting},cut)
+    camp(s,t,horse.position.x);renderer.draw(s,t,speed,hour,{...options,lighting},cut)
   }
   function reset(){land.reset();air.reset();dust.reset();renderer.reset();life.restore();camp.restore()}
   function dispose(){
@@ -100,5 +100,5 @@ export async function createStage(canvas:HTMLCanvasElement,horse:T.Group){
     for(const item of resources)item.dispose()
     scene.clear();renderer.dispose()
   }
-  return {scene,camera,renderer,step,render,life,camp,reset,dispose}
+  return {scene,camera,renderer,prepare:land.prepare,step,render,life,camp,reset,dispose}
 }

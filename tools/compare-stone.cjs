@@ -1,6 +1,6 @@
 // Compare two real WebM exports from capture-stone.cjs at matching ticks.
 // The top-down trace is measured from the two recordings. It never drives
-// navigation. Both sides use the existing player and its original collision.
+// navigation. Historical captures with the original stop are still supported.
 const {chromium}=require('playwright-core');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
@@ -10,13 +10,15 @@ const file=name=>path.join(directory,name);
 const json=name=>JSON.parse(fs.readFileSync(file(name+'.json'),'utf8'));
 const digest=name=>createHash('sha256').update(fs.readFileSync(file(name))).digest('hex');
 const reference=JSON.parse(fs.readFileSync('docs/ridge/stone-before.json','utf8'));
-const obstacle=JSON.parse(fs.readFileSync('docs/ridge/stone-survey.json','utf8')).reference;
 const left=json('stone-track').frames,right=json('stone-steered-track').frames,run=json('stone-steered-play');
+const crossing=left.some(f=>f.pose.leap>0);
+const straightFile=crossing?'stone-crossing.webm':'stone-before.webm';
+const obstacle=JSON.parse(fs.readFileSync(crossing?'docs/passage/stone-survey.json':'docs/ridge/stone-survey.json','utf8')).reference;
 assert.equal(left.length,360);
 assert.equal(right.length,360);
 assert.equal(run.blocked,0);
 assert(right.every((f,i)=>f.t===left[i].t&&f.horse===left[i].horse&&f.rider===left[i].rider&&f.gait===left[i].gait));
-const points=frames=>frames.map(p=>[p.s-reference.s+6,p.x-reference.x,p.speed]);
+const points=frames=>frames.map(p=>[p.s-reference.s+6,p.x-reference.x,p.speed,p.pose.leap||0]);
 const headless=process.env.CHROME;
 const still=process.argv.includes('--preview');
 const fps=24,count=144;
@@ -30,7 +32,7 @@ async function main(){
   const browser=await chromium.launch({executablePath:headless,args:process.env.USE_GL?['--disable-gpu','--ozone-platform=x11']:['--disable-gpu']});
   try{
     const page=await browser.newPage();
-    await page.evaluate(({a,b,keys,radius,height,offset})=>{
+    await page.evaluate(({a,b,keys,radius,height,offset,crossing})=>{
       const c=document.createElement('canvas');
       c.width=1920;c.height=1080;
       const g=c.getContext('2d',{alpha:false});
@@ -74,12 +76,12 @@ async function main(){
         text('一块低石，两条轨迹',48,51,44,ivory,'left',700,'Noto Serif CJK SC');
         text('金色花海    /    石高 '+height+' cm    /    起步速度 7.4 m/s',1872,52,26,sub,'right');
         const action=move[k]?'按住 '+move[k]:k<90?'松键直行':k<166?'松键回正':'沿原方向继续';
-        panel(48,'直行','未输入方向',gold,a[k],a[k][2]<.1?'受阻停下':'疾驰');
-        panel(976,'提前绕行','预设 A / D 输入，尚无自动避障',mint,b[k],action);
+        panel(48,crossing?'自动越石':'直行','未输入方向',gold,a[k],a[k][3]?'跃过矮石':a[k][2]<.1?'受阻停下':'奔跑');
+        panel(976,'提前绕行','预设 A / D 输入',mint,b[k],action);
         line(48,763,1872,763,1.5,'#36514b');
         text('俯视轨迹 · 前 22 米',48,806,27,ivory,'left',700);
         text('最大侧移  '+offset+' m',1872,806,25,sub,'right');
-        text('碰撞半径  '+radius.toFixed(2)+' m',X+6*unit+104,815,24,sub);
+        text((crossing?'接触半径  ':'碰撞半径  ')+radius.toFixed(2)+' m',X+6*unit+104,815,24,sub);
         g.setLineDash([9,12]);
         line(X,Y,X+unit*max,Y,2,'#57766c');
         g.setLineDash([]);
@@ -103,7 +105,7 @@ async function main(){
         }
         return c.toDataURL('image/png').split(',')[1];
       };
-    },{a:points(left),b:points(right),keys:run.inputTicks,radius:obstacle.blockedRadius,
+    },{a:points(left),b:points(right),keys:run.inputTicks,crossing,radius:obstacle.contactRadius??obstacle.blockedRadius,
       height:(reference.height*100).toFixed(1),offset:run.maxOffset.toFixed(2)});
     for(let i=0;i<count;i++){
       if(still&&i!==24)continue;
@@ -111,7 +113,7 @@ async function main(){
       fs.writeFileSync(file('layout-'+i+'.png'),Buffer.from(png,'base64'));
     }
   }finally{await browser.close();}
-  const source=file('stone-before.webm'),second=file('stone-steered.webm');
+  const source=file(straightFile),second=file('stone-steered.webm');
   const board=still?['-i',file('layout-24.png')]:['-framerate',String(fps),'-i',file('layout-%d.png')];
   const overlap=(name,x)=>'['+name+':v]scale=896:504:flags=lanczos+accurate_rnd,setsar=1,settb=1/24,setpts=N[v'+x+'];';
   const graph='[0:v]scale=out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p[paper];'+
@@ -126,7 +128,16 @@ async function main(){
   ffmpeg('-i',file(result),'-f','null','-');
   const report={source:'Two game exports, audio from the preset D/A input run only',sha256:digest(result),
     straightTrackSHA256:digest('stone-track.json'),steeredTrackSHA256:digest('stone-steered-track.json'),
-    ...inspect(result),straight:inspect('stone-before.webm'),steered:inspect('stone-steered.webm')};
+    straightSHA256:digest(straightFile),steeredSHA256:digest('stone-steered.webm'),
+    ...inspect(result),straight:inspect(straightFile),steered:inspect('stone-steered.webm')};
+  if(crossing){
+    const trial=json('stone-play');
+    assert(!trial.blocked&&trial.jumpTicks===left.filter(f=>f.pose.leap>0).length);
+    assert(!run.jumpTicks&&right.every(f=>!f.pose.leap)&&run.nearest>1.1);
+    assert(trial.replay.s===trial.s&&run.replay.s===run.s);
+    report.straightPlaySHA256=digest('stone-play.json');
+    report.steeredPlaySHA256=digest('stone-steered-play.json');
+  }
   for(const item of [report,report.straight,report.steered]){
     assert(+item.format.duration===6&&+item.streams[0].nb_read_frames===count);
     assert(item.streams[0].avg_frame_rate==='24/1'&&item.streams[1].channels===2);

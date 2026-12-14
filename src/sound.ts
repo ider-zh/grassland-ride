@@ -1,4 +1,7 @@
 import {bells,chimeNotes,chimePost,strikeAt} from './ridgeline.js';
+import {summitBell,summit} from './highlands.js';
+import {byRiver,river} from './meltwater.js';
+import {projectRoad,sampleRoad} from './circuit.js';
 import {samples} from './samples.js';
 import {random as seeded} from './land.js';
 import {campfire} from './camp.js';
@@ -155,15 +158,18 @@ export function soundscape(offline?:OfflineAudioContext,seed=709){
   // strike once at the first simulation tick after the swinging clapper hits.
   function chime(t:number,s:number,x:number,now:number,wind:number){
     const from=bellTime;bellTime=t;
-    if(from<0||from>=t||t-from>.21||Math.abs(s-bells.station)>54)return;
-    const baseX=routeX(bells.station)+bells.offset;
-    if(Math.hypot(baseX-x,bells.station-s)>54)return;
+    if(from<0||from>=t||t-from>.21)return;
+    const high=x>480,station=high?summitBell.s:bells.station;
+    if(Math.abs(s-station)>54)return;
+    const baseX=high?summitBell.x:routeX(bells.station)+bells.offset;
+    if(Math.hypot(baseX-x,station-s)>54)return;
+    const yaw=high?summitBell.yaw:chimePost.yaw;
     for(const n of chimeNotes){
       if(strikeAt(t,n)<=from)continue;
-      const px=baseX+chimePost.x+Math.cos(chimePost.yaw)*n.x;
-      const z=-bells.station+chimePost.z-Math.sin(chimePost.yaw)*n.x;
-      const at=emitter({x:px,z,y:terrain(baseX,bells.station)+4-n.length},6);
-      const gain=.055+.044*wind;
+      const px=baseX+chimePost.x+Math.cos(yaw)*n.x;
+      const z=-station+chimePost.z-Math.sin(yaw)*n.x;
+      const at=emitter({x:px,z,y:(high?terrain(baseX+chimePost.x,station-chimePost.z):terrain(baseX,station))+4-n.length},6);
+      const gain=(.055+.044*wind)*(high?1.26:1);
       tone(now,n.hz,n.hz*.998,2.33,gain,at,.006);
       tone(now,n.hz*2.024,n.hz*2.017,1.19,gain*.41,at);
       tone(now,n.hz*3.12,n.hz*3.11,.67,gain*.16,at);
@@ -172,9 +178,10 @@ export function soundscape(offline?:OfflineAudioContext,seed=709){
   }
   function hoof(f:SoundFoot,now:number,run:number,s:number,water:boolean,snow:number,burst:number){
     const x=f.sole.x,z=-f.sole.z,az=emitter(f.sole,4.7);
-    const wet=water||isWet(f.sole.y,z),bank=closest(z,fords)<16;
-    const grass=Math.abs(x-routeX(z))>2.4,pass=s>=5320&&s<6330;
-    const stone=bank||pass,soft=wet||snow>.42;
+    const wet=water||isWet(f.sole.y,z,x),bank=closest(z,fords)<16;
+    const road=projectRoad(x,z);
+    const grass=(road?.distance??Math.abs(x-routeX(z)))>2.4,pass=!road&&s>=5320&&s<6330;
+    const stone=bank||pass,soft=wet||snow>.42||f.sole.y>84;
     const clip=soft?'soft':grass&&!stone?'grass':'dirt';
     const rate=(f.fore?1.03:.91)*(stone&&!soft?1.14:1)*random(.935,1.06);
     const weight=(f.fore?1:.91)*(.76+.31*run+.15*burst);
@@ -286,10 +293,12 @@ export function soundscape(offline?:OfflineAudioContext,seed=709){
       if(t<last)return;
       last=t+.049;
       const gust=.74+.17*Math.sin(t*.76)+.09*Math.sin(t*1.387+.5);
-      const stream=water?1:near(closest(s,fords),24);
-      const lake=band(s,6350,7320,120)*clamp(1+(x-routeX(s))/40);
-      const breeze=(.058+.099*wind+.063*run+.045*burst)*gust;
-      loopLevel('rush',.074+.115*run+.089*wind+.093*burst);
+      const road=projectRoad(x,s),brook=road&&byRiver(road.at)?river(road.at):undefined;
+      const stream=water?1:brook&&road?brook.fade*near(road.offset-brook.lane,28):x>250?0:near(closest(s,fords),24);
+      const lake=band(s,6350,7320,120)*clamp(1+(x-routeX(s))/40)*clamp((280-x)/90);
+      const hush=1-.73*near(Math.hypot(x-summit.x,s-summit.s),29);
+      const breeze=(.058+.099*wind+.063*run+.045*burst)*gust*hush;
+      loopLevel('rush',hush*(.074+.115*run+.089*wind+.093*burst));
       loopLevel('airL',burst*(.054+.014*Math.sin(t*3.5)));
       loopLevel('airR',burst*(.054+.014*Math.sin(t*3.2+1.8)));
       loopLevel('wind',breeze);loopLevel('windR',breeze*(1.15-.37*Math.sin(t*.24)));
@@ -298,9 +307,10 @@ export function soundscape(offline?:OfflineAudioContext,seed=709){
         const key=side<0?'':'R',bankX=x+side*5;
         const waterX=lake>stream?routeX(s)+12:bankX;
         const waterS=lake>stream?s+side*7:ford+2.4*Math.sin((bankX-routeX(ford))*.13);
+        const eddy=brook&&road?sampleRoad(road.at+side*6,brook.lane):null;
         loopLevel('brook'+key,key?.192*stream+.116*lake:.25*stream+.022*lake,
-          {x:waterX,y:.06,z:-waterS});
-        loopLevel('cricket'+key,night*(key?.057:.086)*(1-snow),
+          eddy&&brook?{x:eddy.x,y:brook.y,z:-eddy.s}:{x:waterX,y:.06,z:-waterS});
+        loopLevel('cricket'+key,night*(key?.057:.086)*(1-snow)*clamp((80-y)/35),
           {x:bankX,y:terrain(bankX,s)+.34,z:-s});
       }
       loopLevel('fire',.51*near(s-campfire.s,67),

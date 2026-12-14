@@ -14,10 +14,12 @@ parser.add_argument("--film", type=Path, help="Validated frames directory contai
 edition = parser.add_mutually_exclusive_group()
 edition.add_argument("--sprint", action="store_true", help="Use the earlier sprint naming scheme")
 edition.add_argument("--gallop", action="store_true", help="Package the four-beat gallop player and comparison still")
-parser.add_argument("--comparison", type=Path, help="Validated side-by-side video directory for --gallop")
+edition.add_argument("--passage", action="store_true", help="Package the player with off-road guidance and its field trial")
+edition.add_argument("--summit", action="store_true", help="Package the continuous summit circuit and descent comparison")
+parser.add_argument("--comparison", type=Path, help="Validated side-by-side directory for --summit, --gallop or --passage")
 args = parser.parse_args()
-if args.comparison and not args.gallop:
-    parser.error("--comparison requires --gallop")
+if args.comparison and not (args.summit or args.gallop or args.passage):
+    parser.error("--comparison requires --summit, --gallop or --passage")
 OUTPUT = args.directory.resolve()
 OUTPUT.mkdir(parents=True, exist_ok=True)
 run(["node", "tools/verify-assets.mjs"], cwd=ROOT, check=True)
@@ -36,7 +38,7 @@ def archive(name, folder):
             add_tree(bundle, ROOT / folder, ROOT / folder)
         else:
             for file in [".gitattributes", ".gitignore", ".node-version", "package.json", "package-lock.json",
-                         "README.md", "build.py", "vite.config.ts", "tsconfig.json", "风过雪岭.html"]:
+                         "README.md", "README.en.md", "build.py", "vite.config.ts", "tsconfig.json", "风过雪岭.html"]:
                 bundle.write(ROOT / file, file)
             for path in ["src", "tools", "tests", "docs", "assets", "vendor"]:
                 add_tree(bundle, ROOT / path, ROOT)
@@ -58,11 +60,12 @@ def copy(source, name):
     return Path(shutil.copyfile(source, OUTPUT / name))
 
 
-stem = "snowline-gallop" if args.gallop else "snowline-sprint" if args.sprint else "snowline-ridge"
-proof = ROOT / "docs/gallop"
+edition_name = next((s for s in ("summit", "passage", "gallop", "sprint") if getattr(args, s)), "ridge")
+stem = "snowline-" + edition_name
+proof = ROOT / "docs" / ("gallop" if args.sprint else edition_name)
 player_hash = digest(ROOT / "风过雪岭.html")
 matched = False
-if args.gallop or args.sprint:
+if edition_name != "ridge":
     if (proof / "served.json").is_file():
         entry = json.loads((proof / "served.json").read_text(encoding="utf-8"))
         matched = entry["build"] == player_hash and all(
@@ -70,17 +73,64 @@ if args.gallop or args.sprint:
             digest(ROOT / "dist" / f["file"]) == f["sha256"] for f in entry["files"])
     if not matched:
         print("Skipping archived stills and track for a custom build")
-    if args.comparison:
+    if args.comparison and args.passage:
+        split = json.loads((proof / "stone-comparison.json").read_text(encoding="utf-8"))
+        if not matched or digest(args.comparison / "stone-comparison.mp4") != split["sha256"]:
+            raise ValueError("The crossing comparison does not match this release")
+        for name, key in [("stone-crossing", "straight"), ("stone-steered", "steered")]:
+            if digest(args.comparison / (name + ".webm")) != split[key + "SHA256"]:
+                raise ValueError("The native recording changed after verification")
+    elif args.comparison:
         split = json.loads((args.comparison / "comparison.json").read_text(encoding="utf-8"))
         if not split["complete"] or split["errors"] or split["build"] != player_hash:
             raise ValueError("Side-by-side video was not verified against this player")
         if (digest(args.comparison / "comparison.mp4") != split["movieSHA256"] or
                 digest(args.comparison / "comparison.jpg") != split["posterSHA256"]):
             raise ValueError("Comparison changed after verification")
+        if args.summit and (split["compared"] != 405 or split["players"][-1] != player_hash or
+                            digest(args.comparison / "downhill.json") != split["trackSHA256"]):
+            raise ValueError("Different recording or incomplete descent comparison")
 files = [archive(stem + "-source.zip", None),
          archive(stem + "-web.zip", "dist"),
          copy(ROOT / "风过雪岭.html", stem + ".html")]
-if args.sprint or args.gallop:
+if args.summit:
+    if matched:
+        comparison = json.loads((proof / "pair-gl.json").read_text(encoding="utf-8"))
+        if (not comparison["complete"] or comparison["errors"] or
+                comparison["players"][-1]["sha256"] != player_hash or
+                digest(proof / "descent.jpg") != comparison["posterSHA256"]):
+            raise ValueError("The descent comparison changed after verification")
+        files.append(copy(proof / "descent.jpg", stem + "-descent.jpg"))
+        lookout = json.loads((proof / "overlook.json").read_text(encoding="utf-8"))
+        for name, key in [("overlook.jpg", "photoSHA256"), ("loop.svg", "mapSHA256")]:
+            if lookout["sha256"] != player_hash or digest(proof / name) != lookout[key]:
+                raise ValueError("The summit map or overlook photo changed after verification")
+            files.append(copy(proof / name, stem + "-" + name))
+        if not args.film and (proof / "validation.json").exists():
+            report = json.loads((proof / "validation.json").read_text(encoding="utf-8"))
+            for name, key in [("track.json", "trackSHA256"), ("trials.jpg", "posterSHA256")]:
+                if report["sha256"] != player_hash or digest(proof / name) != report[key]:
+                    raise ValueError("Archived film proof does not match the summit edition")
+                files.append(copy(proof / name, stem + "-" + name))
+    if args.comparison:
+        for name in ("comparison.jpg", "comparison.mp4", "downhill.json"):
+            files.append(copy(args.comparison / name, stem + "-" + name))
+    elif matched and (proof / "comparison.json").is_file():
+        split = json.loads((proof / "comparison.json").read_text(encoding="utf-8"))
+        for name, key in [("comparison.jpg", "posterSHA256"), ("downhill.json", "trackSHA256")]:
+            if split["build"] != player_hash or digest(proof / name) != split[key]:
+                raise ValueError("Archived descent comparison changed")
+            files.append(copy(proof / name, stem + "-" + name))
+elif args.passage:
+    if matched:
+        for name in ["trials.jpg", "shore.json"]:
+            if not args.film or name != "shore.json":
+                files.append(copy(proof / name, stem + "-" + name))
+    if args.comparison:
+        files.append(copy(args.comparison / "stone-comparison.mp4", stem + "-steering.mp4"))
+        for name in ["crossing", "steered"]:
+            files.append(copy(args.comparison / ("stone-" + name + ".webm"), stem + "-" + name + ".webm"))
+elif args.sprint or args.gallop:
     if matched:
         for name in ["motion-off.png", "motion-on.png", "boost.jpg"]:
             files.append(copy(proof / name, stem + "-" + name))
@@ -116,8 +166,12 @@ if args.film:
     report = json.loads((args.film / "validation.json").read_text(encoding="utf-8"))
     if not report["complete"] or report["errors"] or report["sha256"] != digest(ROOT / "风过雪岭.html"):
         raise ValueError("Film was not verified against this player")
-    media_files = [("finished.mp4", stem + ".mp4", "movieSHA256"),
+    media_files = [("finished.mp4", stem + ("-tour.mp4" if args.summit else ".mp4"), "movieSHA256"),
                    ("track.json", stem + "-track.json", "trackSHA256")]
+    if args.summit:
+        if report["frames"] != 1800 or report["seconds"] != 60 or report["fps"] != 30:
+            raise ValueError("Expected the one-minute summit film")
+        media_files.append(("trials.jpg", stem + "-trials.jpg", "posterSHA256"))
     if args.sprint or args.gallop:
         media_files.append(("native.webm", stem + ".webm", "webmSHA256"))
     for media, name, key in media_files:

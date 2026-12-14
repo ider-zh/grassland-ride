@@ -1,0 +1,139 @@
+{
+  "complete": true,
+  "errors": [],
+  "sha256": "b3dd157aea0bb14727b8df1fb5100d02181ae74ccbf79400b54fcdd3c4e05353",
+  "movieSHA256": "84229bbcdfb3c419fed7aee047fdd17fcd75980a622ffe2b594f661e5ecba6a0",
+  "trackSHA256": "e460b9c410a9e1662e2c795729e38723b62c2442afd94a229fedeaea6184e53c",
+  "posterSHA256": "c7da0052d6d4e3f417c04760fb2060e975c17fee597bf4e00979553453213a21",
+  "frames": 1020,
+  "fps": 30,
+  "seconds": 34,
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1280,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "color_space": "bt709",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "1020",
+      "side_data_list": [
+        {}
+      ]
+    },
+    {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "nb_read_frames": "1594"
+    }
+  ],
+  "audio": {
+    "rate": 48000,
+    "hits": 157,
+    "peak": 0.5529245138168335,
+    "rms": 0.038814774887183316,
+    "stereo": 0.01836311116180441,
+    "samples": 1632000
+  },
+  "shots": [
+    {
+      "id": "start",
+      "offset": 0,
+      "frames": 150,
+      "ticks": 300,
+      "air": 0,
+      "minSpeed": 0,
+      "actions": [
+        "none"
+      ],
+      "auto": true,
+      "meanChange": 3.5724587527964204,
+      "frozenFrames": 0
+    },
+    {
+      "id": "orbit",
+      "offset": 150,
+      "frames": 120,
+      "ticks": 240,
+      "air": 0,
+      "minSpeed": 10.5,
+      "actions": [
+        "none"
+      ],
+      "auto": true,
+      "meanChange": 9.019129318394022,
+      "frozenFrames": 0
+    },
+    {
+      "id": "shore",
+      "offset": 270,
+      "frames": 255,
+      "ticks": 510,
+      "air": 0,
+      "minSpeed": 3.0263854873240597,
+      "actions": [
+        "none",
+        "return"
+      ],
+      "auto": true,
+      "meanChange": 4.773031496062997,
+      "frozenFrames": 0
+    },
+    {
+      "id": "step",
+      "offset": 525,
+      "frames": 114,
+      "ticks": 228,
+      "air": 0,
+      "minSpeed": 1.65000000000191,
+      "actions": [
+        "none"
+      ],
+      "auto": false,
+      "meanChange": 3.386409169124876,
+      "frozenFrames": 0
+    },
+    {
+      "id": "skirt",
+      "offset": 639,
+      "frames": 246,
+      "ticks": 492,
+      "air": 0,
+      "minSpeed": 1.5459473943208422,
+      "actions": [
+        "none",
+        "skirt"
+      ],
+      "auto": false,
+      "meanChange": 2.9655980725623583,
+      "frozenFrames": 0
+    },
+    {
+      "id": "leap",
+      "offset": 885,
+      "frames": 135,
+      "ticks": 135,
+      "air": 29,
+      "minSpeed": 7.014142200152946,
+      "actions": [
+        "none",
+        "leap"
+      ],
+      "auto": false,
+      "meanChange": 4.732794361525703,
+      "frozenFrames": 0
+    }
+  ],
+  "stills": [
+    9,
+    252,
+    330,
+    579,
+    795,
+    951
+  ]
+}

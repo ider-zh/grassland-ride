@@ -10,13 +10,13 @@ const digest=file=>createHash('sha256').update(fs.readFileSync(file)).digest('he
 const html=process.argv[2]??'风过雪岭.html';
 const out=process.argv[3]??fs.mkdtempSync(path.join(os.tmpdir(),'native-export-'));
 const cases=(process.env.MOVIE_CASES??'photo,cancel,2160x1,1080x1,720x30,720x60,720x180').split(',');
-const snow=!!process.env.MOVIE_SNOW,ridge=!!process.env.MOVIE_RIDGE;
-assert(!(ridge&&snow),'Select one starting scene');
-const station=ridge?6042:snow?5430:925,hour=ridge?18.12:10;
+const snow=!!process.env.MOVIE_SNOW,ridge=!!process.env.MOVIE_RIDGE,merge=!!process.env.MOVIE_MERGE;
+assert([ridge,snow,merge].filter(Boolean).length<=1,'Select one starting scene');
+const station=merge?14784:ridge?6042:snow?5430:925,hour=merge?7.32:ridge?18.12:10;
 const renderer=process.env.RENDERER??"webgl2";
 const fps=Number(process.env.MOVIE_FPS??24);
 fs.mkdirSync(out,{recursive:true});
-const report={build:digest(html),cases,snow,ridge,station,hour,renderer,fps,results:[],errors:[],complete:false};
+const report={build:digest(html),cases,snow,ridge,merge,station,hour,renderer,fps,results:[],errors:[],complete:false};
 const save=()=>fs.writeFileSync(path.join(out,'native.json'),JSON.stringify(report,null,2)+'\n');
 const spawn=(file,...options)=>execFileSync(file,options,{maxBuffer:32*1024*1024});
 function verify(file,height,seconds){
@@ -105,7 +105,7 @@ async function run(){
       }
     });
     await click('#apply');await key('w');if(!snow)await key('w');
-    await page.evaluate(([at,h])=>{rideInspect.jump(at,h);rideInspect.advance(1);},[snow||ridge?station:960,hour]);
+    await page.evaluate(([at,h])=>{rideInspect.jump(at,h);rideInspect.advance(1);},[snow||ridge||merge?station:960,hour]);
     if(ridge)assert.equal(await page.evaluate(()=>rideInspect.state().chapter),6);
     for(const name of cases){
       const start=Date.now();
@@ -141,14 +141,19 @@ async function run(){
         result={...verify(file,2160),albumCopies:count,albumIdentical:true};
       }else{
         const [height,seconds]=name==='cancel'?[720,1]:name.split('x').map(Number);
-        assert(seconds===1||[30,60,180].includes(seconds));
-        const director=seconds!==60;
+        assert(seconds===1||merge&&seconds===5||[30,60,180].includes(seconds));
+        const director=!merge&&seconds!==60;
         await page.evaluate(([seconds,at,h])=>{
           rideInspect.jump(at,h);
           rideInspect.advance(seconds,true);
         },[seconds,station,hour]);
         const before=await state();
         assert(Math.abs(before.recorded-seconds)<.0001,JSON.stringify(before));
+        if(merge&&seconds>=5){
+          assert.equal(before.path.lap,1)
+          assert.equal(before.path.leg,'valley')
+          assert(before.s>5320&&before.meters>14800)
+        }
         await tab('reel');
         await page.selectOption('#durationPick',String(Math.max(30,seconds)));
         await page.selectOption('#pixels',String(height));
@@ -171,7 +176,7 @@ async function run(){
           },20000);
           try{await download('#encode',file);}finally{clearInterval(interval);}
           const exportSeconds=(Date.now()-exportStart)/1000;
-          result={...verify(file,height,seconds),director,exportSeconds,at:before.s};
+          result={...verify(file,height,seconds),director,exportSeconds,at:before.s,lap:before.path.lap};
         }
         assert.deepEqual(await state(),before);
         result.restored=true;

@@ -26,7 +26,10 @@ async function compare(route,file){
   return {file,bytes:data.length,code:res.status,mime,sha256:sha(data)}
 }
 for(const file of files)served.push(await compare(file,file))
-const entries=['','?scene=sprint','?scene=sprint&view=side','?scene=ridge','?scene=chimes','?scene=ridge-film']
+const entries=['','?scene=sprint','?scene=sprint&view=side','?scene=ridge','?scene=chimes','?scene=ridge-film',
+  '?scene=shore','?scene=step','?scene=stone','?scene=stone&pace=run',
+  '?scene=descent','?scene=bay','?scene=camp','?scene=pines','?scene=ford','?scene=glacier','?scene=bridge','?scene=ascent',
+  '?scene=summit','?scene=lookout','?scene=meadow','?scene=merge']
 for(const entry of entries)await compare(entry,'index.html')
 const player=readFileSync(new URL('../风过雪岭.html',import.meta.url))
 console.log(JSON.stringify({build:sha(player),entries,files:served},null,2))

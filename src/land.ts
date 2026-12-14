@@ -2,6 +2,11 @@ import * as T from 'three';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createBlades,createSeedHeads,createAlpineBloom} from './grass.js';
 
+import {prepareUplands,uplands} from './uplands.js';
+import {lanternFlies} from './beacons.js';
+import {glacialStream} from './stream.js';
+import {projectRoad} from './circuit.js';
+import {basinStart,relief} from './relief.js';
 import {cliffStone} from './slate.js';
 import {exposure} from './ridgeline.js';
 import {birches,hoofTrail} from './habitat.js';
@@ -9,9 +14,8 @@ import type {Obstacle} from './route.js';
 import {routeX,terrain,isWet,band,setObstacles,onBranch,branchLane,nearbyLandmark} from './route.js';
 
 export const road=routeX, ground=terrain, submerged=isWet;
-export function random(seed:number){
-  return () => {seed=(Math.imul(1664525,seed)+1013904223)>>>0; return seed/4294967296;};
-}
+import {random} from './seeds.js';
+export {random};
 function geometry(p:number[],c:number[],idx?:number[]){
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p,3));
   if(c.length)g.setAttribute('color',new T.Float32BufferAttribute(c,3));
@@ -52,6 +56,11 @@ function shoulderWidth(s:number,side:number){
   return 2.13+.49*Math.sin(s*.19+phase)+.33*Math.sin(s*.51-phase*1.9)+.19*Math.sin(s*1.03+phase);
 }
 const tile=36;
+function reserved(x:number,s:number,r=0){
+  if(s<5180||s>5700&&s<8380)return false;
+  const road=projectRoad(x,s);
+  return road&&road.distance<3.35+r;
+}
 export function createLand(scene:T.Scene){
   const time={value:0},gustStrength={value:1},rain={value:0},trail=hoofTrail();
   const soil=new T.MeshStandardMaterial({color:0xffffff,roughness:.95});
@@ -164,6 +173,7 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
     return {points:shape.attributes.position,faces:shape.index?.array??[]};
   }
   const unit=indexedRock(0),crown=indexedRock(1);
+  const unitTop=Math.max(...Array.from({length:unit.points.count},(_,i)=>unit.points.getY(i)));
   const palette=new Map<string,T.Color>();
   function surface(start:number){
     const p:number[]=[],idx:number[]=[],along:number[]=[],track:number[]=[],spur:number[]=[],verge:number[]=[];
@@ -184,21 +194,23 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
     g.setAttribute('verge',new T.Float32BufferAttribute(verge,1));
     return new T.Mesh(g,soil);
   }
-  const chunks=new Map<number,ReturnType<typeof build>>();
-  const skyline=new Map<number,ReturnType<typeof surface>>();
-  function build(k:number){
+  const drawNorth=relief(scene,soil),brook=glacialStream(scene),flies=lanternFlies(scene);
+  const grove=uplands(scene,{leaf,tuft:tuftGeometry,short:distantTuft,sparse,flower:bloom,seed:seedGeometry});
+  function* assemble(k:number){
     const group=new T.Group(),start=k*tile,r=random(k*3877+83511);
     group.name='meadow-tile';
     const obstacles:Obstacle[]=[];
     const high=exposure(start+tile*.5);
     const flowers=band(start,900,1960),pine=band(start,4120,5320),alpine=band(start,5320,6330);
-    const earthMesh=surface(start);earthMesh.receiveShadow=true;group.add(earthMesh);
+    if(start<basinStart){const earthMesh=surface(start);earthMesh.receiveShadow=true;group.add(earthMesh);}
+    yield;
     const count=Math.round(5350-2600*high),tuft=new T.InstancedMesh(tuftGeometry,leaf,count);
     const stamp=new T.Object3D(),tint=new T.Color();
     const seedHeads=new T.InstancedMesh(seedGeometry,leaf,Math.ceil(count/7));
     let spikes=0;
     const extraGrass=random(k*2141+7979);
     for(let i=0;i<count;i++){
+      if(i%448===447)yield;
       const sample=i<3500?r:extraGrass;
       const s=start+sample()*tile,side=sample()<.5?-1:1,spread=sample();
       const rim=shoulderWidth(s,side);
@@ -212,6 +224,7 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
       const height=T.MathUtils.smoothstep(Math.abs(dx)-rim,-1.15,1.18);
       const size=submerged(stamp.position.y,s)||onBranch(dx,s,-1.8)?0:(.56+sample()*.83)*(.14+.86*height)*(1-.81*alpine-.34*pine+.65*local);
       const patch=.5+.26*Math.sin(x*.46+s*.19)+.24*Math.sin(s*.53-x*.12);
+      if(reserved(x,s,-1.28))stamp.position.y=-15;
       stamp.scale.set(size+.17*(1-height),size*(.77+.46*patch),size+.17*(1-height));if(!size)stamp.position.y=-12;stamp.rotation.y=sample()*6.28;stamp.updateMatrix();tuft.setMatrixAt(i,stamp.matrix);
       const gold=.52*flowers+(.5+.5*Math.sin(s*.079+x*.15+patch*2))*(1-.56*flowers);
       tint.setRGB(.52+.69*gold+sample()*.18,.69+sample()*.24,.43+.18*(1-gold)+sample()*.13);
@@ -230,6 +243,7 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
 
     seedHeads.count=spikes;
     group.add(tuft,seedHeads);
+    yield;
     const alpineBed=alpineFlowers(start);
     if(alpineBed)group.add(alpineBed);
     const dp:number[]=[],dc:number[]=[],faces:number[]=[];
@@ -254,15 +268,23 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
     for(let i=0;i<96;i++){
       const s=start+r()*tile,dx=i<70?(r()-.5)*6:(r()<.5?-1:1)*(3.1+r()*29),x=road(s)+dx,a=i<70?.015+r()*.065:.18+r()*.66;
       if(a>.37&&(onBranch(dx,s,a)||exposure(s)>.4)){r();r();continue;}
-      if(a>.37)obstacles.push({x,z:s,r:a+.46});
-      blob(x,ground(x,s)+a*.07,start-s,a,a*.50,a*(.65+r()),i<70?'#bfa279':'#929683',unit,r()*6);
+      const y=ground(x,s),rz=a*(.65+r()),angle=r()*6;
+      if(i>=70){
+        if(reserved(x,s,Math.max(a,rz)))continue;
+        // Vertical extent of the unit icosahedron. Preserve the precise pose
+        // and the random sequence used to draw the same stone.
+        const height=a*(.07+.5*unitTop);
+        obstacles.push({x,z:s,r:Math.max(a,rz)*unitTop+.46,stone:{rx:a,rz,angle,height,top:y+height}});
+      }
+      blob(x,y+a*.07,start-s,a,a*.50,rz,i<70?'#bfa279':'#929683',unit,angle);
     }
     const flowerStart=faces.length;
     // Islands of buttercups, pale yarrow and violet gentians.
     for(let q=0;q<32+56*flowers-28*alpine-4*high;q++){
+      if(q%14===0)yield;
       const mid=start+r()*tile,base=road(mid)+(r()<.5?-1:1)*(2.7+r()*18),color=(flowers>.35?['#ffb11b','#ffdc67','#fff7db']:['#ffbd27','#fff7db','#9e87de'])[q%3];
       for(let j=0;j<19;j++){
-        const s=mid+(r()-.5)*2.7,x=base+(r()-.5)*2.7;if(Math.abs(x-road(s))<2.35||onBranch(x-road(s),s,-1.6))continue;
+        const s=mid+(r()-.5)*2.7,x=base+(r()-.5)*2.7;if(Math.abs(x-road(s))<2.35||onBranch(x-road(s),s,-1.6)||reserved(x,s,-1))continue;
         const y=ground(x,s),h=.29+r()*.28;if(submerged(y,s))continue;blob(x,y+h*.5,start-s,.011,h*.52,.012,'#748647');
         const r0=.057+flowers*.062;blob(x,y+h,start-s,r0,.03,r0,color);
       }
@@ -285,21 +307,23 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
         beam.dispose();
       }
     }
+    yield;
     birches(start,r,dp,dc,blob,obstacles);
     for(let j=0;j<alpine*36;j++){
       const s=start+r()*tile,x=road(s)+(r()<.5?-1:1)*(5.4+r()*50),y=ground(x,s);
       const size=.5+r()**2*3.4;
-      if(onBranch(x-road(s),s,size)||exposure(s)>.21)continue;
+      if(onBranch(x-road(s),s,size)||exposure(s)>.21||reserved(x,s,size))continue;
       blob(x,y,start-s,size,size*1.22,size,'#696b70',crown);
       blob(x,y+.91*size,start-s,size*.83,size*.38,size*.79,'#e2e6e8');
       obstacles.push({x,z:s,r:size+.51});
     }
     // Spruce boughs with irregular, drooping tips, batched with each hillside.
     for(let j=0;j<26+pine*43;j++){
+      if(j%9===0)yield;
       const s=start+r()*tile,side=r()<.5?-1:1;
       const grove=(s>141&&s<240)||pine>.31;
       const x=road(s)+side*((pine>.31?4.2:grove?9:21)+r()**(1+pine)*(52-12*pine)),z=start-s,y=ground(x,s),h=3+r()*(grove?10:6);
-      if(onBranch(x-road(s),s,1)||submerged(y,s)||(!grove&&r()<.74)||(s>270&&s<470&&side>0)||alpine>.59)continue;
+      if(onBranch(x-road(s),s,1)||submerged(y,s)||(!grove&&r()<.74)||(s>270&&s<470&&side>0)||alpine>.59||reserved(x,s,h*.16))continue;
       obstacles.push({x,z:s,r:.65+.025*h});
       blob(x,y+h*.28,z,h*.025,h*.38,h*.024,'#493829');
       for(let l=0;l<9;l++){
@@ -319,7 +343,7 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
     for(let i=0;i<38;i++){
       const s=start+ridge()*tile,dx=(i%2?1:-1)*(53+ridge()*126);
       const x=road(s)+dx,y=ground(x,s),z=start-s,radius=.34+ridge()**2*2.26;
-      if(onBranch(dx,s,radius)||nearbyLandmark(x,s)||submerged(y,s)||exposure(s)>.21)continue;
+      if(reserved(x,s,radius)||onBranch(dx,s,radius)||nearbyLandmark(x,s)||submerged(y,s)||exposure(s)>.21)continue;
       if(i%4===0||alpine>.2){
         blob(x,y,z,radius,radius*.89,radius*.93,'#746f60',crown);
         if(alpine>.3)blob(x,y+radius*.62,z,radius*.84,radius*.38,radius*.8,'#edf2f5');
@@ -334,14 +358,15 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
         obstacles.push({x,z:s,r:.83});
       }
     }
-    setObstacles(k,obstacles);
+    yield;
     indexLooseTriangles();
     cliffStone(start,tile,random(7878+k*9137),dp,dc,faces);
     const permanent=faces.length;
     for(const vertex of petals)faces.push(vertex);
+    yield;
     const details=new T.Mesh(geometry(dp,dc,faces),rockMat);
-    details.castShadow=true;group.add(details);scene.add(group);
-    return {group,tuft,seedHeads,count,spikes,details,permanent,flowers:petals.length,
+    details.castShadow=true;group.add(details);
+    return {group,obstacles,tuft,seedHeads,count,spikes,details,permanent,flowers:petals.length,
       alpineBed,blooms:alpineBed?.count??0};
   }
   // Reuse a small neighbourhood of fixed meadow tiles as the rider
@@ -349,7 +374,7 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
   const fringe=new Map<string,T.InstancedMesh>();
   function updateFringe(x:number,s:number,density:number){
     const col=Math.floor(x/18),row=Math.floor(s/18),active=new Set<string>();
-    if(Math.abs(x-road(s))>10)for(let a=col-2;a<=col+2;a++)for(let b=row-2;b<=row+2;b++){
+    if(Math.abs(x-road(s))>10&&Math.abs(x-road(s))<182&&s<8440)for(let a=col-2;a<=col+2;a++)for(let b=row-2;b<=row+2;b++){
       const distance=Math.hypot(x-18*a-9,s-18*b-9);
       if(distance>39||Math.abs(18*a+9-road(18*b+9))<14)continue;
       const key=a+','+b;
@@ -362,7 +387,7 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
         for(let i=0;i<count;i++){
           const x=18*(a+r()),z=18*(b+r()),dx=x-road(z),y=ground(x,z);
           const size=(.4+.83*r())*T.MathUtils.smoothstep(Math.abs(dx),14,32)*(1-.77*band(z,5320,6330)+.65*exposure(z));
-          stamp.position.set(x,submerged(y,z)||onBranch(dx,z,-1.7)?-18:y-.02,18*b-z);
+          stamp.position.set(x,submerged(y,z)||onBranch(dx,z,-1.7)||reserved(x,z,-.9)?-18:y-.02,18*b-z);
           stamp.rotation.y=r()*Math.PI*2;stamp.scale.setScalar(Math.max(.01,size));stamp.updateMatrix();
           patch.setMatrixAt(i,stamp.matrix);
           const alpine=exposure(z)
@@ -378,15 +403,45 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
       scene.remove(patch);patch.dispose();fringe.delete(key);
     }
   }
-  let currentTile:number|undefined;
+  type Chunk=ReturnType<typeof assemble> extends Generator<unknown,infer Result>?Result:never
+  const chunks=new Map<number,Chunk>()
+  // The travelling edge of the window has a single, unregistered work
+  // slot. Its random stream is private. Cancelling a turn, seeking or
+  // rendering an extra reflection cannot change obstacle placement.
+  let staging:{k:number;work:ReturnType<typeof assemble>;ready?:Chunk}|undefined
+  function fill(k:number,eager:boolean,attach:boolean){
+    if(staging?.k!==k)staging={k,work:assemble(k)}
+    while(!staging.ready){
+      const slice=staging.work.next()
+      if(slice.done)staging.ready=slice.value
+      else if(!eager)return
+    }
+    if(!attach)return
+    const chunk=staging.ready
+    setObstacles(k,chunk.obstacles)
+    scene.add(chunk.group);chunks.set(k,chunk);staging=undefined
+  }
+  let currentTile:number|null|undefined,previousNorth=NaN,previousX=NaN
+  let northbound=true,complete=false
   // Collision data must be available at simulation time, even for ticks
   // skipped by a replay renderer or a chapter cut between two video frames.
   function prepare(s:number,x?:number,t?:number){
+    prepareUplands(s);
     if(x!==undefined&&t!==undefined)trail.stamp(x,s,t);
-    const center=Math.floor(s/tile);
-    if(currentTile===center)return;
+    const side=x===undefined?0:Math.abs(x-road(s))
+    const center=s>8650||side>390?null:Math.floor(s/tile)
+    if(s===previousNorth&&x===previousX)return
+    if(s!==previousNorth)northbound=!(s<previousNorth)
+    previousNorth=s;previousX=x??NaN
+    if(currentTile===center&&complete){
+      if(center!==null){
+        const next=center+(northbound?7:-4)
+        if(next*tile<8440)fill(next,false,false)
+      }
+      return
+    }
     for(const [k,{group}] of chunks){
-      if(k>=center-3&&k<=center+6)continue;
+      if(center!==null&&k>=center-3&&k<=center+6)continue;
       setObstacles(k,null);scene.remove(group);
       group.traverse(o=>{
         if(o instanceof T.Mesh&&!sharedGrass.has(o.geometry))o.geometry.dispose();
@@ -394,24 +449,20 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
       });
       chunks.delete(k);
     }
-    for(let k=center-3;k<=center+6;k++)if(!chunks.has(k))chunks.set(k,build(k));
-    // The bell cairn is visible across the gap in rear-facing shots.
-    // Keep its terrain, without grass, shadows or collisions, in that gap.
-    const first=Math.max(center-7,Math.floor(5770/tile)),last=Math.min(center-4,Math.floor(6320/tile));
-    for(const [k,mesh] of skyline)if(k<first||k>last||center*tile>6470){
-      scene.remove(mesh);mesh.geometry.dispose();skyline.delete(k);
+    currentTile=center;complete=true
+    if(center===null){staging=undefined;return}
+    for(let k=center-3;k<=center+6&&k*tile<8440;k++)if(!chunks.has(k)){
+      // On the return traverse the old road is hundreds of metres away.
+      // Rebuild it progressively, finishing immediately within riding range.
+      fill(k,side<245,true)
+      if(side>=245){complete=false;break}
     }
-    if(center*tile<=6470)for(let k=first;k<=last;k++)if(!skyline.has(k)){
-      const mesh=surface(k*tile);
-      mesh.name='ridge-background';skyline.set(k,mesh);scene.add(mesh);
-    }
-    currentTile=center;
   }
-  function update(s:number,t:number,density:number,x=road(s),wet=0,wind=.29){
+  function update(s:number,t:number,density:number,x=road(s),wet=0,wind=.29,hour=12){
     prepare(s,x,t);updateFringe(x,s,density);
     rain.value=wet;gustStrength.value=windStrength(wind);
     time.value=t;grassStart.value=s%32768;
-    for(const [k,mesh] of skyline)mesh.position.z=s-k*tile;
+    drawNorth(x,s);brook(x,s,t);grove(x,s,density);flies(x,s,t,hour);
     for(const [k,chunk] of chunks){
       const {group:g,tuft:grass,seedHeads:spikes}=chunk;g.position.z=s-k*tile;
       const d=Math.abs(g.position.z-tile*.5);

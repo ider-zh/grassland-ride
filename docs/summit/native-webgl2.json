@@ -1,0 +1,60 @@
+{
+  "build": "1e2e34af18a4a69ec3a504a6718456c9bfff2a3f2c74cb03b5604a0046cea7e1",
+  "cases": [
+    "photo",
+    "cancel",
+    "720x5"
+  ],
+  "snow": false,
+  "ridge": false,
+  "merge": true,
+  "station": 14784,
+  "hour": 7.32,
+  "renderer": "webgl2",
+  "fps": 24,
+  "results": [
+    {
+      "file": "native.jpg",
+      "bytes": 1654789,
+      "video": "mjpeg",
+      "width": 3840,
+      "height": 2160,
+      "frames": 1,
+      "contrast": 210,
+      "albumCopies": 1,
+      "albumIdentical": true,
+      "elapsedSeconds": 6.269
+    },
+    {
+      "cancelled": true,
+      "restored": true,
+      "elapsedSeconds": 11.462
+    },
+    {
+      "file": "720x5.webm",
+      "bytes": 2089185,
+      "video": "vp9",
+      "width": 1280,
+      "height": 720,
+      "frames": 120,
+      "contrast": 220,
+      "seconds": 5,
+      "fps": 24,
+      "audio": "opus",
+      "audioFrames": 40000,
+      "audioPeak": 10526,
+      "meanStartEndDifference": 34.82899305555556,
+      "director": false,
+      "exportSeconds": 84.528,
+      "at": 5338.973426181865,
+      "lap": 1,
+      "restored": true,
+      "elapsedSeconds": 87.977
+    }
+  ],
+  "errors": [],
+  "complete": true,
+  "chromium": "159.0.8154.6",
+  "backend": "WebGL 2",
+  "gpu": "ANGLE (Mesa, llvmpipe (LLVM 21.1.8 256 bits), OpenGL 4.5)"
+}

@@ -5,7 +5,7 @@ import type {Mood} from './behavior.js';
 import type {RidePose} from './model.js';
 export type Mount=ReturnType<typeof createMount>;
 export type MountPose=RidePose;
-export interface MountOptions {water?:boolean;rest?:boolean;wind?:number;pose?:MountPose;spur?:number;pressure?:number}
+export interface MountOptions {water?:boolean;rest?:boolean;wind?:number;pose?:MountPose;spur?:number;pressure?:number;leap?:number}
 export type Art={mesh:typeof mesh;oval:typeof oval;line:typeof line;material:typeof material;skin:typeof skin};
 export type Tack={trim:T.MeshStandardMaterial;leather:T.MeshStandardMaterial;cream:T.MeshStandardMaterial;red:T.MeshStandardMaterial};
 import {behavior,grazingTime} from './behavior.js';
@@ -13,6 +13,7 @@ import {outfit} from './rider.js';
 import * as T from 'three';
 import {meadowWind,windStrength} from './land.js';
 import {createHorseHead} from './horse-head.js';
+import {cameraClearance} from './lenses.js';
 import {createQuarters,barrelSection,chestFront} from './quarters.js';
 import {createTail} from './tail.js';
 import {createStride} from './stride.js';
@@ -274,36 +275,40 @@ export function createMount(root:T.Group,horse:Horse,style:Rider,pose:Partial<Mo
   return {root,source,feet:gait.feet,drawHair(){tail.draw();mane.draw();},hair:()=>({tail:tail.inspect(),mane:mane.inspect()}),
     stride:gait.pose,
     riderHead:(target:T.Vector3)=>headPivot.getWorldPosition(target),
-    snapshot:()=>({phase:gait.pose.phase,seatHeight,seatRate,lean,leanRate,gesture,patStart,restTime,spur:spur||undefined,pressure:pressure||undefined}),
+    clearCamera:cameraClearance(body,neck,face,rider,headPivot),
+    snapshot:()=>({phase:gait.pose.phase,seatHeight,seatRate,lean,leanRate,gesture,patStart,restTime,spur:spur||undefined,pressure:pressure||undefined,leap:gait.pose.leap||undefined}),
     salute(t:number){if(t-gesture>1.85)gesture=t;},pat(t:number){if(t-patStart>2.36)patStart=t;},inspect:()=>({rig:{cloth:clothContact.inspect(),...(actors?.inspect()??{source:'procedural',assets:[],bytes:0,meshes:0,joints:legs.length+1,weights:{}})},horse:horse.id,rider:style.id,mood,pose:{...gait.pose},seatHeight,lean,tailTip:tail.points.at(-1)!.toArray(),tailDock:tail.points[1].toArray(),
     expression:expression.inspect(),arms:limbs.map(f=>f.arm.inspect()),tailLocks:tail.guides.map(g=>g.nodes.at(-1)!.toArray()),
     feet:gait.feet.map(f=>({down:f.stance,sole:f.sole.toArray(),joints:f.joints.map(v=>v.toArray())}))}),
-    update(t:number,dt:number,speed:number,turn:number,distance:number,terrain:Terrain,{water=false,rest=false,wind=.29,pose:replay,spur:input=0,pressure:load=0}:MountOptions={}){
+    update(t:number,dt:number,speed:number,turn:number,distance:number,terrain:Terrain,{water=false,rest=false,wind=.29,pose:replay,spur:input=0,pressure:load=0,leap=0}:MountOptions={}){
       if(replay){gesture=replay.gesture;patStart=replay.patStart;}
       clock=t;pace=speed;spur=replay?replay.spur??0:input;
       pressure=replay?replay.pressure??0:load;
-      const p=gait.update(dt,speed,turn,distance,terrain,body,replay?.phase,spur,pressure);
+      const p=gait.update(dt,speed,turn,distance,terrain,body,replay?.phase,spur,pressure,leap);
       const rad=p.phase*TAU,post=p.trot*(1-p.run)*(.5+.5*Math.sin(rad-.58));
       restTime=replay?.restTime??grazingTime(restTime,dt,rest&&speed<.28&&t-patStart>2.36&&t-gesture>1.85);
       mood=behavior(t,p.run,turn,gesture,patStart,speed,restTime,water);
       const {swish,salute,ease,steer,pat,beat,idle,lower,breath}=mood;
       const scan=mood.scan*(1-.68*pat-.27*lower),moving=1-idle;
-      const running=T.MathUtils.smoothstep(speed,7.2,fastRun),{extension:burst,cue}=p;
-      const fold=burst*racing.fold(p.phase);
+      const running=T.MathUtils.smoothstep(speed,7.2,fastRun),{flight,cue}=p;
+      // Rise off the saddle, balance on the stirrups and give the horse
+      // rein. The racing fold yields to a single reach over the obstacle.
+      const burst=T.MathUtils.lerp(p.extension,.83,flight);
+      const fold=T.MathUtils.lerp(p.extension*racing.fold(p.phase),.19,flight);
       const breeze=windStrength(wind)*meadowWind(root.position.x,distance,t)*Math.cos(root.rotation.y);
       flexQuarters(gait.feet);tail.update(dt,t,speed,turn,gait.feet,distance,swish,breeze);
       // Use the stirrups and folded knees as the base. The rider clears the cantle,
       // moving the sternum forward and down while the head keeps looking up the trail.
       const target=1.923+p.bob+.126*post+p.run*(.022+.019*p.drive)-.018*p.gather+.009*idle*breath+.012*running+.105*burst+.024*cue;
       seatRate+=((target-seatHeight)*159-seatRate*17)*dt;seatHeight+=seatRate*dt;
-      const impact=moving*(1-p.run)*Math.sin(2*rad-.86)*(.24+.35*p.trot)+p.run*Math.sin(rad-.72);
+      const impact=(1-flight)*(moving*(1-p.run)*Math.sin(2*rad-.86)*(.24+.35*p.trot)+p.run*Math.sin(rad-.72));
       seat.position.set(.011*moving*Math.sin(rad)*(1-p.trot),
         1.91+clamp(seatHeight-(1.91+p.bob),-.014+.074*burst,.147+.061*burst),
         -.026*post+.019*p.run-.026*p.drive-.062*burst-.034*cue-.21*fold);
       seat.rotation.x=-p.pitch*.52+.028*impact;seat.rotation.z=-p.roll*.46-.057*steer;seat.rotation.y=.037*Math.sin(rad)*moving*(1-p.run);
       const relaxed=idle*(.022*breath+.063-.21*lower);
       const leanTarget=relaxed-.04-.158*p.run-.088*running-.71*burst-.072*cue-.35*pat*(1-.84*p.run)-.08*ease+.09*salute-.067*post-.56*p.pitch-.105*p.gather+.055*p.drive;
-      leanRate+=((leanTarget-lean)*(128+94*burst)-leanRate*(16+7*burst))*dt;lean+=leanRate*dt;
+      leanRate+=((T.MathUtils.lerp(leanTarget,-.76-.6*p.pitch,flight)-lean)*(128+94*burst)-leanRate*(16+7*burst))*dt;lean+=leanRate*dt;
       chest.position.y=.006*breath;
       chest.rotation.x=lean-fold-.106*cue;chest.rotation.z=-p.roll*.32-.064*steer+.043*scan;
       chest.rotation.y=.145*scan-.096*steer-.17*salute+.036*moving*Math.sin(rad+.43)+.067*pat;

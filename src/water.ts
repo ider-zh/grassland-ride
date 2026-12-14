@@ -2,6 +2,32 @@ import * as T from 'three';
 import {colorType} from './exposure.js';
 import {pools,isWet} from './route.js';
 
+// Mirror Lake is also visible from the far side of the valley. Decide
+// from its actual rectangle, independent of the old road streaming radius.
+// Small fords still use the local ground window that surrounds them.
+export function poolWindows(scene:T.Scene,material:T.Material){
+  const waters=pools.map(([x,s,w,h])=>{
+    const mesh=new T.Mesh(new T.PlaneGeometry(w,h),material)
+    mesh.userData.lake=true;mesh.rotation.x=-Math.PI/2;mesh.position.x=x;scene.add(mesh)
+    const box=new T.Box3(new T.Vector3(x-w*.5,-.2,0),new T.Vector3(x+w*.5,.2,0))
+    return {mesh,s,h,box}
+  })
+  const frustum=new T.Frustum(),vp=new T.Matrix4()
+  return (camera:T.PerspectiveCamera,north:number)=>{
+    let visible=false
+    camera.updateMatrixWorld()
+    frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    for(const {mesh,s,h,box} of waters){
+      const z=north-s
+      mesh.position.z=z
+      box.min.z=z-h*.5;box.max.z=z+h*.5
+      mesh.visible=s===6820?north>=4608&&frustum.intersectsBox(box):Math.abs(z)<h*.5+106
+      visible ||= mesh.visible
+    }
+    return visible
+  }
+}
+
 // Reflect the range and the moving subject, leaving underwater terrain out of the pass.
 export function createWater(scene:T.Scene,renderer:T.WebGLRenderer,horse:T.Object3D){
   const reflection=new T.WebGLRenderTarget(640,360,{type:colorType(renderer)});
@@ -55,11 +81,7 @@ export function createWater(scene:T.Scene,renderer:T.WebGLRenderer,horse:T.Objec
       gl_FragColor=vec4(lake,(p.y<250.||p.y>460.&&p.y<6300.||p.y>7340.)?.47+.28*fresnel:.94);
       #include <colorspace_fragment>
     }`});
-  const surfaces=pools.map(([x,s,w,h])=>{
-    const mesh=new T.Mesh(new T.PlaneGeometry(w,h),mat);
-    mesh.rotation.x=-Math.PI/2;mesh.position.x=x;scene.add(mesh);
-    return {mesh,s,h};
-  });
+  const visible=poolWindows(scene,mat);
   function contact(t:number,speed:number,feet:readonly {sole:T.Vector3,impact?:boolean}[]){
     if(previous>t)for(const ring of rings)ring.z=-10;
     previous=t;
@@ -71,13 +93,7 @@ export function createWater(scene:T.Scene,renderer:T.WebGLRenderer,horse:T.Objec
     }
   }
   function draw(camera:T.PerspectiveCamera,s:number,t:number){
-    let visible=false;
-    for(const pool of surfaces){
-      pool.mesh.position.z=s-pool.s;
-      pool.mesh.visible=Math.abs(pool.s-s)<pool.h/2+106;
-      visible ||= pool.mesh.visible;
-    }
-    if(!visible)return;
+    if(!visible(camera,s))return;
     uniforms.time.value=t;uniforms.offset.value=s;
     mirror.copy(camera,false);mirror.layers.set(1);
     mirror.position.y*=-1;

@@ -111,38 +111,45 @@ test('trampled grass springs back, resets on seek and clears for replay',()=>{
   assert.ok(map.every(n=>n===0));
 });
 
-test('the bell overlook stays on solid ground in reverse views and is released after the lake',()=>{
+test('the bell overlook retains actual ground behind the rider and only releases its fine tiles',()=>{
   const scene=new T.Scene(),land=createLand(scene),camp=createCamp(scene);
-  land(6230,4,1);camp(6230,4);
-  const site=scene.getObjectByName('chimes');
-  assert.ok(site.visible);
-  const terraces=()=>scene.children.filter(o=>o.name==='ridge-background');
-  const distant=terraces();
-  assert.ok(distant.length>0&&distant.length<=4);
-  assert.ok(distant.some(mesh=>mesh.position.z-36<=site.position.z&&mesh.position.z>=site.position.z));
-  assert.ok(distant.every(mesh=>mesh.isMesh&&!mesh.children.length));
-  land(7300,6,1);
-  assert.equal(terraces().length,0);
+  const site=landmarks.find(l=>l.id==='chimes');
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  let near;
+  for(const s of [6080,6230,7300,6080]){
+    land(s,4,1,s===6080?site.x:routeX(s));camp(s,4);scene.updateMatrixWorld();
+    if(s===6230)assert.ok(scene.getObjectByName('chimes').visible);
+    const tiles=scene.getObjectByName('summit-basin').children;
+    assert.ok(tiles.length<=684);
+    ray.ray.origin.set(site.x,150,s-site.s);
+    const hit=ray.intersectObjects(tiles,false)[0];
+    assert.ok(hit&&Math.abs(hit.point.y-terrain(site.x,site.s))<(s===7300?5:.1));
+    if(s===7300)assert.ok(!tiles.includes(near));
+    if(s===6080)near=hit.object;
+  }
 });
 
 test('rendered terrain and hoof contact elevation agree along both sides of the climb',()=>{
   const scene=new T.Scene(),land=createLand(scene);
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
   let maximum=0,count=0;
-  for(let k=Math.floor(5730/36);k<=Math.floor(6350/36);k++){
-    const at=k*36;
-    land(at,0,1);scene.updateMatrixWorld();
-    const tile=scene.children.find(node=>node.name==='meadow-tile'&&node.position.z===0);
-    const surface=tile.children.find(o=>o.geometry?.attributes.track);
-    for(let s=at+.25;s<at+36;s+=.5){
-      for(const offset of new Set([0,branchLane(s)]))for(const dx of [-.35,0,.35]){
-        const x=routeX(s)+offset+dx;
-        ray.ray.origin.set(x,100,at-s);
-        const hit=ray.intersectObject(surface,false)[0];
-        assert.ok(hit,'road mesh gap at '+s);
-        maximum=Math.max(maximum,Math.abs(hit.point.y-terrain(x,s)));
-        count++;
-      }
+  for(const line of [()=>0,branchLane])for(let at=5724;at<6360;at+=18){
+    if(line===branchLane&&![at,at+9,at+18].some(branchLane))continue;
+    const x0=routeX(at+9)+line(at+9);
+    land(at+9,0,1,x0);scene.updateMatrixWorld();
+    const tiles=scene.getObjectByName('summit-basin').children.filter(mesh=>{
+      const g=mesh.geometry;
+      if(!g.boundingBox)g.computeBoundingBox();
+      const {min,max}=g.boundingBox;
+      return min.x<=x0+24&&max.x>=x0-24&&max.z>=-at-18&&min.z<=-at;
+    });
+    for(let s=at+.25;s<at+18;s+=.5)for(const dx of [-.35,0,.35]){
+      const x=routeX(s)+line(s)+dx;
+      ray.ray.origin.set(x,100,at+9-s);
+      const hit=ray.intersectObjects(tiles,false)[0];
+      assert.ok(hit,'road mesh gap at '+s);
+      maximum=Math.max(maximum,Math.abs(hit.point.y-terrain(x,s)));
+      count++;
     }
   }
   console.log('Ridge surface samples',count,'maximum error in metres',maximum);

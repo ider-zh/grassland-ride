@@ -3,7 +3,8 @@ import {layout,sceneBuffers} from './geometry.js'
 import {createPost} from './post.js'
 import {fitCascade,shadowTiers} from '../range-shadow.js'
 import {createAtmosphere} from '../sky.js'
-import {pools,isWet} from '../route.js'
+import {poolWindows} from '../water.js'
+import {isWet} from '../route.js'
 import type {Renderer} from '../stage.js'
 import world from './world.wgsl?raw'
 import sky from './sky.wgsl?raw'
@@ -90,11 +91,7 @@ function renderWorld(device:GPUDevice,context:GPUCanvasContext,passes:ReturnType
   const normal=environment(reflection),reflected=environment(empty)
   const mirror=camera.clone(),sun=new T.DirectionalLight()
   const forward=new T.Vector3(),point=new T.Vector3(),vp=new T.Matrix4(),inverse=new T.Matrix4()
-  const waters=pools.map(([x,s,w,h])=>{
-    const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({transparent:true}))
-    mesh.userData.lake=true;mesh.position.x=x;mesh.rotation.x=-Math.PI/2;scene.add(mesh)
-    return {mesh,s,h}
-  })
+  const visibleWater=poolWindows(scene,new T.MeshBasicMaterial({transparent:true}))
   const flame=scene.getObjectByProperty('isPointLight',true)
   let width=1,height=1,ratio=1,index=0,stamp=0,previous=-1,cascades=0,wet=false
   let color=texture(1,1,'rgba16float'),depth=texture(1,1,'depth32float')
@@ -132,14 +129,8 @@ function renderWorld(device:GPUDevice,context:GPUCanvasContext,passes:ReturnType
     draw(s,t,speed,hour,options,cut){
       const quality=options.quality??1
       cascades=quality+1
-      wet=false
-      for(const lake of waters){
-        lake.mesh.position.z=s-lake.s
-        lake.mesh.visible=Math.abs(lake.mesh.position.z)<lake.h*.5+106
-        wet ||= lake.mesh.visible
-      }
-      buffers.collect(scene,camera)
-      const a=atmosphere(hour,t,s,options.weather)
+      wet=visibleWater(camera,s)
+      const a=options.lighting??atmosphere(hour,t,options.mark??s,options.weather)
       frame[99]=t;a.sunDir.toArray(frame,100);frame[103]=a.sunPower
       a.zenith.toArray(frame,104);frame[107]=a.night;a.horizon.toArray(frame,108);frame[111]=a.cloud
       a.lit.toArray(frame,112);frame[115]=a.bow;a.shade.toArray(frame,116);frame[119]=a.haze
@@ -161,6 +152,7 @@ function renderWorld(device:GPUDevice,context:GPUCanvasContext,passes:ReturnType
         mirror.lookAt(point.copy(mirror.position).add(forward));view(mirror,1)
         frame[words+132]=reflection.width;frame[words+133]=reflection.height
       }
+      buffers.collect(scene,camera,wet?mirror:undefined)
       device.queue.writeBuffer(constants,0,frame)
       const encoder=device.createCommandEncoder()
       const z=(view:GPUTextureView):GPURenderPassDepthStencilAttachment=>({view,depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'})

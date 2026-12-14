@@ -76,7 +76,7 @@ async function check(browser,name,touch){
     assert.equal(second.gait,0);assert.ok(second.meters>first.meters);
     assert.ok(second.colors>15);assert.equal(second.gl,0);
     assert.ok(second.width>second.height);
-    let ridge,sprint;
+    let ridge,sprint,passage,circuit;
     if(touch){
       await page.locator('#pauseBtn').tap();
       assert.ok(await page.evaluate(()=>rideInspect.state().paused));
@@ -124,9 +124,58 @@ async function check(browser,name,touch){
       assert(queue.charges===2&&queue.cue===0);
       assert(gather.charges===1&&gather.cue<-.98&&drive.cue>.98,JSON.stringify(sprint.link));
       assert(gather.extension>.8&&drive.extension>.8);
+      await page.keyboard.press('Tab');
+      await page.locator('#home').click();
+      const start=await page.evaluate(()=>{
+        rideInspect.advance(3.6,false);
+        const before=rideInspect.snapshot();
+        document.getElementById('rideNew').click();
+        const after=rideInspect.snapshot();
+        rideInspect.advance(4,false);
+        return {continuous:JSON.stringify(before)===JSON.stringify(after),meters:rideInspect.state().meters};
+      });
+      assert(start.continuous&&start.meters>4);
+      await page.waitForFunction(()=>document.getElementById('start').hidden);
+      async function trial(scene){
+        await page.goto('http://127.0.0.1:'+server.address().port+'/?inspect&capture&renderer=webgl2&scene='+scene,{timeout:90000});
+        await page.waitForFunction(()=>window.rideInspect,null,{timeout:90000});
+      }
+      await trial('shore');
+      const shore=await page.evaluate(()=>{
+        rideInspect.advance(2.1,false);
+        const turning=rideInspect.state().path.assist;
+        rideInspect.advance(6,false);
+        const {path,speed,lane}=rideInspect.state();
+        return {turning,auto:path.auto,blocked:path.blocked,speed,lane};
+      });
+      assert(shore.turning==='return'&&shore.auto&&!shore.blocked&&shore.speed>4&&shore.lane===0);
+      const merge=await snapshot();
+      assert(merge.colors>15&&merge.gl===0);
+      await shot('return');
+      await trial('stone&pace=run');
+      const leap=await page.evaluate(()=>{
+        rideInspect.advance(1.95);
+        const {feet,pose}=rideInspect.motion();
+        return {height:pose.bob,offGround:feet.every(f=>!f.down),impacts:pose.impacts};
+      });
+      assert(leap.offGround&&leap.height>.36&&!leap.impacts);
+      await shot('leap');
+      passage={start,shore,leap};
+      await trial('camp')
+      circuit=[]
+      for(const [mark,leg] of [[8394,'pines'],[11135,'glacier'],[12994,'meadow'],[14794,'valley']]){
+        await page.evaluate(m=>{rideInspect.jump(m,6);rideInspect.advance(2,false)},mark)
+        const image=await snapshot()
+        const place=await page.evaluate(()=>rideInspect.trail())
+        assert(image.colors>15&&image.gl===0&&place.clear&&place.auto&&place.speed>4)
+        assert.equal(place.leg,leg)
+        assert.equal(place.lap,Number(leg==='valley'))
+        circuit.push({mark,leg,colors:image.colors,lap:place.lap})
+        await shot('crossing-'+mark)
+      }
     }
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({name,version:browser.version(),touch,first,second,ridge,sprint,assets:assets.size}));
+    console.log(JSON.stringify({name,version:browser.version(),touch,first,second,ridge,sprint,passage,circuit,assets:assets.size}));
   }catch(error){
     await shot(touch?'touch-error':'desktop-error').catch(()=>{});
     console.error(name,touch?'touch':'desktop',String(error).slice(-1100),errors.slice(0,3));process.exitCode=1;

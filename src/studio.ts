@@ -6,12 +6,17 @@ import {terrain} from './route.js';
 import {byId as el,field} from './dom.js';
 import type {Photo,Surface} from './model.js';
 const clamp=T.MathUtils.clamp;
-export function createStudio(canvas:HTMLCanvasElement,camera:T.PerspectiveCamera,renderer:Surface,redraw:(p:Photo)=>void,resume:()=>void,resize:()=>void){
+export function createStudio(canvas:HTMLCanvasElement,camera:T.PerspectiveCamera,renderer:Surface,redraw:(p:Photo)=>void,resume:()=>void,resize:()=>void,
+  clearCamera:(eye:T.Vector3,focus:T.Vector3)=>boolean){
   const panel=el('studio'),center=new T.Vector3(),pos=new T.Spherical();
   let on=false,s=0,detail:Photo,backup:T.PerspectiveCamera,drag:[number,number]|null=null;
   function refresh(){
     camera.position.setFromSpherical(pos).add(center);
     camera.position.y=Math.max(camera.position.y,terrain(camera.position.x,s-camera.position.z)+.22);
+    if(clearCamera(camera.position,center)){
+      pos.radius=camera.position.distanceTo(center);
+      field('focusAt').value=String(pos.radius);
+    }
     camera.fov=+field('focal').value;camera.updateProjectionMatrix();camera.lookAt(center);
     detail={look:field('look').value,dof:+field('dof').value,focus:+field('focusAt').value,hour:+field('exposure').value};
     redraw(detail);

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {routeX,terrain,fords,landmarks} from './route.js';
 import type {WorldSounds} from './sound.js';
+import {wildGeese} from './flock.js';
 import {createHerds} from './herds.js';
 
 export type Locate=(kind:keyof WorldSounds,x:number,y:number,s:number)=>void;
@@ -127,6 +128,7 @@ export function createLife(scene:T.Scene){
     };
     herds(t,s,x,hour,quality,speed,calledAt,locate);
     if(hour>5&&hour<20.6){
+      wildGeese(draw,locate,x,s,t);
       if(s>882&&s<1942){
         butterflies(draw,t,s,x,quality);
         if(hive&&Math.abs(hive.s-s)<30)butterflies(draw,t,s,x,quality,hive.offset);

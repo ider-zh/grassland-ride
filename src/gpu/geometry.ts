@@ -31,7 +31,7 @@ export function sceneBuffers(device:GPUDevice,textureLayout:GPUBindGroupLayout){
   const sampler=device.createSampler({magFilter:'linear',minFilter:'linear',addressModeU:'repeat',addressModeV:'repeat'})
   const fallback=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1)
   const model=new T.Matrix4(),bone=new T.Matrix4(),tint=new T.Color(),frustum=new T.Frustum()
-  const packets:Draw[]=[]
+  const packets:Draw[]=[],reflected=new T.Frustum()
   let first=0,boneCount=0,uploaded=0
   function textureGroup(key:T.Texture){
     const stored=textures.get(key)
@@ -83,9 +83,10 @@ export function sceneBuffers(device:GPUDevice,textureLayout:GPUBindGroupLayout){
     if(geo.index&&g.index)device.queue.writeBuffer(geo.index,0,new Uint32Array(g.index.array))
     return geo
   }
-  function collect(scene:T.Scene,camera:T.PerspectiveCamera){
+  function collect(scene:T.Scene,camera:T.PerspectiveCamera,mirror?:T.PerspectiveCamera){
     scene.updateMatrixWorld();camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(model.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    if(mirror)reflected.setFromProjectionMatrix(model.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse))
     first=boneCount=uploaded=packets.length=0
     scene.traverseVisible(o=>{
       if(!(o instanceof T.Mesh)||o.material instanceof T.ShaderMaterial)return
@@ -95,7 +96,8 @@ export function sceneBuffers(device:GPUDevice,textureLayout:GPUBindGroupLayout){
       const g=object.geometry,inst=o instanceof T.InstancedMesh?o:null
       const count=inst?inst.count:1
       if(!count||!g.drawRange.count||!g.attributes.position?.count)return
-      if(object.frustumCulled&&!object.castShadow&&!frustum.intersectsObject(object))return
+      if(object.frustumCulled&&!object.castShadow&&!frustum.intersectsObject(object)&&
+        !(mirror&&o.layers.isEnabled(1)&&reflected.intersectsObject(object)))return
       const geo=geometry(g)
       const base=boneCount
       let skinned=false
@@ -113,7 +115,11 @@ export function sceneBuffers(device:GPUDevice,textureLayout:GPUBindGroupLayout){
       const map='map' in material&&material.map instanceof T.Texture?material.map:fallback
       const standard=material instanceof T.MeshStandardMaterial?material:null
       const lightless=material instanceof T.MeshBasicMaterial
-      const kind=object.userData.lake?3:g.attributes.track?1:g.attributes.flex?2:lightless?4:0
+      // Only the scenery batches marked by sightline can obscure the saddle.
+      // Skinning alone cannot distinguish the cast: reins, eyes and scarves
+      // are separate rigid or simulated meshes.
+      const kind=object.userData.beacon?9:object.userData.highland?6:object.userData.horizon?7:
+        object.userData.meltwater?8:object.userData.lake?3:g.attributes.track?1:g.attributes.flex?2:lightless?4:object.userData.roadside?5:0
       if((first+count)*28>instances.length)throw Error('WebGPU instance pool exceeded')
       for(let i=0;i<count;i++){
         const offset=(first+i)*28

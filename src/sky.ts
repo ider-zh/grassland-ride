@@ -150,7 +150,7 @@ export function createSky(scene:T.Scene){
     cloud:{value:0},bow:{value:0},haze:{value:0},hazeColor:{value:fog.color}
   };
   const drops=precipitation(scene),visibility=sightline(scene);
-  const sky=new T.Mesh(new T.SphereGeometry(650,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:U,
+  const sky=new T.Mesh(new T.SphereGeometry(7610,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:U,
     vertexShader:`varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`varying vec3 dir; uniform vec3 zenith,horizon,lit,shade,sunDir; uniform float clock,night,cloud,bow,haze;uniform vec3 hazeColor;
 float hash(vec2 p){return fract(sin(dot(mod(p,4096.),vec2(127.1,311.7)))*43758.5453);}
@@ -225,9 +225,9 @@ gl_FragColor=vec4(col,1.);
     bird.userData={i,x:r()*21,y:r()*4,z:r()*13};wings.push(pair);birds.add(bird);
   }
   scene.add(birds);
-  return (hour:number,t:number,s:number,camera:T.PerspectiveCamera,subject:T.Vector3,{weather='auto',quality=1}={})=>{
+  return (hour:number,t:number,s:number,camera:T.PerspectiveCamera,subject:T.Vector3,{weather='auto',quality=1,mark=s}={})=>{
     if(![0,1,2].includes(quality))quality=1;
-    const state=atmosphere(hour,t,s,weather),{night,rain,snow}=state;
+    const state=atmosphere(hour,t,mark,weather),{night,rain,snow}=state;
     sun.color.copy(state.sunColor);sun.intensity=state.sunPower;
     hemi.color.copy(state.hemiColor);hemi.groundColor.copy(state.groundColor);hemi.intensity=state.hemiPower;
     fog.color.copy(state.hazeColor);fog.density=state.fogDensity;
@@ -237,7 +237,13 @@ gl_FragColor=vec4(col,1.);
     U.bow.value=state.bow;U.haze.value=state.haze;
     drops(s,t,state,night,quality);visibility(camera,subject,quality);
     vista(s,subject.x);
-    sky.position.copy(camera.position);peaks.position.set(camera.position.x*.79+Math.sin(s*.0011)*52,-66*exposure(s),camera.position.z);
+    sky.position.copy(camera.position);
+    // Carry the southern panorama behind the forest haze before entering
+    // the northern watershed. No terrain or skyline follows the ridge fade.
+    const recess=1+13*T.MathUtils.smoothstep(s,3430,4440);
+    peaks.visible=s<4440;
+    peaks.scale.setScalar(recess);
+    peaks.position.set(camera.position.x*.79+Math.sin(s*.0011)*52,0,camera.position.z);
     const flight=(t+9)%53;birds.visible=flight<25&&rain+snow<.2&&night<.38;
     if(birds.visible)birds.children.forEach((bird,i)=>{
       const d=bird.userData;bird.position.set(camera.position.x+flight*6-79+d.x,23+d.y+Math.sin(t*.32+i)*.6,-75+d.z);

@@ -17,6 +17,10 @@ function openView(material:T.Material,subject:T.Vector3){
       float radius=mix(1.08,2.11,f);
       float keep=smoothstep(.86,1.21,offAxis/radius);
       keep=max(keep,smoothstep(.92,1.,f));
+      // Keep the ground contact visible below the legs, including the
+      // stepping stones. View-space Y alone would change with camera tilt.
+      float height=1.58-dot(vViewPosition+towards,viewMatrix[1].xyz);
+      keep=max(keep,1.-smoothstep(.43,.86,height));
       float threshold=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
       if(keep<=threshold)discard;
     }`);
@@ -27,6 +31,14 @@ function openView(material:T.Material,subject:T.Vector3){
 export function sightline(scene:T.Scene){
   const focus=new T.Vector3(),point=new T.Vector3(),patched=new WeakSet<T.Material>();
   const frustum=new T.Frustum(),matrix=new T.Matrix4(),bounds=new T.Box3();
+  function mask(mesh:T.Mesh){
+    mesh.userData.roadside=true;
+    for(const material of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
+      if(patched.has(material))continue;
+      openView(material,focus);
+      patched.add(material);
+    }
+  }
   return (camera:T.Camera,subject:T.Vector3,quality:number)=>{
     focus.copy(subject);focus.y+=1.58;
     camera.updateMatrixWorld();
@@ -35,6 +47,10 @@ export function sightline(scene:T.Scene){
     const ends=shadowTiers[quality].ends;
     const shadowLimit=ends[ends.length-1]+34;
     for(const chunk of scene.children){
+      if(chunk.name==='chapter-marker'||chunk.name==='boreal-grove'){
+        for(const child of chunk.children)if(child instanceof T.Mesh&&!(child.material instanceof T.MeshBasicMaterial))mask(child);
+        continue;
+      }
       if(chunk.name!=='meadow-tile')continue;
       for(const mesh of chunk.children){
         if(!(mesh instanceof T.Mesh))continue;
@@ -61,12 +77,7 @@ export function sightline(scene:T.Scene){
         if(mesh instanceof T.InstancedMesh||(mesh.receiveShadow&&!mesh.userData.roadside)){
           mesh.visible=frustum.intersectsBox(bounds);
         }else if(mesh.castShadow||mesh.userData.roadside){
-          mesh.userData.roadside=true;
-          for(const material of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
-            if(patched.has(material))continue;
-            openView(material,focus);
-            patched.add(material);
-          }
+          mask(mesh);
           mesh.receiveShadow=true;
           mesh.castShadow=bounds.distanceToPoint(camera.position)<shadowLimit;
           mesh.visible=mesh.castShadow||(frustum.intersectsBox(bounds)&&bounds.distanceToPoint(camera.position)<fogLimit);

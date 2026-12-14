@@ -2,6 +2,7 @@ import * as T from 'three';
 import {routeX,terrain,chapters,setObstacles,landmarks,type Obstacle} from './route.js';
 import {random} from './land.js';
 import {batch} from './scenery.js';
+import {fireLights,highMarkers} from './beacons.js';
 import {buildChimes,ridgeMarkers} from './waystone.js';
 
 const tau=2*Math.PI;
@@ -163,7 +164,7 @@ function buildSites(scene:T.Scene,obstacles:Obstacle[]){
     }
     solid.build();glow.build();
     return (s:number,t:number)=>{
-      group.visible=Math.abs(site.s-s)<190;
+      group.visible=Math.abs(site.s-s)<(ring?1470:190);
       if(!group.visible)return;
       group.position.z=s-site.s;
       ring?.(t);
@@ -184,10 +185,13 @@ export function createCamp(scene:T.Scene){
   const {s:s0,x:baseX}=campfire,baseY=terrain(baseX,s0);
   const camp=new T.Group(),solid=batch(camp),glow=batch(camp,true),rand=random(709);
   const obstacles=[{x:baseX,z:s0,r:1.8}];
+  const windows=fireLights(scene),alpine=highMarkers(scene,obstacles);
+  windows.light(baseX,s0,baseY+2.14);
   const red='#a03325',umber='#653a2a',ivory='#fff0c5',gold='#dd9f48';
   function tent(offset:number,s:number,r:number,angle:number,color:string){
     const x=routeX(s)+offset,y=terrain(x,s),z=s0-s;
     obstacles.push({x,z:s,r:r+.57});
+    windows.light(x+Math.sin(angle)*r,s-Math.cos(angle)*r,y+1.73);
     const ring=(top:number,bottom:number,h:number,l:number,tint:string)=>solid.add(cylinder(top,bottom,h),x,y+l,z,tint);
     ring(r,r,.82+2, .6,'#ded0af');ring(r*.29,r*1.05,1.4,2.7,ivory);
     ring(r*1.056,r*1.052,.14,2,color);ring(r*1.01,r*1.01,.10,1.55,red);
@@ -208,7 +212,7 @@ export function createCamp(scene:T.Scene){
     door(.245,1.16,.072,.045,1.39,red);door(.55,1.76,.25,.85,.08,umber);
   }
   tent(-12,8406,3.84,1.15,'#265e69');tent(9,8409,4.6,-.47,red);
-  tent(14,8391,3.37,-1.54,'#326975');tent(-5,8424,3.18,.48,red);
+  tent(14,8391,3.37,-1.54,'#326975');tent(-13,8424,3.18,.48,red);
   for(let i=0;i<15;i++){
     const a=i*tau/15;
     solid.add(new T.DodecahedronGeometry(.22+.13*rand()),baseX+Math.sin(a)*1.12,baseY+.13,Math.cos(a)*1.12,'#786d63',a);
@@ -224,8 +228,10 @@ export function createCamp(scene:T.Scene){
   smoke.frustumCulled=false;camp.add(smoke);
   const markers:{s:number;group:T.Group;flag:T.Mesh<T.PlaneGeometry>}[]=[];
   for(const [i,chapter] of chapters.entries()){
+    if(chapter.at>=8400)break;
     const s=chapter.at+12,x=routeX(s)-3.85,y=terrain(x,s);
     const group=new T.Group(),{add,build}=batch(group);
+    group.name='chapter-marker';
     group.position.set(x,y,0);scene.add(group);
     obstacles.push({x,z:s,r:.92});
     for(let n=0;n<5;n++){
@@ -245,7 +251,8 @@ export function createCamp(scene:T.Scene){
   const markersOnRidge=ridgeMarkers(scene,obstacles);
   setObstacles('camp',obstacles);
   let stokedAt=-100;
-  function update(s:number,t:number){
+  function update(s:number,t:number,x=routeX(s)){
+    windows.update(s,x,t);alpine(x,s,t);
     for(const site of sites)site(s,t);
     markersOnRidge(s,t);
     for(const b of markers){

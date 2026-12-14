@@ -1,0 +1,11 @@
+WebGL 2 close-up {"forehead":0.8452240566037735,"muzzle":0.4174242424242424,"neck":0.7993589743589744,"collar":0.22193380921479558}
+WebGL 2 half orbit at maximum zoom { min: 3.26208115213585, end: 3.4086358624316686 }
+WebGL 2 studio clearance { close: 0.7257764764157271, away: 0.7965119112239581 }
+WebGL 2 new ride from the meadow {"click":{"move":0,"time":0,"eye":0,"target":0,"lens":0},"peak":0.09610566304757164,"cuts":0,"continuity":true,"speed":1.5175851019843594,"fov":48,"auto":true,"lane":0,"meters":14.330268241249158}
+WebGL 2 canter over stone {"air":30,"crest":0.4068400804631465,"tick":75,"blocked":0,"guide":"跃过矮石"}
+WebGL 2 reloaded jump {"drift":0,"crest":0.4068400804631465,"air":true}
+WebGL 2 return after save and reload {"returning":"return","auto":true,"lane":0,"s":1228.2657948216781,"speed":7.399999608372854,"guide":"自动循路"}
+WebGL 2 shore {"s":354.3224876051888,"gait":2,"kinds":["none","return"],"auto":true,"min":3.0263854873240597,"blocked":0}
+WebGL 2 step {"s":1017.6065200000122,"gait":0,"kinds":["none"],"auto":false,"min":1.65000000000191,"blocked":0}
+WebGL 2 stone {"s":934.4325020309564,"gait":0,"kinds":["none","skirt"],"auto":false,"min":1.5459473943208422,"blocked":0}
+WebGL 2 stone&pace=run {"s":935.5683066762791,"gait":2,"kinds":["none","leap"],"auto":false,"min":7.018295735258562,"blocked":0}

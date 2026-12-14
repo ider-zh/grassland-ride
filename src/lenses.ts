@@ -3,6 +3,73 @@ import {terrain,chapterAt} from './route.js';
 import {sprintEffort} from './sprint.js';
 
 export const lenses=['随行','低机位','并肩','迎面','骑手视角','长焦','航拍','定点','运镜'];
+// A large mouse delta can put the next eye position on the far side of the
+// horse in one tick. Interpolating a chord would go straight through the seat.
+export function orbitEye(eye:T.Vector3,next:T.Vector3,pivotX:number,blend:number){
+  const ax=eye.x-pivotX,bx=next.x-pivotX;
+  const a=Math.atan2(ax,eye.z);
+  const arc=Math.atan2(bx*eye.z-ax*next.z,ax*bx+eye.z*next.z);
+  if(Math.abs(arc)<.12){eye.lerp(next,blend);return;}
+  const radius=T.MathUtils.lerp(Math.hypot(ax,eye.z),Math.hypot(bx,next.z),blend);
+  eye.set(pivotX+Math.sin(a+arc*blend)*radius,T.MathUtils.lerp(eye.y,next.y,blend),Math.cos(a+arc*blend)*radius);
+}
+
+// Store the cover composition relative to the horse. Walk and steering start
+// immediately while the title's off-centre framing resolves into the chase shot.
+export function leaveCover(camera:T.PerspectiveCamera,look:T.Vector3,root:T.Vector3,heading:number,start:number){
+  const offset=camera.position.clone().sub(root),target=look.clone().sub(root);
+  const radius=Math.hypot(offset.x,offset.z),azimuth=Math.atan2(offset.x,offset.z)-heading;
+  const lens=camera.fov,from=new T.Vector3(),up=new T.Vector3(0,1,0);
+  return (t:number,eye:T.Vector3,aim:T.Vector3,center:T.Vector3,head:number)=>{
+    const u=T.MathUtils.smootherstep(t-start,0,2.45);
+    const a=azimuth+head,b=Math.atan2(eye.x-center.x,eye.z-center.z);
+    const angle=a+u*Math.atan2(Math.sin(b-a),Math.cos(b-a));
+    const d=T.MathUtils.lerp(radius,Math.hypot(eye.x-center.x,eye.z-center.z),u);
+    eye.set(center.x+d*Math.sin(angle),T.MathUtils.lerp(center.y+offset.y,eye.y,u),center.z+d*Math.cos(angle));
+    from.copy(target).applyAxisAngle(up,head-heading).add(center);
+    aim.lerpVectors(from,aim,u);
+    camera.fov=T.MathUtils.lerp(lens,camera.fov,u);
+    return u===1;
+  };
+}
+
+// Enclose the posed solids, including near-plane clearance. The volumes are
+// tied to the same drivers as the skins, so the nose and helmet follow a nod,
+// a racing crouch or a grazing pose. A close shot of open ground is unrestricted.
+export function cameraClearance(body:T.Group,neck:T.Group,face:T.Group,rider:T.Group,head:T.Group){
+  const shells:[T.Group,number,number,number][]=[
+    [body,1.27,.63,.70],[body,1.32,.04,.77],[body,1.35,-.52,.71],
+    [body,1.72,-.67,.82], // withers, reins and the rider's extended hands
+    [neck,.26,-.26,.55],[neck,.54,-.38,.46],
+    [face,.72,-.62,.45],[face,.71,-.97,.36],[face,.96,-.55,.34],
+    [rider,1.99,0,.48],[rider,2.32,-.04,.44],[head,.16,-.03,.42]
+  ];
+  const center=new T.Vector3(),ray=new T.Vector3();
+  return (eye:T.Vector3,focus:T.Vector3)=>{
+    if(eye.distanceToSquared(body.parent!.position)>16)return false;
+    head.updateWorldMatrix(true,false);
+    face.updateWorldMatrix(true,false);
+    ray.subVectors(eye,focus);
+    const initial=ray.length();
+    if(initial<1e-6)return false;
+    ray.multiplyScalar(1/initial);
+    // Follow the current viewing ray out of the union. Only touching volumes
+    // count, so a distant rider behind a close foreground subject stays put.
+    let range=initial;
+    for(let i=0;i<shells.length;i++){
+      const previous=range;
+      for(const [node,y,z,r] of shells){
+        center.set(0,y,z).applyMatrix4(node.matrixWorld).sub(focus);
+        const along=center.dot(ray),span=r*r-center.lengthSq()+along*along;
+        if(span>0&&(range-along)**2<span)range=along+Math.sqrt(span)+.001;
+      }
+      if(previous===range)break;
+    }
+    if(range===initial)return false;
+    eye.copy(focus).addScaledVector(ray,range);
+    return true;
+  };
+}
 // azimuth, horizontal distance, elevation, target height, look-ahead, vertical field of view
 const shots=[
   null,[-.39,5.3,.64,1.25,1.05,46],[-1.48,6.35,1.34,1.43,.45,37],

@@ -96,7 +96,7 @@ export function createPost(device:GPUDevice,format:GPUTextureFormat){
     camera.position.toArray(frame,68);frame[71]=t;
     frame[75]=0;
     if(params.mistColor){
-      mist.update(horse?.position.x??camera.position.x,s,t,quality,conditions(s,params.weather).mist);
+      mist.update(horse?.position.x??camera.position.x,s,t,quality,conditions(params.mark??s,params.weather).mist);
       const {bankCount,bankFade,radius,banks}=mist.uniforms;
       params.mistColor.toArray(frame,72);frame[75]=bankCount.value;
       for(let i=0;i<bankCount.value;i++){
@@ -105,7 +105,7 @@ export function createPost(device:GPUDevice,format:GPUTextureFormat){
         radius.value[i].toArray(frame,k+4);
       }
     }
-    sea.update(s,t,quality,params.lighting);sea.pack(frame,seaOffset);
+    sea.update(s,t,quality,params.lighting,params.mark,horse?.position.x,horse?.position.y);sea.pack(frame,seaOffset);
     device.queue.writeBuffer(constants,0,frame);
     const compute=encoder.beginComputePass({label:'Eye adaptation'});
     compute.setPipeline(meter);compute.setBindGroup(0,buffers.meter);compute.dispatchWorkgroups(1);compute.end();

@@ -238,7 +238,7 @@ fn cloudSea(base:vec3f,ray:vec3f,limit:f32)->vec3f {
   let dy=select(ray.y,.0001,abs(ray.y)<.0001);
   let a=(p.seaField.y+18.-p.eye.y)/dy;
   let b=(p.seaField.y-12.-p.eye.y)/dy;
-  let start=max(0.,min(a,b));let stop=min(402.,max(a,b));
+  let start=max(0.,min(a,b));let stop=min(select(402.,1550.,p.seaSun.w>0.),max(a,b));
   if(min(stop,limit)<=start){return base;}
   let pos=p.eye.xyz-vec3f(.76*p.eye.w,0.,p.seaField.z);
   let stepSize=max(p.seaField.w,(stop-start)/76.);
@@ -252,11 +252,18 @@ fn cloudSea(base:vec3f,ray:vec3f,limit:f32)->vec3f {
     if(l>=min(limit,stop)){break;}
     let span=min(limit-l,stepSize);
     let point=pos+ray*(l+.5*span);
+    var edge=1.-smoothstep(328.,402.,l);
+    if(p.seaSun.w>0.){
+      let here=p.eye.xyz+ray*l;
+      edge=1.-smoothstep(.62,1.,length(vec2f((here.x-70.)/303.,(p.seaSun.w-here.z-6050.)/298.)));
+      edge*=1.-smoothstep(1320.,1550.,l);
+      if(edge<=0.){continue;}
+    }
     let d=rollingBank(point);
     if(d< -4.){continue;}
     let height=point.y-p.seaField.y;
     let taper=smoothstep(-12.,-7.,height)*(1.-smoothstep(8.,18.,height));
-    let depth=smoothstep(-3.3,5.,d)*taper*(1.-smoothstep(328.,402.,l));
+    let depth=smoothstep(-3.3,5.,d)*taper*edge;
     let glow=clamp(.27+.033*(point.y-p.seaField.y)+.071*(d-rollingBank(point+p.seaSun.xyz*5.4)),0.,1.);
     let density=1.-exp(-span*.21*depth);
     sum+=trans*density*mix(p.seaShade.xyz,p.seaLight.xyz,glow+silver);

@@ -1,9 +1,10 @@
-// Diagnostic for the obstacle proposal. Read the generated mesh without
-// modifying the registration rules, terrain, or the navigation integrator.
+// Measure the geometry actually placed along the road. Check each stone
+// against the current collision index. A jump-sized slab still needs a
+// clear approach and landing before the rider can actually clear it.
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createLand} from '../src/land.js';
-import {finish,passable,isWet,terrain,routeX} from '../src/route.js';
+import {finish,passable,isWet,terrain,routeX,obstaclesAt,isStep} from '../src/route.js';
 import {gradient,travel,startAt} from '../src/navigation.js';
 import {foreleg,hindleg} from '../src/anatomy.js';
 
@@ -22,7 +23,7 @@ const box=new T.Box3(),point=new T.Vector3(),center=new T.Vector3();
 function summarize(group,h,d){
   group.registered++;
   if(h<=.25)group.step++;
-  else if(h<=.65&&d<=1.4)group.jumpSize++;
+  else if(h<=.45&&d<=1.4)group.jumpSize++;
   else group.wideOrTall++;
 }
 function isStone(color,i){
@@ -62,11 +63,13 @@ for(let station=0;station<finish;station+=tile){
     stoneCount++;
     const scale=2*(box.max.y-box.min.y)/spanY;
     assert(Math.abs(center.y-terrain(x,s)-.07*scale)<1e-4);
-    if(scale<=.37)continue;
+    const rock=Array.from(obstaclesAt(x,s)).find(obj=>obj.stone&&Math.hypot(x-obj.x,s-obj.z)<.0001);
+    assert(rock,'Visible stone not registered at '+s);
     if(!passable(x,s))currentBlocks++;
     // Height is relative to ground at the centre. Depth is the full
     // projection along increasing station, not the inflated collision disk.
     const h=box.max.y-terrain(x,s),d=box.max.z-box.min.z;
+    assert(Math.abs(h-rock.stone.height)<.0001);
     const slope=Math.hypot(gradient(x,s,0),gradient(x,s,Math.PI/2));
     summarize(all,h,d);
     if(!isWet(terrain(x,s),s)&&slope<=.12){
@@ -75,7 +78,7 @@ for(let station=0;station<finish;station+=tile){
     }
     heights.push(h);depths.push(d);
     if(Math.hypot(x-4.2520554,s-1013.0465249)<.001){
-      reference={height:round(h),depth:round(d),blockedRadius:round(scale+.46),slope:round(slope)};
+      reference={height:round(h),depth:round(d),contactRadius:round(rock.r),step:isStep(rock),slope:round(slope)};
     }
   }
 }

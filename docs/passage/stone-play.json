@@ -1,0 +1,29 @@
+{
+  "path": {
+    "x": 4.252055406570435,
+    "s": 1051.4465249220282,
+    "chimes": false,
+    "verge": false,
+    "yaw": 0,
+    "speed": 7.39999999999327,
+    "turn": 0,
+    "assist": "none",
+    "leap": 0,
+    "auto": false,
+    "blocked": false,
+    "arrived": false
+  },
+  "s": 1051.4465249220282,
+  "gait": 2,
+  "first": null,
+  "blocked": 0,
+  "lower": 0,
+  "jumpTicks": 53,
+  "replay": {
+    "screening": true,
+    "s": 1051.4465249220282,
+    "gait": 2,
+    "speed": 7.39999999999327,
+    "lower": 0
+  }
+}

@@ -5,10 +5,11 @@ export interface Foot {
   joints:T.Vector3[];stance:boolean|null;anchor:T.Vector3;sole:T.Vector3;residual:T.Vector3;
   cycle:number;load:number;release:number;impact:boolean;push:number;
 }
-export interface StridePose {phase:number;run:number;trot:number;extension:number;cue:number;bob:number;pitch:number;roll:number;gather:number;drive:number;left:number;right:number;impacts:number}
+export interface StridePose {phase:number;run:number;trot:number;extension:number;cue:number;leap:number;flight:number;bob:number;pitch:number;roll:number;gather:number;drive:number;left:number;right:number;impacts:number}
 import * as T from 'three';
 import {foreleg,hindleg} from './anatomy.js';
 import {fastRun} from './sprint.js';
+import {leapSeconds} from './leap.js';
 import {canterBeats,racingBeats,racing,racingLift,racingSweep} from './gallop.js';
 
 const tau=2*Math.PI, sine=Math.sin, mix=T.MathUtils.lerp;
@@ -89,11 +90,13 @@ export function createStride(root:T.Object3D,horse:Pick<Horse,'tempo'>,initialPh
       cycle:0,load:0,release:0,impact:false,push:0,stance:null,anchor:V(),sole:V(),residual:V()};
   });
   let phase=initialPhase,lastYaw=NaN,omega=0;
+  const takeoff=feet.map(()=>V());
+  const releaseAt=[.052,.076,.16,.19],landAt=[.78,.812,.885,.925];
   const origin=V(),previous=V();
   const walk=[.25,.75,0,.5],trot=[.5,1,0,.5];
   const inverse=new T.Matrix4(),world=V(),local=V(),predicted=V();
-  const pose={phase:0,run:0,trot:0,extension:0,cue:0,bob:0,pitch:0,roll:0,gather:0,drive:0,left:0,right:0,impacts:0};
-  return {feet,pose,update(dt:number,speed:number,turn:number,distance:number,terrain:Terrain,body:T.Object3D,phaseOverride?:number,spur=0,pressure=0){
+  const pose={phase:0,run:0,trot:0,extension:0,cue:0,leap:0,flight:0,bob:0,pitch:0,roll:0,gather:0,drive:0,left:0,right:0,impacts:0};
+  return {feet,pose,update(dt:number,speed:number,turn:number,distance:number,terrain:Terrain,body:T.Object3D,phaseOverride?:number,spur=0,pressure=0,leap=0){
     const fast=smooth((speed-3.75)/3.65),up=smooth((speed-1.85)/1.7),canter=smooth((speed-7.4)/3.1);
     const extra=Math.max(0,speed-fastRun),cue=spur*smooth(speed/3.75);
     // Climbing or steering can consume much of the extra speed. Keep a
@@ -140,11 +143,17 @@ export function createStride(root:T.Object3D,horse:Pick<Horse,'tempo'>,initialPh
     const drive=(hindPressure(phase-.107,hindDuty)+hindPressure(phase-leadHind-.107,hindDuty))*.68*fast;
     const lift=.048*Math.cos(rad+.64)-.008*Math.cos(2*rad-1.4)-.018*gather+.016*drive;
     const rock=.046*sine(rad+.54)+.027*gather-.018*drive;
-    const bob=moving*mix(mix(-.018*Math.cos(2*rad-.9),-.044*Math.cos(2*rad-1.7),up),mix(lift,racing.heave(phase),burst),fast)+.056*cue;
-    const pitch=moving*mix(.018*sine(2*rad+.4),mix(rock,racing.pitch(phase),burst),fast)-.043*cue;
-    const roll=moving*((1-up)*.022*sine(rad)+fast*(.017+.011*burst)*sine(rad-.6)+.035*(left-right)-turn*.025);
-    const slide=mix(.03*gather-.045*drive,racing.slide(phase),burst)-.067*cue;
-    Object.assign(pose,{phase,run:fast,trot:up,extension:burst,cue,bob,pitch,roll,gather,drive,left,right,impacts:0});
+    // Compress first, then use a ballistic arc between hind push-off and
+    // forefoot landing. Both ends fade back into the continuous gait clock.
+    const lastLeap=pose.leap,flight=smooth(leap/.18)*smooth((1-leap)/.18);
+    const rise=4.905*leapSeconds**2*Math.max(0,(leap-.18)*(.82-leap));
+    const compression=.068*sine(Math.PI*unit(Math.min(leap,1-leap)/.18))**2;
+    const beat=moving*mix(mix(-.018*Math.cos(2*rad-.9),-.044*Math.cos(2*rad-1.7),up),mix(lift,racing.heave(phase),burst),fast)+.056*cue;
+    const sway=moving*mix(.018*sine(2*rad+.4),mix(rock,racing.pitch(phase),burst),fast)-.043*cue;
+    const bob=beat*(1-flight)+rise-compression,pitch=mix(sway,.20*sine(tau*leap),flight);
+    const roll=(1-flight)*moving*((1-up)*.022*sine(rad)+fast*(.017+.011*burst)*sine(rad-.6)+.035*(left-right)-turn*.025);
+    const slide=(1-flight)*(mix(.03*gather-.045*drive,racing.slide(phase),burst)-.067*cue);
+    Object.assign(pose,{phase,run:fast,trot:up,extension:burst,cue,leap,flight,bob,pitch,roll,gather,drive,left,right,impacts:0});
     body.rotation.set(pitch,0,roll);body.position.set(.025*(left-right),1.45+bob,slide).sub(local.set(0,1.45,0).applyEuler(body.rotation));
     sample?.(pose,turn);
     root.updateMatrixWorld(true);inverse.copy(root.matrixWorld).invert();
@@ -164,10 +173,15 @@ export function createStride(root:T.Object3D,horse:Pick<Horse,'tempo'>,initialPh
           if(local.z-f.z>.72||Math.abs(local.x-f.x)>.130)q=duty;
         }
       }
+      // During a leap all four limbs share the body arc but break contact
+      // separately. Resume the step clock at each individual touchdown.
+      const air=unit((leap-releaseAt[i])/(landAt[i]-releaseAt[i]));
+      const flying=air>0&&air<1;
+      if(air===1)q=(leap-landAt[i])*leapSeconds*hz;
       // Finish a swing on its original phase interval even as duty changes.
       if(reset||f.stance||q<f.cycle)f.release=duty;
       f.cycle=q;
-      const stance=!hz||q<f.release,u=unit((q-f.release)/(1-f.release));
+      const stance=!flying&&(!hz||q<f.release),u=unit((q-f.release)/(1-f.release));
       const weight=stance?sine(Math.PI*unit(q/duty))*moving:0;
       const load=f.load=reset?weight:Math.max(weight,f.load-dt*12);
       // Match ground velocity on both sides of contact. Limit the extra
@@ -177,7 +191,9 @@ export function createStride(root:T.Object3D,horse:Pick<Horse,'tempo'>,initialPh
       const reach=!stance&&burst?mix(stride*sweep,racingSweep(f.fore,u,duty,stride),burst):stride*sweep;
       const height=(f.fore?.092:.079)+up*.061+fast*(f.fore?.142:.106)+.014*canter;
       const arc=moving*sine(Math.PI*u)**2*(1+(f.fore?.23:.33)*sine(tau*u));
-      const flex=arc*(.46+.24*up+.3*fast+.11*burst);
+      const gatherLeg=flying?smooth(air/.28):0,extendLeg=smooth((air-.59)/.41);
+      const tuck=gatherLeg*(1-extendLeg);
+      const flex=mix(arc*(.46+.24*up+.3*fast+.11*burst),.94*(1-extendLeg),gatherLeg);
       const lead=fast*(i===1?-.054-.012*burst:i===2?.044+.004*burst:0);
       // Predict contact on the turning circle. The foot is under its joint at
       // mid-stance, leaving room on the inside and outside of a tight turn.
@@ -186,12 +202,29 @@ export function createStride(root:T.Object3D,horse:Pick<Horse,'tempo'>,initialPh
       predicted.set(f.x*c+f.z*r+reach*curve+f.side*(.023+(f.fore?-.025:.048)*burst)*arc,0,
         f.z*c-f.x*r+lead+reach*(theta?r/theta:1)+(f.fore?.084:-.073)*flex*(1-burst));
       predicted.x=f.side*Math.max(.078,predicted.x*f.side);
+      if(flying){
+        const start=takeoff[i];
+        if(reset)start.set(f.x,0,f.z);
+        else if(lastLeap<=releaseAt[i]){
+          start.copy(f.shoe.position);
+          start.y=f.sole.y-terrain(f.sole.x,-f.sole.z);
+        }
+        // The leading knee comes up first and stays slightly higher as
+        // the other hoof reaches down. Avoid mirrored, overlapping limbs.
+        const folded=(f.fore?.09:.29)+f.side*.12,land=-stride*duty*.5;
+        predicted.set(mix(start.x,f.x,gatherLeg),0,
+          mix(start.z,f.z+lead+mix(folded,land,extendLeg),gatherLeg));
+      }
       world.copy(predicted).applyMatrix4(root.matrixWorld);world.z-=distance;
       world.y=terrain(world.x,-world.z);
       if(stance){
         if(!reset&&!hz&&!f.stance)world.set(f.sole.x,terrain(f.sole.x,-f.sole.z),f.sole.z);
         if(reset||!f.stance){f.anchor.copy(world);if(!reset&&hz)pose.impacts++;}
         world.copy(f.anchor);
+      }else if(flying){
+        const fold=(f.fore?.34:.27)+(f.fore?.52:-.50)*pitch-.033*f.side;
+        world.y+=rise*smooth((1-air)/.19)+fold*tuck+takeoff[i].y*(1-gatherLeg);
+        f.residual.set(0,0,0);
       }else{
         if(!reset&&f.stance)f.residual.subVectors(f.anchor,world);
         else if(reset)f.residual.set(0,0,0);
@@ -203,7 +236,7 @@ export function createStride(root:T.Object3D,horse:Pick<Horse,'tempo'>,initialPh
       const sole=local.copy(world).applyMatrix4(inverse);
       // Rock the heel around the toe, then unfold the pastern for landing.
       const breakover=(.26+(f.fore?.14:.24)*fast)*moving;
-      const desired=stance?-breakover*smooth((q/duty-.72)/.28):
+      const desired=flying?-(f.fore?1.08:.63)*tuck:stance?-breakover*smooth((q/duty-.72)/.28):
         -breakover*(1-smooth(u/.30))-(f.fore?.80:.49)*flex-.18*moving*sine(tau*u);
       const angle=reset?desired:T.MathUtils.clamp(desired,f.shoe.rotation.x-13*dt,f.shoe.rotation.x+13*dt);
       f.shoe.position.copy(sole);f.shoe.rotation.x=angle;

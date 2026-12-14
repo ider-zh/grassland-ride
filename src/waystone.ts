@@ -10,7 +10,7 @@ const ring=(r:number,thick:number)=>new T.TorusGeometry(r,thick,6,32)
 
 // A paired silk tie. Build each new segment from the outgoing tangent of the
 // previous one so the two hems travel through a gust without stretching.
-function silk(root:T.Group){
+export function silk(root:T.Group){
   const steps=23,points=[],faces=[],colors=[]
   for(let k=0;k<2;k++)for(let j=0;j<=steps;j++){
     const c=new T.Color(j===1||j===18||j===20?linen:k?jade:'#d54424')
@@ -47,10 +47,10 @@ function silk(root:T.Group){
   }
 }
 
-export function buildChimes(parent:T.Group,stop:(x:number,z:number,r:number)=>void){
+export function buildChimes(parent:T.Group,stop:(x:number,z:number,r:number)=>void,yaw:number=chimePost.yaw){
   const root=new T.Group()
   root.position.set(chimePost.x,-.1,chimePost.z)
-  root.rotation.y=chimePost.yaw
+  root.rotation.y=yaw
   parent.add(root)
   stop(chimePost.x,chimePost.z,1.32)
   const {add,build}=batch(root)

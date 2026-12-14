@@ -184,8 +184,9 @@ export function createHorseHead({external,neck,horse,hide,leather,trim,cream,red
   function animate(t:number,p:StridePose,mood:Mood,distance:number,terrain:Terrain){
     const {glance,nod,blink,idle,lower,breath,chew,steer,pat,drinking}=mood;
     bend(lower);
-    const rad=p.phase*tau,run=p.run,walk=1-idle,{extension:burst,cue}=p;
-    const stretch=racing.neck(p.phase)*burst;
+    const rad=p.phase*tau,run=p.run,walk=1-idle,{flight,cue}=p;
+    const burst=lerp(p.extension,.8,flight);
+    const stretch=lerp(racing.neck(p.phase)*burst,-.64*p.pitch,flight);
     const pitch=horse.carriage+.51*nod+walk*((.054-.038*p.trot)*Math.sin(2*rad+.7)*(1-run)
       +run*((1-burst)*.061*Math.sin(rad+.88)-.102-.034*p.drive)-.347*burst+stretch-.102*cue);
     neck.position.set(0,1.53-.292*lower+.006*breath*idle-.023*burst,-.55-.292*lower-.059*burst-.024*cue);

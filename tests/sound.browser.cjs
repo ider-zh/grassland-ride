@@ -44,19 +44,21 @@ async function run(){
     assert.ok(right.events.beat>=7);
     console.log(JSON.stringify({right,left,far,repeated,alternate}));
     const chimes=await page.evaluate(async()=>{
-      async function hear(x,step){
+      async function hear(x,step,s=6080){
         const ctx=new OfflineAudioContext(2,48000*4,48000)
         const mix=snowline.soundscape(ctx)
         await mix.toggle(false)
-        for(let i=0;i<4*step;i++)mix.tick(0,0,i/step,6080,{x,wind:1,hour:18},i/step)
+        for(let i=0;i<4*step;i++)mix.tick(0,0,i/step,s,{x,wind:1,hour:18},i/step)
         const samples=await ctx.startRendering()
         const peak=Math.max(...samples.getChannelData(1).slice(19200,24480).map(Math.abs))
         return {hits:mix.inspect().chimes,peak}
       }
-      return {near:await hear(74,60),far:await hear(-18,60),video:await hear(74,24)}
+      return {near:await hear(74,60),far:await hear(-18,60),video:await hear(74,24),summit:await hear(648,60,6810),lake:await hear(-10,60,6810)}
     })
     assert.equal(chimes.near.hits,4)
     assert.equal(chimes.video.hits,4)
+    assert.equal(chimes.summit.hits,4)
+    assert.equal(chimes.lake.hits,0)
     assert.equal(chimes.far.hits,0)
     assert(chimes.near.peak>0 && chimes.near.peak<1)
     console.log('Bell strikes',JSON.stringify(chimes))

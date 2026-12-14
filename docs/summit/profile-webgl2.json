@@ -1,0 +1,70 @@
+{
+  "complete": true,
+  "backend": "WebGL 2",
+  "profileStarts": 3,
+  "trials": [
+    {
+      "scene": "descent",
+      "lap": 0,
+      "travel": 57.82441110042363,
+      "blocked": false,
+      "checkpoint": "97135c58e86b1b074c26d3b9f97233ba8c6522b27fbc9f59bec12e16c75df3f2"
+    },
+    {
+      "scene": "bay",
+      "lap": 0,
+      "travel": 73.95688128206962,
+      "blocked": false,
+      "checkpoint": "97135c58e86b1b074c26d3b9f97233ba8c6522b27fbc9f59bec12e16c75df3f2"
+    },
+    {
+      "scene": "camp",
+      "lap": 0,
+      "travel": 73.70424288422522,
+      "blocked": false,
+      "checkpoint": "97135c58e86b1b074c26d3b9f97233ba8c6522b27fbc9f59bec12e16c75df3f2"
+    },
+    {
+      "scene": "ford",
+      "lap": 0,
+      "travel": 72.81275789407128,
+      "blocked": false,
+      "checkpoint": "97135c58e86b1b074c26d3b9f97233ba8c6522b27fbc9f59bec12e16c75df3f2"
+    },
+    {
+      "scene": "summit",
+      "lap": 0,
+      "travel": 73.60519795138393,
+      "blocked": false,
+      "checkpoint": "97135c58e86b1b074c26d3b9f97233ba8c6522b27fbc9f59bec12e16c75df3f2"
+    },
+    {
+      "scene": "merge",
+      "lap": 1,
+      "travel": 73.34111275400495,
+      "blocked": false,
+      "checkpoint": "97135c58e86b1b074c26d3b9f97233ba8c6522b27fbc9f59bec12e16c75df3f2"
+    },
+    {
+      "scene": "lookout",
+      "lap": 0,
+      "travel": 15.542761122928853,
+      "blocked": false,
+      "checkpoint": "97135c58e86b1b074c26d3b9f97233ba8c6522b27fbc9f59bec12e16c75df3f2"
+    }
+  ],
+  "errors": [],
+  "sha256": "1e2e34af18a4a69ec3a504a6718456c9bfff2a3f2c74cb03b5604a0046cea7e1",
+  "saved": {
+    "checkpoint": "97135c58e86b1b074c26d3b9f97233ba8c6522b27fbc9f59bec12e16c75df3f2",
+    "mark": 5375.052710591194,
+    "meters": 14858.991071786291,
+    "hour": 7.592483459425873
+  },
+  "resume": {
+    "error": 0,
+    "lap": 1,
+    "meters": 14858.991071786291,
+    "continued": 14893.199665994536
+  }
+}

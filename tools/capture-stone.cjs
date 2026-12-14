@@ -54,17 +54,18 @@ async function run(){
         track:rideInspect.recording(5.99)};
     },keys);
     const {track,...out}=result;
+    const frames=JSON.parse(track).frames;
+    assert.equal(frames.length,360);
+    assert(!out.blocked&&out.s>ref.s+37);
+    out.jumpTicks=frames.filter(f=>f.pose.leap>0).length;
     if(steer){
-      const frames=JSON.parse(track).frames;
-      assert.equal(frames.length,360);
-      assert(!out.blocked&&out.s>ref.s+37);
       out.inputTicks=keys;
       out.minSpeed=Math.min(...frames.map(p=>p.speed));
       out.maxOffset=Math.max(...frames.map(p=>Math.abs(p.x-ref.x)));
       out.nearest=Math.min(...frames.map(p=>Math.hypot(p.x-ref.x,p.s-ref.s)));
       out.forward=out.s-(ref.s-6);
       assert(out.minSpeed>7.3&&Math.abs(out.path.x-ref.x)<.05&&Math.abs(out.path.yaw)<.01);
-    }
+    }else assert(out.jumpTicks>0,'Approach must clear the original stone');
     const filename=path.join(dir,stem+'-track.json');
     fs.writeFileSync(filename,track);
     // Use the same import control as a player and check the last pose.
@@ -87,7 +88,7 @@ async function run(){
       const {screening,s,gait,speed}=rideInspect.state();
       return {photos,replay:{screening,s,gait,speed,lower:rideInspect.motion().mood.lower}};
     });
-    const names=steer?['turn','clear','resume']:['stop','detail','idle'];
+    const names=steer?['turn','clear','resume']:['cross','detail','after'];
     photos.forEach((data,i)=>fs.writeFileSync(path.join(dir,names[i]+'.jpg'),Buffer.from(data,'base64')));
     assert(replay.screening&&replay.s===out.s&&replay.speed===out.path.speed&&replay.gait===out.gait);
     assert(Math.abs(replay.lower-out.lower)<1e-6);
@@ -99,7 +100,7 @@ async function run(){
       await page.selectOption('#pixels','720');await page.selectOption('#fps','24');
       const download=page.waitForEvent('download',{timeout:1200000});
       await page.click('#encode');
-      await (await download).saveAs(path.join(dir,steer?'stone-steered.webm':'stone-before.webm'));
+      await (await download).saveAs(path.join(dir,steer?'stone-steered.webm':'stone-crossing.webm'));
       const after=await page.evaluate(()=>rideInspect.state());
       assert(!after.screening&&after.s===out.s&&after.speed===out.path.speed);
     }

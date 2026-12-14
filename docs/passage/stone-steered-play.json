@@ -1,0 +1,59 @@
+{
+  "path": {
+    "x": 4.252046523049577,
+    "s": 1051.1324923730067,
+    "chimes": false,
+    "verge": false,
+    "yaw": 2.0436683935450054e-12,
+    "speed": 7.39999999999327,
+    "turn": 1.156339534600611e-11,
+    "assist": "none",
+    "leap": 0,
+    "auto": false,
+    "blocked": false,
+    "arrived": false
+  },
+  "s": 1051.1324923730067,
+  "gait": 2,
+  "first": null,
+  "blocked": 0,
+  "lower": 0,
+  "jumpTicks": 0,
+  "inputTicks": [
+    [
+      "d",
+      24
+    ],
+    [
+      "a",
+      24
+    ],
+    [
+      "",
+      42
+    ],
+    [
+      "a",
+      24
+    ],
+    [
+      "d",
+      24
+    ],
+    [
+      "",
+      222
+    ]
+  ],
+  "minSpeed": 7.39999999998815,
+  "maxOffset": 1.3100822645564296,
+  "nearest": 1.1845397596894107,
+  "forward": 44.08596745095372,
+  "replay": {
+    "screening": true,
+    "s": 1051.1324923730067,
+    "gait": 2,
+    "speed": 7.39999999999327,
+    "lower": 0
+  }
+}

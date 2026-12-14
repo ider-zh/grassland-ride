@@ -31,14 +31,21 @@ async function run(){
     assert.equal((await step(.1)).lane,0);
     console.log('Drinking, resting, sprint and free riding passed.');
     for(let i=1;i<=9;i++){await key('v');assert.equal((await step(.18,true)).lensId,i%9);}
-    assert.equal(await p.locator('#waypoints button').count(),9);
-    for(let i=0;i<9;i++){
+    assert.equal(await p.locator('#waypoints button').count(),13);
+    for(let i=0;i<13;i++){
       await key('Tab');await click('#waypoints button:nth-child('+(i+1)+')');
       assert.equal((await step(.15)).chapter,i);
     }
     await go(8398,21);await step(3,true);
-    assert.ok((await state()).path.arrived);
-    assert.equal((await state()).gait,-1);
+    const after=await state();
+    assert.ok(after.path.leg==='pines'&&after.gait===2&&after.speed>6);
+    await go(14790,7.3);await step(3,true);
+    const merged=await state();
+    assert.ok(merged.path.lap===1&&merged.s>5320&&merged.s<5350&&merged.meters>14800);
+    await key('Tab');
+    assert.match(await p.innerText('#mileage'),/第 2 圈/);
+    assert.match(await p.innerText('#nextStop'),/云海山脊/);
+    await key('Escape');
     await key('Tab');await click('.tabs [data-page=options]');
     await p.selectOption('#climate','snow');await p.selectOption('#tier','0');await click('#apply');
     const settings=await step(.05,true);assert.equal(settings.quality,0);assert.equal(settings.weather,'snow');
@@ -48,7 +55,7 @@ async function run(){
     await click('#shutter');assert.ok(fs.statSync(await (await download).path()).size>1024);
     await key('Escape');assert.equal((await state()).photo,false);
     await key('Tab');await click('.tabs [data-page=album]');await p.waitForSelector('#album img');
-    await key('Escape');console.log('Nine chapters, nine cameras, camp arrival, settings and photo album passed.');
+    await key('Escape');console.log('Thirteen chapters, nine cameras, camp passage, gate merge, settings and photo album passed.');
     await go(1130);await key('w');const before=await step(1.06,true);
     await key('Tab');await click('.tabs [data-page=reel]');await click('#review');
     assert.ok((await state()).screening);await step(.2);await key('Escape');

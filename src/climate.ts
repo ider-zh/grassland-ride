@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {chapters,band} from './route.js';
+import {gate,mergeAt} from './circuit.js';
 import {random} from './land.js';
 
 // The same route envelope drives the sky, shadows, air and camera. A fixed
@@ -14,9 +15,13 @@ const forecasts:Record<string,Forecast>={
   snow:  [0,1,.73,.38,.45],
   ridge: [0,0,.09,.014,.99],
   clear: [0,0,.09,.08,.30],
-  night: [0,0,0,.025,.12]
+  night: [0,0,0,.025,.12],
+  pines: [0,0,.075,.052,.28],
+  ice:   [0,0,.16,.11,.47],
+  alpine:[0,0,.10,.012,.88],
+  morning:[0,0,.10,.02,.78]
 };
-export function conditions(s:number,weather='auto'){
+export function conditions(s:number,weather='auto'):{rain:number;snow:number;cloud:number;mist:number;wind:number;rainbow:number}{
   const fixed=Object.hasOwn(forecasts,weather);
   const values=[...(fixed?forecasts[weather]:forecasts[chapters[0].sky])];
   if(!fixed)for(let i=1;i<chapters.length;i++){
@@ -24,6 +29,11 @@ export function conditions(s:number,weather='auto'){
     if(s<at-170)break;
     const next=forecasts[sky],blend=T.MathUtils.smoothstep(s,at-170,sky==='ridge'?at:at+170);
     for(let j=0;j<values.length;j++)values[j]=T.MathUtils.lerp(values[j],next[j],blend);
+  }
+  if(!fixed&&s>mergeAt-350){
+    const target=conditions(gate),blend=T.MathUtils.smoothstep(s,mergeAt-350,mergeAt);
+    const sky=[target.rain,target.snow,target.cloud,target.mist,target.wind];
+    for(let j=0;j<values.length;j++)values[j]=T.MathUtils.lerp(values[j],sky[j],blend);
   }
   const [rain,snow,cloud,mist,wind]=values;
   const clearing=chapters[chapters.findIndex(c=>c.sky==='rain')+1].at;

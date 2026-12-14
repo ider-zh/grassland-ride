@@ -6,6 +6,7 @@ import {createExposure,colorType,sampleLimit,postVertex} from './exposure.js';
 import {createSSAO,aoShader} from './ssao.js';
 import {conditions} from './climate.js';
 import {cloudData,createMist} from './mist.js';
+import {projectRoad,sampleRoad} from './circuit.js';
 import {ground,submerged,road,random} from './land.js';
 import {exposure as ridgeExposure} from './ridgeline.js';
 import {continuousFrame,shutterWeights} from './shutter.js';
@@ -27,16 +28,17 @@ export function createTrailAir(scene:T.Scene){
     b.vx=fromHoof?(roll()-.45)*1.7:.6+roll()*.9;b.vy=fromHoof?1.25+roll()*2.05:.15+roll()*.6;
     b.vz=fromHoof?.6+roll()*2:(roll()-.5)*.7;b.a=roll()*6.28;b.spin=(roll()-.5)*12;
     b.length=(fromHoof?.051:.075)+roll()*.088;b.width=.008+roll()*.014;
-    const i=Math.floor(roll()*greens.length),ridge=ridgeExposure(-z);
+    const i=Math.floor(roll()*greens.length),ridge=x>180?0:ridgeExposure(-z);
     b.col.copy(greens[i]).lerp(husks[i],ridge);b.hoof=fromHoof;
     b.vx+=ridge*(fromHoof?.66:2.43);b.vy+=ridge*(fromHoof?0:.47);
     b.length*=1-.5*ridge;
+    if(y>81&&x>194){b.col.setRGB(.87,.92,1.13);b.length*=.63;}
     if(fromHoof){
       b.vx*=1+.4*burst;
       b.vz*=1+.55*burst;
       b.vy+=.36*burst;
     }
-    if(fromHoof&&submerged(y-.06,-z)){
+    if(fromHoof&&submerged(y-.06,-z,x)){
       b.col.setRGB(.74,.94,1);b.vy+=.95;b.vx*=2.6;b.length*=.54;b.width*=1.35;
     }
   }
@@ -49,15 +51,17 @@ export function createTrailAir(scene:T.Scene){
     for(let i=0;i<4;i++){
       const f=feet[i];
       if(!reset&&down[i]&&!f.stance&&speed>2.4){
-        const count=submerged(f.sole.y,-f.sole.z)?26:i<2?0:speed>5?5+Math.round(2*burst):2;
+        const count=submerged(f.sole.y,-f.sole.z,f.sole.x)?26:i<2?0:speed>5?5+Math.round(2*burst):2;
         for(let j=0;j<count;j++)emit(f.sole.x+(roll()-.5)*.08,f.sole.y+.06,f.sole.z,true,burst);
       }down[i]=!!f.stance;
     }
-    const ridge=ridgeExposure(s);
+    const ridge=xRide>180?0:ridgeExposure(s);
     verge+=dt*(1.8+speed*.45+ridge*1.53);
     while(verge>=1){
-      verge--;const at=s+(roll()-.31)*12;
-      const x=road(at)+ridge*(xRide-road(s))+(roll()<.65+.24*ridge?-1:1)*(2.12+roll()*1.85);
+      verge--;let at=s+(roll()-.31)*12;
+      let x=road(at)+ridge*(xRide-road(s))+(roll()<.65+.24*ridge?-1:1)*(2.12+roll()*1.85);
+      const section=projectRoad(xRide,s);
+      if(section){const q=sampleRoad(section.at+at-s,x-road(at));x=q.x;at=q.s;}
       const h=ground(x,at)+.23+roll()*.62,n=2+Math.floor(roll()*3);
       for(let i=0;i<n;i++)emit(x+(roll()-.5)*.48,h+roll()*.29,-at+(roll()-.5)*.62,false);
     }
@@ -89,6 +93,7 @@ function cloudNoise(){
 // floating origin is part of the transform. Reject distant depth taps at silhouettes.
 export interface ShutterOptions {
   lighting?:LightState;
+  mark?:number;
   quality?:number, weather?:string, bloom?:number, dof?:number, focus?:number, blur?:number, look?:string, hour?:number
 }
 export function createShutter(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.PerspectiveCamera,horse:T.Object3D){
@@ -232,11 +237,11 @@ gl_FragColor=vec4(base+.032,1.);
 }`});
   const pass=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1);const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat);pass.add(quad);
   let lastS=NaN,lastT=NaN,tier=1;
-  const render=(s:number,t:number,speed:number,{quality=1,weather='auto',bloom=quality===0?0:.35,dof=0,focus=0,blur=1,look='none',hour,lighting}:ShutterOptions={})=>{
+  const render=(s:number,t:number,speed:number,{quality=1,weather='auto',bloom=quality===0?0:.35,dof=0,focus=0,blur=1,look='none',hour,lighting,mark=s}:ShutterOptions={})=>{
     if(![0,1,2].includes(quality))quality=1;
     tier=quality;
-    sea.update(s,t,quality,lighting);
-    mist.update(horse.position.x,s,t,quality,conditions(s,weather).mist);
+    sea.update(s,t,quality,lighting,mark,horse.position.x,horse.position.y);
+    mist.update(horse.position.x,s,t,quality,conditions(mark,weather).mist);
     u.bloom.value=bloom;
     u.look.value=['none','warm','cold','mono'].indexOf(look);
     u.samples.value=[7,12,18][quality];

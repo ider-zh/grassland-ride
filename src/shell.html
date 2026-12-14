@@ -82,7 +82,7 @@ body:has(#wardrobe:not([hidden])) :is(footer,#info,#touch){display:none}
   <article>
     <div class="plate">SNOWLINE MEADOWS</div>
     <h2>风过雪岭<i>远行</i></h2>
-    <p>沿风而行，越过九段山野。</p>
+    <p>循着风，骑到湖里那座山。</p>
     <div class="begin">
       <button id="rideNew" class="primary">启程骑行　→</button><button id="continue" hidden>续行</button>
       <button id="trySprint" title="花海并肩试骑，点按 Shift 冲刺，不覆盖骑行进度">
@@ -93,16 +93,17 @@ body:has(#wardrobe:not([hidden])) :is(footer,#info,#touch){display:none}
     </div>
     <div class="more"><button id="rideRidge"><svg viewBox="0 0 24 14" width="21" height="13" aria-hidden="true"><path d="M1 13 7 5l3 3 5-7 8 12H1M12 6l3 1 2-2" stroke="currentColor" fill="none" stroke-linejoin="round"/></svg>云海山脊</button><button id="ridgeFilm" title="风铃小径 · 60 秒跟拍">山脊跟拍</button><button id="playFilm">序章短片</button><button data-page="map">旅程地图</button><button data-page="options">画面与声音</button><button data-page="help">操作</button></div>
   </article>
-  <div class="credit">8.4 KM　 /　 VOL. 02</div>
+  <div class="credit">13 章　 /　 环线 9.6 KM</div>
 </section>
 <section id="logbook" hidden><article>
   <div class="tabs"><button data-page="map">旅程</button><button data-page="album">相册</button><button data-page="reel">回放</button><button data-page="options">设置</button><button data-page="help">操作</button><button id="closeBook" aria-label="关闭">×</button></div>
   <section data-panel="map">
     <h2>山野行记<small id="mileage"></small></h2>
-    <svg id="atlas" viewBox="0 0 760 200" role="img" aria-label="九章路线图"></svg>
+    <svg id="atlas" viewBox="0 0 760 226" role="img" aria-label="十三章路线图，翻越双角峰后接回雪岭之门"></svg>
+    <p id="nextStop"></p>
     <div id="waypoints"></div>
-    <details id="detours"><summary>支路风景与篝火营地</summary><div id="sites"></div></details>
-    <div class="row"><p>选一站启程，或回到当前位置附近的路上。</p><button id="home">回到封面</button><button id="return" class="primary">返回路线　R</button></div>
+    <details id="detours"><summary>支路风景、营地与峰顶雪台</summary><div id="sites"></div></details>
+    <div class="row"><p>选一站启程，或回到当前路段。</p><button id="home">回到封面</button><button id="return" class="primary">返回路线　R</button></div>
   </section>
   <section data-panel="album" hidden><h2>旅途相册</h2><div id="album"></div></section>
   <section data-panel="reel" hidden>

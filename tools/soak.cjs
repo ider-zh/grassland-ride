@@ -22,7 +22,7 @@ assert([0,1,2].includes(tier));
 const width=number('WIDTH',812),height=number('HEIGHT',480);
 const output=process.env.RESULT||'/tmp/snowline-soak.json';
 const mib=x=>Math.round(x/1048576*100)/100;
-const chapterStart=[0,910,1950,2890,4120,5320,5880,6330,7610];
+const chapterStart=[0,910,1950,2890,4120,5320,5880,6330,7610,8400,9800,11600,13000];
 const vrpath='/sys/class/drm/card0/device/mem_info_vram_used';
 function vram(){
   if(process.env.LIBGL_ALWAYS_SOFTWARE==='1'||!process.env.USE_GL)return null;
@@ -128,7 +128,7 @@ async function run(){
         let steps=Math.round(dt*60);
         while(steps>0){
           const state=rideInspect.state(),sp=state.sprint;
-          if(!state.path.arrived&&sp.charges&&(!sp.active||sp.canLink&&!sp.queued)){
+          if(sp.charges&&(!sp.active||sp.canLink&&!sp.queued)){
             if(sp.active)links++;else starts++;
             for(const type of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(type,{key:'Shift',code:'ShiftLeft',cancelable:true}));
           }
@@ -143,8 +143,8 @@ async function run(){
       else rideInspect.advance(dt,true);
       waitGL();
       const ms=performance.now()-start;
-      const {t,s,gait,lensId,chapter,objects,geometries,textures,programs,quality}=rideInspect.state();
-      return {ms,t,s,gait,lensId,chapter,objects,geometries,textures,programs,quality,
+      const {t,s,mark,path,gait,lensId,chapter,objects,geometries,textures,programs,quality}=rideInspect.state();
+      return {ms,t,s,mark,lap:path.lap,gait,lensId,chapter,objects,geometries,textures,programs,quality,
         ...(spur?{starts,links,peak,horse:rideInspect.snapshot().horse,motion:rideInspect.graphics().motion.burst}:{})};
     },[dt,jump??null,spur]);
     for(const [i,s] of chapterStart.entries()){
@@ -190,11 +190,9 @@ async function run(){
       }
       assert(Math.abs(state.t-before-step)<.00001,'simulation stopped');
       simulated+=step;times.push(state.ms);
-      if(state.s>=8400){
-        loops++;
-        state=await measure(0,0);
+      if(state.lap>loops){
+        loops=state.lap;
         if(sprinting)await page.keyboard.press('1');
-        for(let i=0;i<4;i++)await page.keyboard.press('w');
       }
       if(elapsed()-lastSample>=sampleInterval)await sample();
     }
