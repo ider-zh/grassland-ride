@@ -20,15 +20,19 @@ async function test(){
     await page.addInitScript(freeze=>{
       // Exercise the real startup and unload paths with both empty and seeded storage.
       for(const store of ['localStorage','sessionStorage']){
-        const source=window[store]
+        // Chromium can expose a transient storage area during file: document
+        // initialization. Observe the game's first access without opening it early.
+        const read=Object.getOwnPropertyDescriptor(window,store).get
+        let proxy
         if(store==='localStorage')window.fixture=value=>{
+          const source=read.call(window)
           if(value)source.setItem('snowline.checkpoint',value)
           return source.getItem('snowline.checkpoint')
         }
         const check=(verb,key)=>{
           if(!['snowline.options','snowline.cast'].includes(key))window.audit([store,verb,key])
         }
-        Object.defineProperty(window,store,{value:new Proxy(source,{
+        const handler={
           get(target,key){
             if(['getItem','setItem','removeItem','clear','key'].includes(key))
               return (...args)=>{check(key,args[0]);return target[key](...args)}
@@ -36,7 +40,8 @@ async function test(){
           },
           set(target,key,v){check('set',key);target[key]=v;return true},
           deleteProperty(target,key){check('delete',key);return delete target[key]}
-        })})
+        }
+        Object.defineProperty(window,store,{get:()=>proxy??=new Proxy(read.call(window),handler)})
       }
       if(freeze){
         const request=requestAnimationFrame
@@ -136,9 +141,6 @@ async function test(){
     const preferences=await page.evaluate(()=>localStorage.getItem('snowline.options'))
     assert.equal(JSON.parse(preferences).music,true)
     assert.equal(await page.evaluate(v=>fixture(v),old),old)
-    // A file: reload can race the temporary Chromium profile's storage flush.
-    // Seed once and verify both values again without re-injecting on navigation.
-    if(url.protocol==='file:')await page.waitForTimeout(2000)
     await page.reload()
     await openCoverJournal(page)
     assert.equal(await page.locator('#continue,#review,#saveRide,#rideFile,#encode,#watch,#replay,[data-page=reel]').count(),0)
