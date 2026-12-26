@@ -424,7 +424,7 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
   let currentTile:number|null|undefined,previousNorth=NaN,previousX=NaN
   let northbound=true,complete=false
   // Collision data must be available at simulation time, even for ticks
-  // skipped by a replay renderer or a chapter cut between two video frames.
+  // skipped by a chapter cut between two frames.
   function prepare(s:number,x?:number,t?:number){
     prepareUplands(s);
     if(x!==undefined&&t!==undefined)trail.stamp(x,s,t);

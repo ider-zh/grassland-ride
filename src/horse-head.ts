@@ -16,8 +16,8 @@ const tau=2*Math.PI;
 const stations=[
   [-1.203,.000,.723,.723],[-1.192,.057,.667,.762],[-1.163,.097,.627,.791],
   [-1.115,.120,.601,.811],[-1.074,.119,.596,.819],[-1.021,.108,.610,.822],
-  [-.964,.109,.604,.823],[-.885,.122,.572,.838],[-.812,.139,.517,.862],
-  [-.756,.160,.482,.884],[-.685,.182,.444,.902],[-.606,.194,.449,.917],
+  [-.964,.105,.619,.839],[-.885,.119,.589,.854],[-.812,.139,.532,.865],
+  [-.756,.160,.482,.884],[-.685,.182,.462,.902],[-.606,.194,.457,.917],
   [-.531,.178,.481,.917],[-.464,.137,.549,.890],[-.418,.075,.632,.842],[-.391,0,.73,.73]
 ];
 const curve=new T.CatmullRomCurve3(stations.map(([,x,low,high])=>V(x,low,high)),false,'catmullrom',.42);
@@ -33,8 +33,11 @@ function surface(z:number,angle:number,pad=0){
   const y=lerp(low,high,.5+.5*c);
   // Narrow the underside. Raise a ridge above the orbit and a sloping cheekbone.
   const orbit=bell((z+.751)/.053);
-  const relief=.023*orbit*bell((y-.792)/.042)+.017*bell((y-.698-(z+.76)*.52)/.035)*bell((z+.78)/.107);
-  return [s*(width*(1-.20*Math.max(0,-c)**2)+relief+pad),y+c*pad,z];
+  const relief=.029*orbit*bell((y-.798)/.036)-.011*orbit*bell((y-.753)/.026)
+    +.022*bell((y-.698-(z+.76)*.52)/.033)*bell((z+.78)/.107)
+    +.014*bell((z+.618)/.079)*bell((y-.577)/.074)
+    -.012*bell((z+.842)/.096)*bell((y-.66)/.041);
+  return [s*(width*(1-.29*Math.max(0,-c)**2)+relief+pad),y+c*pad,z];
 }
 function skull(face:T.Object3D,horse:Horse,material:Art['material'],mesh:Art['mesh']){
   const rows=4*(stations.length-1),n=40,positions=[],indices=[];
@@ -75,7 +78,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.76,.60),blaze*.95);`);
 function ear(face:T.Object3D,side:number,horse:Horse,mesh:Art['mesh'],material:Art['material']){
   const positions=[],colors=[],indices=[],n=20;
   const coat=new T.Color(horse.coat),tip=new T.Color(horse.point),inner=new T.Color('#523638');
-  const rows=[[0,.039,.036],[.051,.055,.041],[.104,.050,.033],[.152,.037,.025],[.186,.022,.016],[.209,.002,.002]];
+  const rows=[[0,.039,.036],[.051,.055,.041],[.104,.050,.033],[.152,.037,.025],[.187,.019,.014],[.218,.001,.001]];
   for(const [i,[y,w,d]] of rows.entries()){
     for(let j=0;j<n;j++){
       const x=Math.sin(tau*j/n),c=Math.cos(tau*j/n);
@@ -128,21 +131,21 @@ export function createHorseHead({external,neck,horse,hide,leather,trim,cream,red
 
   const dark=material('#1c171b'),eye=material('#25170e',{roughness:.17}),lip=material('#45393b');
   const ears:T.Mesh[]=[],nostrils:T.Mesh[]=[],eyes:T.Group[]=[];
-  const chin=oval(face,lip,0,.626,-1.107,.076,.034,.063);
+  const chin=oval(face,lip,0,.626,-1.107,.073,.031,.076);
   chin.frustumCulled=false;
   for(const side of [-1,1]){
     ears.push(ear(face,side,horse,mesh,material));
     const socket=new T.Group();face.add(socket);
     socket.position.set(side*.151,.757,-.755);
     socket.rotation.set(-.15,side*.36,side*.18);
-    oval(socket,eye,side*.004,0,0,.015,.022,.038);
-    oval(socket,dark,side*.018,0,-.005,.003,.010,.020);
-    oval(socket,cream,side*.019,.008,-.012,.003,.004,.006);
+    oval(socket,eye,side*.004,0,0,.019,.024,.040);
+    oval(socket,dark,side*.021,0,-.005,.003,.010,.020);
+    oval(socket,cream,side*.024,.008,-.012,.003,.005,.007);
     eyes.push(socket);
     line(face,dark,[[side*.141,.747,-.791],[side*.150,.769,-.776],[side*.16,.780,-.751],
       [side*.171,.772,-.725],[side*.176,.761,-.711]],.005);
     // Raised, tapering rim around a breathing nostril.
-    const nostril=oval(face,dark,side*.098,.744,-1.149,.011,.028,.042);
+    const nostril=oval(face,dark,side*.098,.744,-1.149,.014,.030,.044);
     nostril.rotation.set(-.34,side*.56,side*.37);
     nostril.frustumCulled=false;nostrils.push(nostril);
     line(face,lip,[[side*.078,.736,-1.17],[side*.075,.762,-1.16],[side*.087,.773,-1.143],

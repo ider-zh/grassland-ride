@@ -1,4 +1,4 @@
-/** Both interactive play and offline recording use integer simulation steps. */
+/** Riding and tests use integer simulation steps. */
 export const timestep=1/60
 export function fixedClock(step:(delta:number)=>void) {
   let debt=0

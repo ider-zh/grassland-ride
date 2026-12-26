@@ -1,5 +1,5 @@
 // Verify contact timing and the paid launch, not camera effects. Drive the
-// actual player in reduced-motion mode, then load the recorded ride again.
+// actual player in reduced-motion mode.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core');
@@ -64,36 +64,11 @@ async function check(){
     await go(320);await press('s');
     const recovery=await go(382,'recover');
     assert(recovery.extension<.01&&recovery.cue===0&&recovery.lean>-.48);
-    const tape=await page.evaluate(()=>rideInspect.recording(30));
-    const {frames}=JSON.parse(tape);
-    assert.equal(frames.filter((f,i)=>f.pose.spur<-.2&&!((frames[i-1]?.pose.spur??0)<-.2)).length,2);
-    await press('Tab');
-    await page.click('.tabs [data-page=reel]');
-    await page.selectOption('#edit','rider');
-    await page.setInputFiles('#rideFile',{name:'gallop.json',mimeType:'application/json',buffer:Buffer.from(tape)});
-    await page.waitForFunction(()=>document.querySelector('#duration').textContent.includes('文件'));
-    await page.click('#review');
-    let played=0,maxError=0;
-    const samples=[run,gather,launch,peak,queued,secondLoad,secondRelease];
-    for(const live of samples){
-      const frame=await page.evaluate(dt=>{
-        rideInspect.advance(dt);
-        const m=rideInspect.motion();
-        return {t:rideInspect.state().t,...m.pose,lean:m.lean,grip:m.arms[0].grip,feet:m.feet.map(f=>f.sole),down:m.feet.map(f=>f.down)};
-      },live.t-played);
-      played=live.t;
-      const coords=f=>[f.t,f.phase,f.cue,f.extension,f.bob,f.pitch,f.lean,...f.grip,...f.feet.flat()];
-      const reference=coords(live);
-      maxError=Math.max(maxError,...coords(frame).map((value,i)=>Math.abs(value-reference[i])));
-      assert.deepEqual(frame.down,live.down);
-    }
-    await press('Escape');
     const report={backend:initial.backend,step:at,fov:run.fov,shutter:peak.shutter,
       run:run.phase,peak:peak.phase,leanDelta:run.lean-peak.lean,gripDelta:run.grip[2]-peak.grip[2],
       impulses:[gather.cue,launch.cue,secondLoad.cue,secondRelease.cue],
-      linkedSpeed:[secondLoad.speed,secondRelease.speed],released:recovery.extension,samples:samples.length,maxError};
-    console.log('Gallop replay',JSON.stringify(report));
-    assert(maxError<1e-7,'live and replayed hooves, hands and pose must agree');
+      linkedSpeed:[secondLoad.speed,secondRelease.speed],released:recovery.extension};
+    console.log('Live gallop',JSON.stringify(report));
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}
 }

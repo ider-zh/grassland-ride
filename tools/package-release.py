@@ -10,11 +10,12 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("directory", type=Path, nargs="?", default=ROOT / "release")
-parser.add_argument("--film", type=Path, help="Validated frames directory containing finished.mp4 and track.json")
+parser.add_argument("--film", type=Path, help="Validated frames directory containing finished.mp4")
 edition = parser.add_mutually_exclusive_group()
 edition.add_argument("--sprint", action="store_true", help="Use the earlier sprint naming scheme")
 edition.add_argument("--gallop", action="store_true", help="Package the four-beat gallop player and comparison still")
 edition.add_argument("--passage", action="store_true", help="Package the player with off-road guidance and its field trial")
+edition.add_argument("--spatial", action="store_true", help="Include the 2.1 spatial audio preview")
 edition.add_argument("--summit", action="store_true", help="Package the continuous summit circuit and descent comparison")
 parser.add_argument("--comparison", type=Path, help="Validated side-by-side directory for --summit, --gallop or --passage")
 args = parser.parse_args()
@@ -60,7 +61,7 @@ def copy(source, name):
     return Path(shutil.copyfile(source, OUTPUT / name))
 
 
-edition_name = next((s for s in ("summit", "passage", "gallop", "sprint") if getattr(args, s)), "ridge")
+edition_name = next((s for s in ("spatial", "summit", "passage", "gallop", "sprint") if getattr(args, s)), "ridge")
 stem = "snowline-" + edition_name
 proof = ROOT / "docs" / ("gallop" if args.sprint else edition_name)
 player_hash = digest(ROOT / "风过雪岭.html")
@@ -72,7 +73,7 @@ if edition_name != "ridge":
             (ROOT / "dist" / f["file"]).is_file() and
             digest(ROOT / "dist" / f["file"]) == f["sha256"] for f in entry["files"])
     if not matched:
-        print("Skipping archived stills and track for a custom build")
+        print("Skipping archived stills for a custom build")
     if args.comparison and args.passage:
         split = json.loads((proof / "stone-comparison.json").read_text(encoding="utf-8"))
         if not matched or digest(args.comparison / "stone-comparison.mp4") != split["sha256"]:
@@ -93,7 +94,13 @@ if edition_name != "ridge":
 files = [archive(stem + "-source.zip", None),
          archive(stem + "-web.zip", "dist"),
          copy(ROOT / "风过雪岭.html", stem + ".html")]
-if args.summit:
+if args.spatial:
+    if matched:
+        result = json.loads((proof / "report.json").read_text(encoding="utf-8"))
+        if not result["complete"] or result["sha256"] != player_hash or digest(proof / "ride.mp3") != result["previewSHA256"]:
+            raise ValueError("The spatial audio preview does not match this release")
+        files.append(copy(proof / "ride.mp3", stem + "-ride.mp3"))
+elif args.summit:
     if matched:
         comparison = json.loads((proof / "pair-gl.json").read_text(encoding="utf-8"))
         if (not comparison["complete"] or comparison["errors"] or
@@ -108,24 +115,23 @@ if args.summit:
             files.append(copy(proof / name, stem + "-" + name))
         if not args.film and (proof / "validation.json").exists():
             report = json.loads((proof / "validation.json").read_text(encoding="utf-8"))
-            for name, key in [("track.json", "trackSHA256"), ("trials.jpg", "posterSHA256")]:
+            for name, key in [("trials.jpg", "posterSHA256")]:
                 if report["sha256"] != player_hash or digest(proof / name) != report[key]:
                     raise ValueError("Archived film proof does not match the summit edition")
                 files.append(copy(proof / name, stem + "-" + name))
     if args.comparison:
-        for name in ("comparison.jpg", "comparison.mp4", "downhill.json"):
+        for name in ("comparison.jpg", "comparison.mp4"):
             files.append(copy(args.comparison / name, stem + "-" + name))
     elif matched and (proof / "comparison.json").is_file():
         split = json.loads((proof / "comparison.json").read_text(encoding="utf-8"))
-        for name, key in [("comparison.jpg", "posterSHA256"), ("downhill.json", "trackSHA256")]:
+        for name, key in [("comparison.jpg", "posterSHA256")]:
             if split["build"] != player_hash or digest(proof / name) != split[key]:
                 raise ValueError("Archived descent comparison changed")
             files.append(copy(proof / name, stem + "-" + name))
 elif args.passage:
     if matched:
-        for name in ["trials.jpg", "shore.json"]:
-            if not args.film or name != "shore.json":
-                files.append(copy(proof / name, stem + "-" + name))
+        for name in ["trials.jpg"]:
+            files.append(copy(proof / name, stem + "-" + name))
     if args.comparison:
         files.append(copy(args.comparison / "stone-comparison.mp4", stem + "-steering.mp4"))
         for name in ["crossing", "steered"]:
@@ -140,8 +146,6 @@ elif args.sprint or args.gallop:
         files.append(copy((args.comparison or proof) / "comparison.jpg", stem + "-comparison.jpg"))
     if args.comparison:
         files.append(copy(args.comparison / "comparison.mp4", stem + "-comparison.mp4"))
-    if matched and not args.film:
-        files.append(copy(proof / "track.json", stem + "-track.json"))
 else:
     files.extend([archive("snowline-ridge-models.zip", "assets/cast"),
                   copy(ROOT / "docs/ridge/ridge.jpg", "snowline-ridge-preview.jpg"),
@@ -166,8 +170,7 @@ if args.film:
     report = json.loads((args.film / "validation.json").read_text(encoding="utf-8"))
     if not report["complete"] or report["errors"] or report["sha256"] != digest(ROOT / "风过雪岭.html"):
         raise ValueError("Film was not verified against this player")
-    media_files = [("finished.mp4", stem + ("-tour.mp4" if args.summit else ".mp4"), "movieSHA256"),
-                   ("track.json", stem + "-track.json", "trackSHA256")]
+    media_files = [("finished.mp4", stem + ("-tour.mp4" if args.summit else ".mp4"), "movieSHA256")]
     if args.summit:
         if report["frames"] != 1800 or report["seconds"] != 60 or report["fps"] != 30:
             raise ValueError("Expected the one-minute summit film")

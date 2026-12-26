@@ -12,9 +12,9 @@ const dock=V(0,1.70,.981),segments=13;
 // Cross-section, length, breadth, exposure. Short dense undercoat sits
 // inside the longer cover locks. The brush has a slightly asymmetric part.
 const layout=[
-  [0,0,1.02,.076,.18],[-.39,.12,.83,.062,.35],[.4,.14,.915,.065,.31],
-  [0,.82,.94,.052,.56],[-.72,.57,.90,.045,.70],[.72,.57,1.015,.047,.81],
-  [-1,-.13,1.12,.041,.94],[1,-.17,1.065,.042,.88],
+  [0,0,1.01,.092,.18],[-.39,.12,.75,.071,.35],[.4,.14,.865,.073,.31],
+  [0,.82,.94,.052,.56],[-.72,.57,.78,.042,.70],[.72,.57,1.015,.047,.81],
+  [-1,-.13,1.12,.041,.94],[1,-.17,.96,.037,.88],
   [-.55,-.78,.85,.053,.57],[.48,-.76,.96,.048,.67]
 ];
 
@@ -27,7 +27,7 @@ function makeGuide([x,z,length,width,exposure]:number[],i:number,horse:Horse){
     rest.push(step.setLength(j<=2?.106:length*horse.tail/(segments-2)).add(rest[j-1]));
   }
   return guide(rest,3,{x,z,width,exposure,seed:i*2.399,twist:x*.41,axis:V(1,0,0),
-    drag:4.4+.65*exposure,flex:.000013+.000034*exposure,inertia:.82+.16*exposure});
+    drag:5.75-1.08*exposure,flex:.000013+.000034*exposure,inertia:.82+.16*exposure});
 }
 
 export function createTail(body:T.Object3D,horse:Horse){
@@ -65,7 +65,7 @@ export function createTail(body:T.Object3D,horse:Horse){
     // The dense brush catches the slipstream; the loose ends trail in
     // its wake. Pressure pulses travel downwind at different phase per lock.
     const pulse=Math.sin(time*8.4-5.8*q+g.x*.91+g.z*.77);
-    const lift=air*(.85+.29*e)*(1.55-1.08*q*q);
+    const lift=air*(.74+.36*e)*(1.55-1.08*q*q);
     force.x+=cross*(.62+.38*e)+g.x*(1.53+1.12*run)+fan*e*(1.13+2.52*run)+1.76*pulse;
     force.z+=lift+g.z*1.93+3.4*(1-2*q)+1.52*pulse;
     force.y+=lift*(.69-1.16*q*q+.29*pulse+.17*e*Math.sin(time*5.6-q*4+g.seed));
@@ -89,7 +89,7 @@ export function createTail(body:T.Object3D,horse:Horse){
       const push=feet[2].push-feet[3].push;
       const yaw=.129*push+.59*swish-.12*turn;
       for(const g of guides)for(let i=1;i<=2;i++){
-        const pitch=1.16-.21*(i-1)+.32*run+.08*Math.abs(swish)+.045*Math.abs(push);
+        const pitch=1.09-.24*(i-1)+.31*run+.08*Math.abs(swish)+.045*Math.abs(push);
         step.set(yaw*(.83+.17*i)+g.x*.071,-Math.cos(pitch),Math.sin(pitch)+.065*g.z);
         g.roots[i].copy(g.roots[i-1]).add(step.setLength(g.length[i]));
       }

@@ -1,6 +1,3 @@
-// Exercise persistence in a real browser profile. Freeze only the wall
-// clock driving the game. Physics, drawing, DOM events, files and storage
-// use the actual player and the two renderers.
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const {pathToFileURL}=require('node:url')
@@ -18,41 +15,8 @@ function checked(name,value){
   console.log(name,JSON.stringify(value))
   report.checks[name]=value
 }
-// Files actually exported on previous releases, including a stalled horse,
-// a full sprint and an off-road return. Check both the recorded camera and
-// restoration of the new position after the gate.
-async function playArchive(p){
-  const source=await p.evaluate(()=>rideInspect.trail())
-  const played=[]
-  for(const name of ['ridge/stone-track','gallop/track','passage/shore']){
-    const file=require('node:path').resolve(__dirname,'../docs/'+name+'.json')
-    const bytes=fs.readFileSync(file)
-    const {frames,survey}=JSON.parse(bytes)
-    assert.equal(survey,'ridge-1')
-    await p.keyboard.press('Tab')
-    await p.locator('.tabs [data-page=reel]').click()
-    if(await p.innerText('#openRide')==='使用当前轨迹')await p.click('#openRide')
-    await p.setInputFiles('#rideFile',file)
-    await p.waitForFunction(()=>document.querySelector('#openRide').innerText==='使用当前轨迹')
-    await p.selectOption('#edit','rider')
-    await p.click('#review')
-    const last=frames.at(-1)
-    const end=await p.evaluate(seconds=>{
-      rideInspect.advance(seconds)
-      const {s,x,camera}=rideInspect.snapshot()
-      return {s,x,camera,active:rideInspect.state().screening}
-    },last.t-frames[0].t)
-    assert.ok(end.active)
-    const error=Math.hypot(end.s-last.s,end.x-last.x,...end.camera.map((x,i)=>x-last.eye[i]))
-    assert.ok(error<1e-6,name+' failed to reproduce its last frame')
-    await p.keyboard.press('Escape')
-    assert.deepEqual(await p.evaluate(()=>rideInspect.trail()),source)
-    played.push({name,sha256:createHash('sha256').update(bytes).digest('hex'),frames:frames.length,error})
-  }
-  checked('legacyTakes',played)
-}
 // One chapter extends from the pass down to the old trail. A direct entry
-// or a saved ride half way down must not announce the summit again.
+// half way down must not announce the summit again.
 async function inspectTitles(p){
   const titles={}
   const link=new URL(url)
@@ -87,13 +51,10 @@ async function run(){
     const state=()=>p.evaluate(()=>rideInspect.trail())
     const jump=m=>p.evaluate(m=>rideInspect.jump(m,6),m)
     const snap=()=>p.evaluate(()=>rideInspect.snapshot())
-    const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('snowline.checkpoint')))
-    const home=async()=>{await key('Tab');await click('#home')}
     const load=async()=>{
       await p.goto(url.href)
       await p.waitForFunction(()=>window.rideInspect,undefined,{polling:100})
       assert.equal(await p.evaluate(()=>rideInspect.state().backend),backend)
-      await home();await click('#continue')
     }
     await p.addInitScript(()=>{
       const request=window.requestAnimationFrame.bind(window)
@@ -101,15 +62,10 @@ async function run(){
     })
     await inspectTitles(p)
     if(process.env.TITLES_ONLY)return
-    // Seed once in the current document. A script run on every navigation
-    // would re-create the old save if a trial ever encountered empty storage.
-    assert.equal(await save(),null,'opening trial links unexpectedly created a save')
     await p.evaluate(()=>{
-      localStorage.setItem('snowline.checkpoint',JSON.stringify({s:8395,t:426,hour:21.94,meters:8410,auto:true,speed:0,gait:-1}))
       localStorage.setItem('snowline.options',JSON.stringify({tier:0,cycle:'story'}))
     })
-    await load()
-    await next(2)
+    await load();await key('c');await key('s');await next(2);await jump(8395)
     const camp=await state()
     assert.equal(camp.mark,8395);assert.equal(camp.speed,0)
     assert(await p.locator('#hearth').isVisible())
@@ -120,20 +76,12 @@ async function run(){
     await key('w');await key('w');await key('w');await next(6,true)
     const pass=await state()
     assert.ok(pass.mark>8405&&pass.leg==='pines'&&pass.speed>6&&pass.auto)
-    checked('legacyCamp',{before:camp.mark,after:pass.mark,atRest:camp.speed,through:pass.speed,stoked:here.stokedAt,dog:here.life.calledAt})
+    checked('camp',{before:camp.mark,after:pass.mark,atRest:camp.speed,through:pass.speed,stoked:here.stokedAt,dog:here.life.calledAt})
     await jump(12947)
     assert.match(await p.locator('#sign').innerText(),/峰顶岔口/)
     await next(8.25,true)
     const summit=await state()
     assert.ok(summit.mark>13000&&summit.level>127&&summit.auto)
-    await home()
-    const top=await save()
-    assert.equal(top.trail.leg,'meadow')
-    await load()
-    const back=await state()
-    assert.ok(Math.hypot(summit.x-back.x,summit.s-back.s)<.001)
-    assert.equal(summit.meters,back.meters)
-    checked('summitResume',{mark:summit.mark,level:summit.level,error:Math.hypot(summit.x-back.x,summit.s-back.s)})
     await key('Tab')
     if(!await p.locator('#detours').evaluate(el=>el.open))await click('#detours summary')
     await click('#sites button:last-child')
@@ -156,46 +104,15 @@ async function run(){
     await next(5.2,true)
     const after=await state()
     assert.ok(after.leg==='valley'&&after.lap===1&&after.mark>5324&&after.meters>14800)
-    const bookmark=await snap()
-    await key('Tab');await click('.tabs [data-page=reel]')
-    const download=p.waitForEvent('download')
-    await click('#saveRide')
-    const path=await (await download).path(),tape=JSON.parse(fs.readFileSync(path))
-    assert.equal(tape.survey,'summit-1')
-    const merge=tape.frames.findIndex(f=>f.trail.lap===1)
-    assert.ok(merge>0&&merge<tape.frames.length-8)
-    assert.equal(tape.frames[merge-1].trail.leg,'meadow')
-    assert.equal(tape.frames[merge].trail.leg,'valley')
-    await p.setInputFiles('#rideFile',path)
-    await p.waitForFunction(()=>document.querySelector('#openRide').innerText==='使用当前轨迹')
-    await click('#review')
-    const crossing=tape.frames[merge].t-tape.frames[0].t
-    await next(crossing-.06);const a=await state()
-    await next(.15);const b=await state()
-    assert.equal(a.lap,0);assert.equal(b.lap,1)
-    assert.ok(b.meters>a.meters&&Math.hypot(b.x-a.x,b.s-a.s)<2)
-    await key('Escape')
-    assert.deepEqual(await state(),after)
-    assert.deepEqual((await snap()).camera,bookmark.camera)
-    checked('mergeReel',{frames:tape.frames.length,firstReturn:merge,lap:b.lap,metres:b.meters-a.meters})
     await key('p')
     const landscape=p.waitForEvent('download')
     await click('#shutter')
     const bytes=fs.statSync(await (await landscape).path()).size
     assert.ok(bytes>9000)
     await key('Escape')
-    await home()
-    const cp=await save()
-    assert.equal(cp.trail.lap,1)
-    await load()
-    const again=await state()
-    assert.ok(again.lap===1&&again.leg==='valley'&&again.meters===after.meters)
-    assert.ok(Math.abs(again.hour-after.hour)<.001)
     await next(2,true)
     assert.ok((await state()).meters>after.meters+9)
-    checked('afterMerge',{mark:again.mark,hour:again.hour,lap:again.lap,photoBytes:bytes,meters:again.meters})
-    await home()
-    const beforeTrial=await save()
+    checked('afterMerge',{mark:after.mark,hour:after.hour,lap:after.lap,photoBytes:bytes,meters:after.meters})
     await p.goto(url.href+'&scene=camp')
     await p.waitForFunction(()=>window.rideInspect)
     await next(5.6)
@@ -203,7 +120,6 @@ async function run(){
     await key('n');await next(4,true)
     const morning=await state()
     assert.equal(morning.gait,-1);assert.equal(morning.speed,0);assert.ok(Math.abs(morning.hour-6.5)<.06)
-    assert.deepEqual(await save(),beforeTrial)
     checked('optionalDawn',{mark:morning.mark,speed:morning.speed,hour:morning.hour})
     await key('Tab');await click('.tabs [data-page=options]')
     await p.locator('#sunTime').fill('13.5');await click('#apply')
@@ -218,21 +134,12 @@ async function run(){
     checked('fixedLight',{overlook:fixed.hour,beforeMerge:fixed.hour,afterMerge:timed.hour})
     // Ride to the shelf and across the first ford with the normal direction
     // keys, starting on the road. Select a trial lens only on entering a link.
-    const saved=await save()
-    assert.deepEqual(saved,beforeTrial,'camp controls replaced the regular ride')
-    const visits=[]
-    const checkSave=async step=>{
-      assert.deepEqual(await save(),saved,'checkpoint changed '+step)
-      visits.push(step)
-    }
     const approach=async(scene,mark,gear)=>{
-      await checkSave('before '+scene)
       const direct=new URL(url)
       direct.searchParams.set('scene',scene)
       direct.searchParams.set('capture','')
       await p.goto(direct.href)
       await p.waitForFunction(()=>window.rideInspect)
-      await checkSave('entered '+scene)
       assert.equal((await state()).gait,2)
       await key(gear)
       await p.evaluate(m=>{
@@ -250,15 +157,18 @@ async function run(){
     }
     const recover=async()=>p.evaluate(()=>{
       const trace=[]
-      let far=0
+      let far=0,returning=false
       for(let i=0;i<3000;i++){
         rideInspect.advance(1/60,false)
         const {x,s,blocked,clear,auto}=rideInspect.trail()
         if(!clear||blocked)throw Error('blocked during return')
         trace.push([x,s])
         far=Math.max(far,rideInspect.state().path.offset)
-        if(auto)break
+        if(auto)throw Error('automatic steering resumed after manual input')
+        if(rideInspect.state().path.assist==='return')returning=true
+        else if(returning)break
       }
+      if(!returning||rideInspect.state().path.assist==='return')throw Error('incomplete safety return')
       return {trace,far}
     })
     await approach('summit',12998,'s')
@@ -274,7 +184,7 @@ async function run(){
     await key('w');await key('w')
     await recover()
     const road=await state()
-    assert.ok(road.auto&&road.leg==='meadow'&&road.speed>1)
+    assert.ok(!road.auto&&road.leg==='meadow'&&road.speed>1)
     checked('riddenShelf',{away,height:ledge.level,stopped:ledge.speed,rejoin:road.mark})
     await approach('ford',10256,'s')
     await right()
@@ -287,7 +197,7 @@ async function run(){
       wet=splash
     }
     const rejoined=await state()
-    assert.ok(entries===2&&far>30&&!wet&&rejoined.auto&&rejoined.leg==='glacier')
+    assert.ok(entries===2&&far>30&&!wet&&!rejoined.auto&&rejoined.leg==='glacier')
     checked('riddenFord',{entries,far,rejoin:rejoined.mark,speed:rejoined.speed})
     const crossings=[]
     for(const [scene,mark,leg] of [['camp',8385,'pines'],['bridge',11172,'glacier'],
@@ -315,11 +225,6 @@ async function run(){
     }
     assert.ok(crossings.some(x=>x.peak>14))
     checked('sprints',crossings)
-    await checkSave('after sprints')
-    await playArchive(p)
-    await checkSave('after archive playback')
-    checked('trialSaves',{visits,lap:saved.trail.lap,meters:saved.meters,
-      sha256:createHash('sha256').update(JSON.stringify(saved)).digest('hex')})
     assert.deepEqual(report.errors,[])
     report.complete=true
   }finally{

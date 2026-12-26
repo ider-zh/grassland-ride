@@ -33,9 +33,9 @@ function shank(x:number,y:number,z:number,leg:typeof foreleg){
   const [,p,k,f]=leg.joints,fore=leg===foreleg;
   const t=T.MathUtils.clamp((p.y-y)/(p.y-k.y),0,1),u=T.MathUtils.clamp((k.y-y)/(k.y-f.y),0,1);
   const line=(axis:'x'|'z')=>p[axis]+t*(k[axis]-p[axis])+u*(f[axis]-k[axis]);
-  const belly=Math.sin(Math.PI*t),joint=Math.exp(-((y-k.y)**2)/.0026);
-  const width=.045+(fore?.051:.061)*(1-t)+.020*belly+(fore?.015:.021)*joint;
-  const depth=.052+(fore?.057:.071)*(1-t)+.024*belly+(fore?.018:.029)*joint;
+  const belly=Math.sin(Math.PI*t),joint=Math.exp(-((y-k.y)**2)/.0036);
+  const width=.050+(fore?.051:.061)*(1-t)+.020*belly+(fore?.017:.024)*joint;
+  const depth=.057+(fore?.057:.071)*(1-t)+.024*belly+(fore?.021:.033)*joint;
   const dx=x-line('x'),dz=z-line('z')+(fore?.029:-.023)*belly-(fore?.005:.017)*joint;
   return (Math.hypot(dx/width,dz/depth,Math.max(0,y-p.y)/.111)-1)*width;
 }
@@ -51,24 +51,26 @@ function field(x:number,y:number,z:number,ring:number[]){
   if(z<-.15){
     // The shoulder blade rises toward the withers; the forward mass narrows
     // into two pectorals where the humerus leaves the rib cage.
-    d=blend(d,muscle(ax,y,z,.287,1.55,-.578,.853,.522,.152,.174,.422),.085);
-    d=blend(d,muscle(ax,y,z,.185,1.328,-.727,.953,-.303,.153,.164,.323),.069);
+    d=blend(d,muscle(ax,y,z,.287,1.55,-.578,.853,.522,.163,.178,.425),.066);
+    d=blend(d,muscle(ax,y,z,.185,1.328,-.727,.953,-.303,.159,.173,.338),.054);
     d=blend(d,muscle(ax,y,z,.272,1.273,-.537,.84,-.543,.137,.161,.323),.056);
     d=blend(d,muscle(ax,y,z,.228,1.144,-.544,.81,-.587,.110,.121,.207),.049);
     d=blend(d,shank(ax,y,z,foreleg),.044);
     const scapula=z+.60-.43*(y-1.50);
-    d+=.012*Math.exp(-scapula*scapula/.004-((y-1.54)**2)/.10)*smooth(ax,.22,.38);
+    // Hollow between the paired pectorals and a broad plane along the scapula.
+    d+=.026*Math.exp(-x*x/.005-((y-1.373)**2)/.067)*smooth(-z,.665,.892);
+    d+=.020*Math.exp(-scapula*scapula/.004-((y-1.54)**2)/.10)*smooth(ax,.22,.38);
   }
   if(z>.08){
     // Gluteus medius, lateral thigh and the narrower caudal muscle column.
     d=blend(d,muscle(ax,y,z,.252,1.58,.592,.91,.415,.194,.245,.397),.091);
-    d=blend(d,muscle(ax,y,z,.247,1.337,.591,.764,.645,.168,.187,.491),.079);
-    d=blend(d,muscle(ax,y,z,.194,1.334,.737,.851,.525,.132,.136,.435),.069);
+    d=blend(d,muscle(ax,y,z,.247,1.337,.591,.764,.645,.181,.195,.485),.061);
+    d=blend(d,muscle(ax,y,z,.194,1.334,.737,.851,.525,.144,.144,.428),.055);
     d=blend(d,muscle(ax,y,z,.231,1.073,.443,.95,-.312,.105,.107,.187),.074);
     d=blend(d,shank(ax,y,z,hindleg),.057);
     // Shallow oblique division between biceps femoris and the long caudal muscles.
     const band=z-(.585+.53*(y-1.2));
-    d+=.021*Math.exp(-band*band/.0018-((y-1.47)**2)/.095)*smooth(ax,.22,.36);
+    d+=.024*Math.exp(-band*band/.0032-((y-1.47)**2)/.095)*smooth(ax,.22,.36);
   }
   return d;
 }
@@ -139,7 +141,7 @@ function extendLegs(pos:number[],idx:number[]){
     if(pos[i+1]>.460001)continue;
     const x=pos[i],z=pos[i+2],leg=z<0?foreleg:hindleg;
     const [,,k,f]=leg.joints,center=k.z+(f.z-k.z)*(k.y-.46)/(k.y-f.y);
-    const angle=Math.atan2((z-center)/.052,(x-Math.sign(x)*f.x)/.045);
+    const angle=Math.atan2((z-center)/.057,(x-Math.sign(x)*f.x)/.050);
     rings[(z<0?0:2)+(x>0?1:0)].push({i:i/3,angle});
   }
   for(const [legIndex,ring] of rings.entries()){
@@ -159,9 +161,9 @@ function extendLegs(pos:number[],idx:number[]){
         idx.push(prev[j],prev[n],ring[j].i,prev[n],ring[n].i,ring[j].i);
       }
     };
-    for(const row of [[.421,.041,.049],[.355,.038,.046],[.27,.039,.047],[.225,.042,.049],
-      [.192,.051,.059],[.167,.054,.063],[.144,.050,.059],[.119,.043,.053],
-      [.102,.045,.055],[.086,.049,.058],[.064,.048,.058],[.052,.032,.038]])section(row[0],row[1],row[2]);
+    for(const row of [[.421,.047,.055],[.355,.044,.052],[.27,.045,.053],[.225,.048,.056],
+      [.192,.058,.066],[.167,.062,.070],[.144,.055,.064],[.119,.046,.056],
+      [.102,.049,.058],[.086,.055,.064],[.064,.053,.062],[.052,.032,.038]])section(row[0],row[1],row[2]);
     for(let i=2;i<ring.length;i++)idx.push(ring[0].i,ring[i-1].i,ring[i].i);
   }
 }

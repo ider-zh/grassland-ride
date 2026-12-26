@@ -20,7 +20,7 @@ export function startAt(s=0,speed=0,via?:'chimes'|'verge'){
   const chimes=via==='chimes'&&s>=crest.at&&s<bells.station+branchReach;
   const verge=via==='verge'&&s>=0&&s<vergeEnd;
   const p={leg:'valley' as Leg,along:s,offset:line(s,chimes,verge)-routeX(s),lap:0,x:line(s,chimes,verge),s,chimes,verge,yaw:tangent(s,chimes,verge),speed,turn:0,
-    assist:'none' as Assist,leap:0,auto:true,blocked:false};
+    assist:'none' as Assist,leap:0,manual:false,auto:true,blocked:false};
   if(s>=finish)placeRoad(p,arcAt(s));
   return p;
 }
@@ -72,12 +72,15 @@ export function travel(p:PathState,dt:number,gait:number,steer:number,film:boole
   const terrainFactor=film?1:Math.max(.61,1-.95*Math.max(0,slope)-(isWet(terrain(x,s),s,x)?.17:0));
   const burst=gait===3&&!film&&sprint?.active;
   const target=(burst?fastRun+(sprint.horse.sprint.peak-fastRun)*(1-.42*Math.abs(steer)):rates[gait+1])*terrainFactor;
-  const response=burst?6.4:p.speed>fastRun+.01?3.4:target?1.7:3.1;
+  // Ease out of rest, and gather sooner when a rider drops a gait.
+  const response=burst?6.4:p.speed>fastRun+.01?3.4:!target?3.1:
+    !film&&!p.chimes&&p.speed>target+.35?2.25:1.7;
   const approach=target+(p.speed-target)*Math.exp(-dt*response);
   // Compress for a tenth of a second, then push off. Scale the launch
   // with the mount's speed range, retaining a rolling start from rest.
   const drive=burst?(sprint.horse.sprint.peak-fastRun)*(2.95+1.55*sprint.cue):0;
-  const intent=burst?Math.min(approach,p.speed+dt*drive):approach;
+  const launch=!film&&!p.chimes&&p.speed<1.65?Math.min(approach,p.speed+dt*(2.25+2.8*p.speed)):approach;
+  const intent=burst?Math.min(approach,p.speed+dt*drive):launch;
   const limit=p.auto&&p.leg!=='valley'?cornerSpeed(arcOf(p)):Infinity;
   const v=steer&&gait>=0&&!p.leap?turningSpeed(p,steer,intent):Math.min(limit,intent);
   const step=(v<.04&&target===0?0:v)*dt;

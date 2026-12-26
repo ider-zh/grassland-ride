@@ -76,7 +76,11 @@ function paint(node,horse,g){
       if(horse.pattern===2){
         const patch=smooth(.23*swirl+.19*Math.sin(y*11+x*6)+.21*Math.sin(7*z)+.47*smooth(z,.53,.93),.29,.36);
         tint.lerp(new T.Color(.70,.62,.53),patch*smooth(y,1.12,1.52));
-      }else if(horse.pattern===1)tint.multiplyScalar(.73+.38*smooth(swirl,-.95,.72));
+      }else if(horse.pattern===1){
+        // Both renderers share this soft, broken pattern in bind space.
+        const fleck=Math.sin(49*z+23*x)*Math.sin(58*y-17*x+swirl);
+        tint.multiplyScalar(.82+.22*smooth(swirl,-.95,.72)+.08*smooth(fleck,.18,.91)*smooth(y,1.26,1.51));
+      }
     }else if(head){
       const orbit=Math.hypot((y-.758)*18,(z+.753)*14);
       const ridge=Math.exp(-Math.abs(y-.707-.52*(z+.76))*38)*smooth(z,-.969,-.796);

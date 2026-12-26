@@ -87,7 +87,7 @@ export function createWater(scene:T.Scene,renderer:T.WebGLRenderer,horse:T.Objec
     previous=t;
     for(const foot of feet){
       const v=foot.sole;
-      if(foot.impact&&isWet(v.y,-v.z)){
+      if(foot.impact&&isWet(v.y,-v.z,v.x)){
         rings[index++%rings.length].set(v.x,-v.z,t,Math.min(.95,.34+speed*.105));
       }
     }

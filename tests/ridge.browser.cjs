@@ -1,5 +1,6 @@
 // Interactive acceptance on the same standalone document that players receive.
 require('tsx/cjs');
+const {openCoverJournal}=require('./cover.cjs')
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
@@ -39,7 +40,7 @@ async function run(){
     if(gpu)assert.equal((await state()).backend,'WebGPU');
     console.log('Ridge renderer', (await state()).backend);
     await key('Tab');await click('#home');
-    await proof('opening');await click('#rideRidge');
+    await proof('opening');await openCoverJournal(page);await click('#waypoints button:nth-child(7)');
     const first=await state();
     assert.equal(first.s,crest.at);assert.equal(first.chapter,6);assert.equal(first.gait,2);
     assert.equal(first.path.chimes,false);
@@ -87,7 +88,7 @@ async function run(){
     await key('q');assert.equal((await state()).path.chimes,false);
     await proof('summit');
     console.log('Map, site, photo, steering, return to the main ridge and late Q passed.');
-    await key('Tab');await click('#home');await click('#ridgeFilm');
+    await key('Tab');await click('#home');await openCoverJournal(page);await click('#ridgeFilm');
     const shot=await tick(26,true);
     assert.ok(shot.ridgeFilm&&shot.path.chimes&&shot.shot===5);
     assert.ok(Math.abs(shot.s-bells.station)<1);await proof('follow');
@@ -104,38 +105,17 @@ async function run(){
     assert.ok(midpoint.ridgeFilm&&midpoint.shot===6);
     const arrived=await tick(31,true);
     assert.ok(!arrived.film&&arrived.chapter===7&&arrived.s>6330&&!arrived.path.chimes);
-    assert.ok(Math.abs(arrived.recorded-60)<1e-5);
-    await key('Tab');await click('.tabs [data-page=reel]');
-    await page.selectOption('#durationPick','60');
-    await page.selectOption('#edit','rider');
-    const file=await page.evaluate(()=>rideInspect.recording(60));
-    await page.setInputFiles('#rideFile',{name:'ridge.json',mimeType:'application/json',buffer:Buffer.from(file)});
-    await page.waitForFunction(()=>document.querySelector('#duration').textContent.includes('文件'));
-    await click('#review');
-    const replay=await tick(29);
-    assert.ok(replay.screening);
-    for(const field of ['s','speed','hour','gait'])assert.equal(replay[field],midpoint[field]);
-    assert.deepEqual(replay.pose.camera,midpoint.pose.camera);
-    await key('Escape');
-    assert.deepEqual((await state()).path,arrived.path);
-    console.log('60-second continuous camera, lake handoff, track import, playback and restoration passed.');
+    console.log('60-second continuous camera, lake handoff passed.');
     await page.goto(link());
-    await click('#rideRidge');await key('q');
-    await key('Tab');await click('#home');
-    const saved=await page.evaluate(()=>JSON.parse(localStorage['snowline.checkpoint']));
-    assert.ok(saved.chimes&&saved.auto);
-    await page.reload();await click('#continue');
+    await openCoverJournal(page);await click('#waypoints button:nth-child(7)');await key('q');
     assert.match(await page.innerText('#guide'),/风铃小径/);
-    console.log('Ridge branch choice survived save, reload and resume.');
     await key('Tab');await click('#home');
-    const checkpoint=await page.evaluate(()=>localStorage.getItem('snowline.checkpoint'));
     for(const route of ['ridge','chimes']){
       await page.goto(link('scene='+route));
       await page.waitForSelector('#ridgeFork',{timeout:40000});
       assert.match(await page.innerText('#location'),/07.*云海山脊/);
       assert.equal(await page.innerText('#guide'),route==='chimes'?'风铃小径':'自动循路');
       await key('Tab');await click('#home');
-      assert.equal(await page.evaluate(()=>localStorage.getItem('snowline.checkpoint')),checkpoint);
     }
     await page.goto(link('scene=ridge-film'));
     // The shell already has the film class while the GLBs are loading.
@@ -144,8 +124,7 @@ async function run(){
       document.getElementById('chapter')?.textContent==='风上雪岭');
     await key('c');await page.waitForSelector('body:not(.film)');
     await key('Tab');await click('#home');
-    assert.equal(await page.evaluate(()=>localStorage.getItem('snowline.checkpoint')),checkpoint);
-    assert.deepEqual(errors,[]);console.log('All three direct links preserve the previous checkpoint.');
+    assert.deepEqual(errors,[]);console.log('All three direct links passed.');
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e.message,e.stack?.split('\n').filter(s=>s.includes('ridge.browser')).join('\n'));process.exitCode=1;});

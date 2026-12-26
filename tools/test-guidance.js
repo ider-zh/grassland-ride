@@ -46,7 +46,7 @@ function ride(group,at,gait,held=0,offset=0,yaw=0){
     const {x,s,yaw}=p;
     const d=travel(p,dt,gait,i<0?Math.sign(held):0,false);
     stats.ticks++;
-    if(circuit&&!validPosition(p,p.x,p.s))issue('invalid live checkpoint',i);
+    if(circuit&&!validPosition(p,p.x,p.s))issue('invalid route position',i);
     if(!legal(p)){stats.unsafe++;issue('unsafe position',i);break;}
     if(p.blocked){
       if(i<0)stats.heldBlocked++;

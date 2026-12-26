@@ -164,13 +164,15 @@ export function guide(p:PathState,v:number,dt:number,steer:number,gait:number,ch
         memory.course=undefined;memory.scan=0;
         return Math.min(moved,remaining);
       }
-      p.auto=true;p.chimes=!!memory.chimes;
+      // A safety detour ends on the road tangent. Only R re-enables
+      // continuous steering after the rider has taken the reins.
+      p.auto=!p.manual;p.chimes=p.auto&&!!memory.chimes;
       const end=memory.roadAt===undefined?undefined:memory.roadAt+extra;
       if(end!==undefined&&end<circuitLength)placeRoad(p,end);
       else{
         if(end!==undefined){p.lap++;p.s=gate+(end-circuitLength)*Math.cos(p.yaw);}
         else{p.lap=memory.merged??p.lap;p.s+=Math.cos(p.yaw)*extra;}
-        p.leg='valley';p.along=p.s;p.offset=p.chimes?branchLane(p.s):0;
+        p.leg='valley';p.along=p.s;p.offset=memory.chimes?branchLane(p.s):0;
         p.x=routeX(p.s)+p.offset;
       }
     }

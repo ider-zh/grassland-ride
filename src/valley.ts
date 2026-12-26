@@ -73,8 +73,7 @@ export function valleyWet(y:number,s:number){
   return y<.035&&(fords.some(z=>Math.abs(s-z)<18)||lakes.some(l=>Math.abs(s-l[1])<l[3]/2));
 }
 const peak=(s:number,centre:number,radius:number)=>Math.exp(-(((s-centre)/radius)**2));
-// The original survey remains the substrate of the raised pass. Older
-// recordings store the camera in absolute coordinates on this surface.
+// The original survey remains the substrate of the raised pass.
 export function valleyFloor(x:number,s:number){
   if(s<=460)return opening(x,s);
   const dx=x-routeX(s),d=Math.abs(dx);

@@ -16,7 +16,7 @@ const features={
 // coordinates let the painted details and moving lids share the sculpt.
 function sculpt(jaw:number){
   const sections=[
-    [2.524,.008*jaw,-.137,-.12],[2.537,.044*jaw,-.162,-.035],
+    [2.524,.008*jaw,-.137,-.12],[2.537,.049*jaw,-.17,-.035],
     [2.56,.076*jaw,-.169,.002],[2.589,.098*jaw,-.177,.041],
     [2.632,.117,-.178,.067],[2.668,.126,-.177,.08],
     [2.706,.127,-.18,.084],[2.751,.124,-.167,.072],
@@ -31,11 +31,11 @@ function sculpt(jaw:number){
     let z=front+.5*(back-front)*(1-c);
     if(c>0){
       const u=Math.abs(x);
-      z+=c*(.005*bell(u-.055,.033)*bell(y-2.671,.019)
-        -.009*bell(u-.071,.039)*bell(y-2.635,.027)
+      z+=c*(.007*bell(u-.055,.033)*bell(y-2.671,.019)
+        -.012*bell(u-.071,.039)*bell(y-2.635,.027)
         -.010*bell(u,.038)*bell(y-2.588,.018)
-        -.018*bell(x,.013)*bell(y-2.651,.039)
-        -.022*bell(x,.016)*bell(y-2.629,.012)
+        -.016*bell(x,.018)*bell(y-2.651,.039)
+        -.016*bell(x,.017)*bell(y-2.629,.012)
         -.009*bell(u-.017,.01)*bell(y-2.622,.009));
     }
     return [x,y,z];
@@ -70,7 +70,7 @@ function facePaint(style:Rider,profile:Profile){
       blush(.46,158,.40,23,'#7223198a');
       // Separate brow and eye planes keep the eyes readable in the hood's shade.
       const height=176+profile.brow*1000;
-      path('#311d28',[.135,173],[.255,173],[.59,height],[.86,height-6],[.61,height+3],[.47,height+4],[.16,180]);
+      path('#281b25',[.135,171],[.255,171],[.59,height],[.86,height-6],[.61,height+4],[.47,height+6],[.16,181]);
       path('#79392c',[.054,98],[.108,102],[.17,102],[.126,98]);
       if(style.style==='crest'){
         path(profile.paint,[.66,122],[1.08,139],[.74,108],[.81,120]);

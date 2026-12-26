@@ -81,8 +81,8 @@ function shoulder({style,rider,line,trim,oval,leather,scarf,flow}:Dress,metal:T.
     }
     const geo=new T.BufferGeometry();geo.setIndex(idx);geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
     shell.add(new T.Mesh(geo,metal));
-    line(shell,trim,edge,.0058);
-    line(shell,leather,edge.map(([x,y,z])=>[x,y-.011,z]),.007);
+    line(shell,trim,edge,outer===0?.0065:.0028);
+    line(shell,leather,edge.map(([x,y,z])=>[x,y-.009,z]),.005);
     if(j===count-1){
       for(const u of [.11,.25,.5,.75,.89])oval(shell,trim,...plate(u,.84),.008,.008,.008);
       line(shell,trim,[plate(.078,.39),plate(.25,.42),plate(.5,.63),plate(.75,.42),plate(.922,.39)],.004);
@@ -124,7 +124,7 @@ function hairline({head,hair,trim,line,style,oval}:Dress){
 }
 
 function crest({head,hair,scarf,trim,flow,oval,line}:Dress){
-  const shade=new T.MeshStandardMaterial({color:'#c9ad8d'});
+  const shade=new T.MeshStandardMaterial({color:'#b88447'});
   // Broad locks rise above one temple, then taper across the brow.
   for(let j=-4;j<=4;j++){
     const x=j*.027;
@@ -144,22 +144,23 @@ function crest({head,hair,scarf,trim,flow,oval,line}:Dress){
   const pony=new T.Group();head.add(pony);pony.position.set(0,2.861,.136);
   for(let i=-4;i<=4;i++){
     const x=i*.023;
-    plume(pony,i===-3||i===2?shade:hair,[[0,0,0],[x*.6,.089,.11],[x,.064+.027*Math.sin(i),.204],
-      [x*.76,-.054,.301+.026*Math.sin(i)],[x*.47,-.303+.023*i,.397+.046*Math.sin(i)]],.045);
+    plume(pony,i===-3||i===2?shade:hair,[[0,0,0],[x*.67,.101,.116],[x,.074+.031*Math.sin(i),.236],
+      [x*.89,-.052,.339+.038*Math.sin(i)],[x*.62,-.315+.027*i,.446+.061*Math.sin(i)]],.047-.004*Math.abs(i));
   }
   // Bends accumulate towards the tip without separating the hair at the tie.
   const locks=pony.children.filter((o):o is T.Mesh=>o instanceof T.Mesh).map(o=>[o.geometry,o.geometry.attributes.position.array.slice()] as const);
-  let pitch=.21,yaw=0;
+  let pitch=.16,yaw=0,lag=0;
   flow.push((t,dt,speed,turn,kick)=>{
     const fade=dt?1-Math.exp(-dt*8):1;
-    pitch+=fade*(.21-.058*speed+.114*kick+.047*Math.sin(t*4.3)-pitch);
-    yaw+=fade*(.13*Math.sin(t*2.7)-.28*turn-yaw);
+    lag+=(dt?1-Math.exp(-dt*5):1)*(turn-lag);
+    pitch+=fade*(.16-.049*speed+.114*kick+.047*Math.sin(t*4.3)-pitch);
+    yaw+=fade*(.13*Math.sin(t*2.7)-.32*lag-yaw);
     pony.rotation.set(pitch,yaw,0);
     for(const [geo,base] of locks){
       const p=geo.attributes.position;
       for(let j=0;j<p.count;j++){
         const k=j*3,q=Math.floor(j/9)/12;
-        p.setXYZ(j,base[k]+q*q*.056*Math.sin(t*5-q*4),base[k+1]+q*q*(.067*Math.sin(t*6-q*5)+.031*kick),base[k+2]);
+        p.setXYZ(j,base[k]+q*q*(.051*Math.sin(t*5-q*4)+.079*(lag-turn)),base[k+1]+q*q*(.067*Math.sin(t*6-q*5)+.031*kick),base[k+2]);
       }
       p.needsUpdate=true;geo.computeVertexNormals();
     }

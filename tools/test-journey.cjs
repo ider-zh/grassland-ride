@@ -1,8 +1,11 @@
+const {openCoverJournal}=require('../tests/cover.cjs')
 const {chromium}=require('playwright-core');
 const {pathToFileURL}=require('node:url');
 const fs=require('node:fs'),assert=require('node:assert/strict');
 async function run(){
-  const browser=await chromium.launch({executablePath:process.env.CHROME,args:process.env.USE_GL?
+  const gpu=process.env.RENDERER==='webgpu';
+  const browser=await chromium.launch({executablePath:process.env.CHROME,args:gpu?
+    ['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan']:process.env.USE_GL?
     ['--ignore-gpu-blocklist','--use-gl=angle','--use-angle=gl','--ozone-platform=x11']:['--enable-unsafe-swiftshader']});
   const errors=[];
   try{
@@ -11,9 +14,10 @@ async function run(){
     p.on('pageerror',err=>{errors.push(err.message);console.error(err.message);});
     p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300));});
     const url=pathToFileURL('风过雪岭.html').href;
-    await p.goto(url+'?inspect&capture');await p.waitForFunction(()=>window.rideInspect);
+    await p.goto(url+'?inspect&capture'+(gpu?'&renderer=webgpu':''));await p.waitForFunction(()=>window.rideInspect);
     const key=k=>p.keyboard.press(k),click=id=>p.locator(id).click();
     const state=()=>p.evaluate(()=>rideInspect.state());
+    if(gpu)assert.equal((await state()).backend,'WebGPU');
     const step=(dt,draw=false)=>p.evaluate(([dt,d])=>{rideInspect.advance(dt,d);return rideInspect.state();},[dt,draw]);
     const go=(s,h=9)=>p.evaluate(([s,h])=>rideInspect.jump(s,h),[s,h]);
     await key('c');await key('s');
@@ -27,7 +31,6 @@ async function run(){
     await step(2);await p.keyboard.down('a');await step(1.2);await p.keyboard.up('a');await step(1.65,true);
     const off=await state();assert.ok(!off.path.auto&&Math.abs(off.lane)>3.6);
     await key('r');assert.equal((await state()).path.auto,true);
-    assert.ok((await state()).recorded>=off.recorded);
     assert.equal((await step(.1)).lane,0);
     console.log('Drinking, resting, sprint and free riding passed.');
     for(let i=1;i<=9;i++){await key('v');assert.equal((await step(.18,true)).lensId,i%9);}
@@ -56,17 +59,7 @@ async function run(){
     await key('Escape');assert.equal((await state()).photo,false);
     await key('Tab');await click('.tabs [data-page=album]');await p.waitForSelector('#album img');
     await key('Escape');console.log('Thirteen chapters, nine cameras, camp passage, gate merge, settings and photo album passed.');
-    await go(1130);await key('w');const before=await step(1.06,true);
-    await key('Tab');await click('.tabs [data-page=reel]');await click('#review');
-    assert.ok((await state()).screening);await step(.2);await key('Escape');
-    assert.equal((await state()).s,before.s);
-    await key('Tab');await click('.tabs [data-page=reel]');
-    const video=p.waitForEvent('download',{timeout:120000});await click('#encode');
-    const file=await video;assert.ok(fs.statSync(await file.path()).size>1024);
-    if(process.env.SAVE_MOVIE)await file.saveAs(process.env.SAVE_MOVIE);
-    assert.equal((await state()).screening,false);assert.equal((await state()).s,before.s);
-    console.log('Video export and playback restore passed.');
-    await key('Tab');await click('#home');await click('#playTour');
+    await key('Tab');await click('#home');await openCoverJournal(p);await click('#playTour');
     const visits=new Set(),landscapes=new Set();
     for(let i=0;i<12;i++){
       const view=await step(i?5:.5,true);
@@ -76,11 +69,10 @@ async function run(){
     console.log('All 12 tour shots and the 60 s handoff passed.');
     await p.goto(url);await p.waitForSelector('#rideNew');await click('#rideNew');
     await key('Tab');await click('#waypoints button:nth-child(6)');
-    await key('Tab');await click('#home');await click('#playFilm');
-    const saved=await p.evaluate(()=>JSON.parse(localStorage['snowline.checkpoint']));
-    assert.ok(saved.s>=5320);
-    await p.reload();await click('#continue');assert.ok((await p.innerText('#location')).includes('雪岭'));
-    assert.deepEqual(errors,[]);console.log('Standalone start, prologue and save/resume passed.');
+    await key('Tab');await click('#home');await openCoverJournal(p);await click('#playFilm');
+    await p.reload();await click('#rideNew');
+    assert.match(await p.innerText('#location'),/风起牧场/);
+    assert.deepEqual(errors,[]);console.log('Standalone start, prologue and fresh start passed.');
   }finally{await browser.close();}
 }
 run().catch(e=>{console.error(String(e).slice(0,900),e.stack?.split('\n').filter(s=>s.includes('test-journey')).join('\n'));process.exitCode=1;});

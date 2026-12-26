@@ -90,7 +90,7 @@ function instantiate(asset:Asset,parent:T.Group){
     action.paused=true;
     return {action,name,span:clip.duration};
   });
-  // Sample at the simulation clock, including replay seeks and the 1 -> 0 wrap.
+  // Sample at the simulation clock, including the 1 -> 0 wrap.
   function mix(weights:Record<Clip,number>,time:number,phase:number,gesture:number){
     for(const {action,name,span} of actions){
       action.time=name==='Idle'?time%span:name==='Salute'?T.MathUtils.clamp(time-gesture,0,span):phase*span;

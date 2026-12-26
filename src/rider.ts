@@ -39,11 +39,11 @@ function ribbon(contact:ClothContact,parent:T.Object3D,mat:T.MeshStandardMateria
     let x=0;
     for(let j=0;j<=rows;j++){
       const q=j/rows,goal=(j?angle[j-1]:lead)+flutter*(.22*Math.sin(t*3.1+seed-q*2.8)+.13*Math.sin(t*6+seed+q));
-      velocity[j]+=((goal-angle[j])*79-velocity[j]*9.8)*h;angle[j]+=velocity[j]*h;x+=Math.sin(angle[j])*length/rows;
+      velocity[j]+=((goal-angle[j])*71-velocity[j]*11.2)*h;angle[j]+=velocity[j]*h;x+=Math.sin(angle[j])*length/rows;
       for(let i=0;i<=cols;i++){
         const u=i/cols-.5,fold=Math.cos(u*Math.PI*5+q*1.7+seed)*q*.045+.058*q*Math.sin(t*4.7-q*6+u*2);
-        attr.setXYZ(j*(cols+1)+i,x+u*width*(1+flare*q),-drop*q+.16*q*(speed/7.4)+.069*q*q*Math.abs(u)*2+fold+(q*q*.036*Math.sin(t*5.6+u*5.8-q*7.1+seed))+q*q*(.045*Math.sin(t*3+seed-q*4)+speed*.011+.063*impulse)-Math.abs(u)*.11*width,
-          length*Math.pow(q,1.14)+q*q*(speed*.015+impulse*.054)+fold*.65-Math.abs(u)*.10*width);
+        attr.setXYZ(j*(cols+1)+i,x+u*width*(1+flare*q),-drop*q+.16*q*(speed/7.4)+.069*q*q*Math.abs(u)*2+fold+(q*q*.036*Math.sin(t*5.6+u*5.8-q*7.1+seed))+q*q*(.045*Math.sin(t*3+seed-q*4)+speed*.011+.063*impulse)-Math.abs(u)*.09*width,
+          length*(.78+.22*Math.min(1,speed/8))*Math.pow(q,1.14)+q*q*(speed*.015+impulse*.054)+fold*.65-Math.abs(u)*.10*width);
         if(j)contact.project(attr,j*(cols+1)+i);
       }
     }
@@ -100,15 +100,17 @@ float br=smoothstep(.44,.49,sleeveUV.y);
 float cord=br*(1.-smoothstep(.018,.068,abs(fract(sleeveUV.y*5.5+sleeveUV.x)-.5)));
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.057,.038),br);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.45,.29,.13),cord*.79);`);
   };
-  const reinLeather=material('#775137',{vertexColors:true,roughness:.66});
+  const glove=material('#ad6336'),welt=material('#ce9359');
+  const reinLeather=material('#ac6d3b',{vertexColors:true,roughness:.66});
   for(const a of [-1,1]){
     const palm=new T.Group(),fingers:T.Mesh[]=[];body.add(palm);
-    oval(palm,boots,0,0,-.041,.035,.044,.050);
+    oval(palm,glove,0,0,-.041,.035,.044,.050);
     for(let j=0;j<4;j++){
-      const finger=oval(palm,boots,-a*.015,.024-j*.016,-.069+j*.003,.025,.010,.021);
+      const finger=oval(palm,glove,-a*.015,.024-j*.016,-.069+j*.003,.025,.010,.021);
       fingers.push(finger);
     }
-    const thumb=oval(palm,boots,-a*.027,.022,-.054,.016,.015,.033);thumb.rotation.y=a*.49;
+    oval(palm,welt,a*.027,.004,-.041,.011,.035,.032);
+    const thumb=oval(palm,glove,-a*.027,.022,-.054,.016,.015,.033);thumb.rotation.y=a*.49;
     const openHand=(open:number)=>{
       for(let i=0;i<4;i++){
         const f=fingers[i];
@@ -125,14 +127,25 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.057,.038),br);diffuseColor.rgb=
     oval(shoes,boots,a*.355,1.24,-.18,.073,.061,.146);
     oval(shoes,dark,a*.355,1.198,-.18,.075,.025,.151);
     line(shoes,leather,[[a*.41,1.239,-.24],[a*.404,1.269,-.213],[a*.397,1.286,-.181]],.01);
-    line(body,trim,[[a*.306,1.32,-.14],[a*.315,1.185,-.18],[a*.407,1.185,-.18],[a*.411,1.319,-.14]],.013);
-    limbs.push({a,arm:ridingArm(a,dressedLimb(body,shirt,.084,.089,'sleeve',a),dressedLimb(body,bracer,.064,.068,'bracer',a),cuff,palm,rein(body,reinLeather,a),openHand),
+    oval(shoes,leather,a*.355,1.212,-.18,.076,.014,.153);
+    oval(shoes,dark,a*.355,1.178,-.096,.064,.021,.055);
+    // The tread supports the ball of the foot. The outer branch clears the boot.
+    line(body,trim,[[a*.282,1.313,-.19],[a*.278,1.182,-.225],[a*.354,1.162,-.225],[a*.435,1.182,-.225],[a*.441,1.316,-.19]],.012);
+    line(body,leather,[[a*.264,1.908,-.12],[a*.419,1.727,-.174],[a*.457,1.491,-.172],[a*.441,1.316,-.19]],.018);
+    oval(body,trim,a*.441,1.316,-.19,.021,.027,.023);
+    const pivot=V(a*.355,1.174,-.225);
+    const flex=(angle:number,ankle:T.Vector3)=>{
+      shoes.rotation.x=angle;
+      shoes.position.copy(pivot).applyQuaternion(shoes.quaternion).negate().add(pivot);
+      ankle.set(a*.354,1.265,-.124).applyQuaternion(shoes.quaternion).add(shoes.position);
+    };
+    limbs.push({a,flex,arm:ridingArm(a,dressedLimb(body,shirt,.084,.089,'sleeve',a),dressedLimb(body,bracer,.064,.068,'bracer',a),cuff,palm,rein(body,reinLeather,a),openHand),
       thigh:dressedLimb(body,dark,.095,.105,'thigh',a),shin:dressedLimb(body,boots,.068,.073,'boot',a)});
   }
   const mantle=new T.Group();
   rider.add(mantle);mantle.position.set(0,2.493,.108);
   const contact=createClothContact();
-  const cloth=[ribbon(contact,mantle,cape,V(0,0,0),.45,style.cape,.54,.33,.82,.56)];
+  const cloth=[ribbon(contact,mantle,cape,V(0,0,0),.42,style.cape,.59,.25,.82,.49)];
   oval(mantle,red,.089,.035,.047,.043,.027,.039);
   const streamScarf=scarf(contact,mantle,material(style.scarf,{side:T.DoubleSide,vertexColors:true}));
   for(const a of [-1,1]){

@@ -1,4 +1,4 @@
-// IndexedDB stores image blobs independently from the small travel checkpoint.
+// IndexedDB stores image blobs.
 interface Postcard {id:number;name:string;blob:Blob}
 const active=new Map<number,Postcard>();
 let sequence=Date.now();

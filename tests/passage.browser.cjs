@@ -103,15 +103,14 @@ async function depart(page){
       previous=frame;
     }
     const moving=rideInspect.state();
-    const cuts=JSON.parse(rideInspect.recording(3)).frames.filter(f=>f.cameraCut).length;
     rideInspect.advance(7,false);
     const {path,lane,meters}=rideInspect.state();
-    return {click,peak,cuts,continuity:JSON.stringify(before.pose)===JSON.stringify(after.pose),
+    return {click,peak,continuity:JSON.stringify(before.pose)===JSON.stringify(after.pose),
       speed:moving.speed,fov:previous.fov,auto:path.auto,lane,meters};
   });
   console.log(backend,'new ride from the meadow',JSON.stringify(start));
   assert(Object.values(start.click).every(n=>n<1e-6)&&start.continuity,'Starting must preserve the live position, pose, light clock and camera');
-  assert(start.peak<.16&&!start.cuts&&start.speed>1&&Math.abs(start.fov-48)<.1,'The moving subject stays in a continuous shot');
+  assert(start.peak<.16&&start.speed>1&&Math.abs(start.fov-48)<.1,'The moving subject stays in a continuous shot');
   assert(start.auto&&Math.abs(start.lane)<1e-5&&start.meters>12,'Approach the trail smoothly and keep walking');
   await page.waitForFunction(()=>document.getElementById('start').hidden);
 }
@@ -136,76 +135,14 @@ async function crossing(page){
         picture=document.querySelector('#view').toDataURL().split(',')[1];
       }
     }
-    return {air,crest,tick,guide,blocked,feet,picture,track:rideInspect.recording(4)};
+    return {air,crest,tick,guide,blocked,feet,picture};
   });
   const {air,crest,tick,blocked,guide}=jump;
   console.log(backend,'canter over stone',JSON.stringify({air,crest,tick,blocked,guide}));
   assert(air>=27&&crest>.36&&tick>60&&!blocked&&guide==='跃过矮石');
   save('leap',jump.picture);
-  const frames=JSON.parse(jump.track).frames;
-  assert.equal(frames.length,145);
-  assert(frames[tick].pose.leap>=.5&&frames[tick].pose.leap<.53);
-  // Load the exported data using the visible file picker. No pathfinding
-  // queries or obstacle tests should be needed to re-create this gesture.
-  await page.keyboard.press('Tab');
-  await page.click('.tabs [data-page=reel]');
-  await page.selectOption('#edit','rider');
-  await page.setInputFiles('#rideFile',{name:'jump.json',mimeType:'application/json',buffer:Buffer.from(jump.track)});
-  await page.waitForFunction(()=>document.querySelector('#duration').textContent.includes('文件'));
-  await page.click('#review');
-  const replay=await page.evaluate(tick=>{
-    rideInspect.advance(tick/60);
-    const {feet,pose}=rideInspect.motion();
-    return {crest:pose.bob,air:feet.every(f=>!f.down),feet:feet.map(f=>f.sole)};
-  },tick);
-  const drift=Math.max(...jump.feet.map((f,i)=>Math.hypot(...f.map((v,j)=>v-replay.feet[i][j]))));
-  console.log(backend,'reloaded jump',JSON.stringify({drift,crest:replay.crest,air:replay.air}));
-  assert(drift<.002&&Math.abs(replay.crest-crest)<.001&&replay.air);
-  await page.keyboard.press('Escape');
-}
-async function resume(page){
-  const url=new URL(source);
-  url.search='?inspect&renderer='+(gpu?'webgpu':'webgl2');
-  // A previous free ride 149 m east of the trail. No path is supplied.
-  await page.evaluate(()=>localStorage.setItem('snowline.checkpoint',JSON.stringify({
-    s:1000,x:166.79859312214458,yaw:-Math.PI/2,t:24,speed:7.4,meters:1190,auto:false,gait:2,hour:9.5
-  })));
-  await page.goto(url.href);
-  await page.waitForFunction(()=>window.rideInspect);
-  await page.keyboard.press('Tab');
-  await page.click('#home');
-  await page.click('#continue');
-  const guide=await page.evaluate(()=>{
-    rideInspect.advance(.75,false);
-    return document.querySelector('#guide').textContent;
-  });
-  assert.equal(guide,'自主归路');
-  await page.keyboard.press('Tab');
-  await page.click('#home');
-  const saved=await page.evaluate(()=>JSON.parse(localStorage['snowline.checkpoint']));
-  assert(saved.returning&&!saved.auto,'preserve a return still in progress');
-  await page.reload();
-  await page.waitForFunction(()=>window.rideInspect);
-  await page.keyboard.press('Tab');
-  await page.click('#home');
-  await page.click('#continue');
-  const resume=await page.evaluate(()=>{
-    rideInspect.advance(1,false);
-    const returning=rideInspect.state().path.assist;
-    rideInspect.advance(48,false);
-    const {path,lane,s,speed}=rideInspect.state();
-    return {returning,auto:path.auto,lane,s,speed,guide:document.querySelector('#guide').textContent};
-  });
-  console.log(backend,'return after save and reload',JSON.stringify(resume));
-  assert(resume.returning==='return'&&resume.auto&&resume.lane===0&&resume.s>1050&&resume.speed>1&&resume.guide==='自动循路');
 }
 async function trials(page){
-  // Leaving normal play also writes a checkpoint. Finish that save before
-  // taking the baseline for the four temporary trial entries.
-  await page.keyboard.press('Tab');
-  await page.click('#home');
-  const saved=await page.evaluate(()=>localStorage['snowline.checkpoint']);
-  assert(JSON.parse(saved).s>1050);
   for(const [scene,expect,seconds] of [['shore','return',10],['step','none',6],['stone','skirt',10],['stone&pace=run','leap',3]]){
     const url=new URL(source);
     url.search='?inspect&renderer='+(gpu?'webgpu':'webgl2')+'&scene='+scene;
@@ -222,10 +159,8 @@ async function trials(page){
         if(path.blocked)blocked++;
       }
       const {path,s,gait}=rideInspect.state();
-      return {s,gait,kinds:[...kinds],auto:path.auto,min,blocked,saved:localStorage['snowline.checkpoint']};
+      return {s,gait,kinds:[...kinds],auto:path.auto,min,blocked};
     },seconds);
-    assert.equal(result.saved,saved,'A sample ride must not replace the checkpoint');
-    delete result.saved;
     console.log(backend,scene,JSON.stringify(result));
     assert(result.min>1&&!result.blocked&&result.kinds.includes(expect));
     assert.equal(result.auto,scene==='shore');
@@ -252,7 +187,6 @@ async function test(){
     await photo(page);
     await depart(page);
     await crossing(page);
-    await resume(page);
     await trials(page);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}

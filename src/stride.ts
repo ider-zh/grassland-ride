@@ -25,17 +25,26 @@ function hindPressure(phase:number,duty:number){
   return u<1?sine(Math.PI*u)**2:0;
 }
 function makeHoof(root:T.Object3D){
-  const pos=[],idx=[],n=16;
-  for(const [y,w,l,offset] of [[.004,.064,.093,-.018],[.021,.068,.094,-.016],[.089,.050,.064,0]]){
+  const pos=[],idx=[],colors=[],n=16;
+  // Recess the sole inside a load-bearing rim. Keep the toe on the .108 m roll pivot.
+  const rings=[
+    [.007,.053,.071,-.013,.42],[0,.068,.091,-.017,.64],[.012,.071,.092,-.016,.86],
+    [.022,.072,.092,-.016,1.23],[.073,.059,.069,-.002,.89],[.082,.061,.068,0,1.45],[.091,.053,.063,0,1.15]
+  ];
+  for(const [y,w,l,offset,tone] of rings){
     for(let i=0;i<n;i++){
-      const a=i*tau/n;pos.push(w*Math.cos(a),y,l*sine(a)+offset);
+      const a=i*tau/n;colors.push(tone,tone,tone);pos.push(w*Math.cos(a),y,l*sine(a)+offset);
     }
   }
-  for(let i=0;i<n;i++){const j=(i+1)%n;for(let r=0;r<2;r++){
+  for(let i=0;i<n;i++){const j=(i+1)%n;for(let r=0;r<rings.length-1;r++){
     const k=r*n;idx.push(k+i,k+n+i,k+j,k+j,k+n+i,k+n+j);
-  }if(i>0&&i<n-1)idx.push(0,i,i+1,2*n,2*n+i+1,2*n+i);}
-  const g=new T.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
-  const shoe=new T.Mesh(g,new T.MeshStandardMaterial({color:0x443d34,roughness:.65,side:T.DoubleSide}));root.add(shoe);return shoe;
+  }
+    const top=(rings.length-1)*n;
+    if(i>0&&i<n-1)idx.push(0,i,i+1,top,top+i+1,top+i);
+  }
+  const g=new T.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
+  const shoe=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,color:0x51443c,roughness:.65,side:T.DoubleSide}));root.add(shoe);return shoe;
 }
 // Choose the elbow at the intersection of two arcs. In support, the radius
 // and cannon act almost as one link. In flight their chord shortens as the
@@ -120,7 +129,7 @@ export function createStride(root:T.Object3D,horse:Pick<Horse,'tempo'>,initialPh
     const moving=smooth(activity/.82);
     const hz=horse.tempo*mix(mix(.93+.61*pivot,1.43,up),1.74+.21*canter+.072*extra+.085*cue,fast)*Math.min(1,Math.sqrt(activity/1.45));
     const stride=hz?speed/hz:0;
-    // Follow the recorded clock around the 1 -> 0 wrap. A small timing
+    // Follow the optional rig test clock around the 1 -> 0 wrap. A small timing
     // correction advances each foot by the same amount while retaining its
     // planted anchor. A seek starts a fresh set of contacts without impacts.
     let step=dt*hz;

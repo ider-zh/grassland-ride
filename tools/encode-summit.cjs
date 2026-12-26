@@ -36,17 +36,6 @@ function verify(only){
     if(id==='shelf')assert(start.x===630&&start.s===6810&&step===0)
     if(id==='gate'){
       assert(start.leg==='meadow'&&end.leg==='valley'&&start.lap===0&&end.lap===1)
-      const track=read('track.json')
-      assert.equal(track.version,'snowline/2')
-      assert.equal(track.survey,'summit-1')
-      assert(track.frames.length>=420)
-      const recorded=track.frames.slice(-ticks.length)
-      for(const [i,f] of ticks.entries()){
-        const g=recorded[i]
-        for(const key of ['t','x','s','meters','hour'])assert.equal(g[key],f[key],key+' at '+i)
-        assert.equal(g.trail.lap,f.lap)
-        assert.equal(g.trail.leg,f.leg)
-      }
     }
     for(let n=0;n<frames;n++)assert(fs.statSync(filename(offset+n)).size>35000,'empty frame '+(offset+n))
     const minSpeed=Math.min(...ticks.map(f=>f.speed))

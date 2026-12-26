@@ -122,7 +122,7 @@ function renderWorld(device:GPUDevice,context:GPUCanvasContext,passes:ReturnType
     setPixelRatio(r){ratio=r;resize()},setSize(w,h){width=w;height=h;resize()},
     contact(t,speed,feet,distance){
       if(t-previous>=.18){frame.set([horse.position.x,distance,t,1],196+4*(stamp++%16));previous=t}
-      for(const {impact,sole} of feet)if(impact&&isWet(sole.y,-sole.z)){
+      for(const {impact,sole} of feet)if(impact&&isWet(sole.y,-sole.z,sole.x)){
         frame.set([sole.x,-sole.z,t,Math.min(.95,.34+speed*.105)],156+4*(index++%10))
       }
     },

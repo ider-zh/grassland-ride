@@ -17,8 +17,8 @@ export function coatPanel(contact:ClothContact,parent:T.Object3D,material:T.Mesh
     for(let i=0;i<=cols;i++){
       const u=i/cols,edge=Math.pow(Math.abs(2*u-1),2),phase=side*.65+u*4;
       // A shallow vent shortens the cloth between two shaped hem points.
-      const length=.655+.098*u-.075*Math.exp(-Math.pow((u-.40)/.12,2));
-      let y=2.055,z=-.16+.311*u;
+      const length=.458+.258*u-.075*Math.exp(-Math.pow((u-.40)/.12,2));
+      let y=2.055,z=-.115+.266*u;
       for(let j=0;j<=rows;j++){
         const n=j*(cols+1)+i,q=j/rows,free=q*q;
         const breeze=gust*side*.10,flutter=Math.sin(t*(5.4+.33*side)-q*6+phase);
@@ -38,7 +38,7 @@ export function coatPanel(contact:ClothContact,parent:T.Object3D,material:T.Mesh
         const drape=Math.sin(Math.min(1,q*1.56)*Math.PI*.5);
         const fan=free*(.055+.13*air+.058*edge*air+.042*gust*side+.060*fold);
         const x=side*(.191+.251*drape+fan+.014*q*fold)+roll*.08*free;
-        p.setXYZ(n,x,y+free*(.022*fold+.023*flutter*air),z+.033*q*fold+.048*u*q);
+        p.setXYZ(n,x,y+free*(.022*fold+.023*flutter*air),z+.096*q*(1-u)+.033*q*fold+.048*u*q);
         if(j>1)contact.project(p,n,side);
       }
     }
@@ -132,7 +132,7 @@ export function rein(parent:T.Object3D,mat:T.MeshStandardMaterial,side:number){
   return (hand:T.Vector3,bit:T.Vector3,paid:number,dt:number,takeover:number,lower:number)=>{
     delta.subVectors(bit,hand);
     // Move the outside rein over the mane when both straps share a hand.
-    const bow=side*(.174+.122*takeover+.086*lower);
+    const bow=side*(.197+.122*takeover+.086*lower);
     const lift=.145*takeover;
     paid=Math.max(paid,delta.length()+.065+.18*takeover);
     function arc(depth:number){
@@ -155,7 +155,7 @@ export function rein(parent:T.Object3D,mat:T.MeshStandardMaterial,side:number){
       tangent.copy(delta);tangent.x+=bow*slope[j];tangent.y+=(lift*(1-j/(rows-1))-sag)*slope[j]-lift*arch[j]/(rows-1);tangent.normalize();
       width.set(0,1,0).addScaledVector(tangent,-tangent.y).normalize();edge.crossVectors(tangent,width);
       for(let i=0;i<sides;i++){
-        const a=.012*Math.cos(i*tau/sides),b=.005*Math.sin(i*tau/sides);
+        const a=.015*Math.cos(i*tau/sides),b=.007*Math.sin(i*tau/sides);
         p.setXYZ(j*sides+i,center.x+width.x*a+edge.x*b,center.y+width.y*a+edge.y*b,center.z+width.z*a+edge.z*b);
       }
     }
@@ -184,8 +184,8 @@ export function ridingArm(side:number,upper:ReturnType<typeof dressedLimb>,forea
         -.393-.212*run+.59*reach+.31*nod+.32*(shoulder.z-(-.063-.30*run)));
       goal.x+=.19*(bit.x-side*.149)+.026*side*ease;
       goal.z+=ease*.059-.128*burst-.126*cue-.72*fold;
-      goal.y+=ease*.055-.054*burst-.046*cue-.28*fold;
-      goal.x+=side*(.073*burst-.021*cue);
+      goal.y+=ease*.055-.023*burst-.046*cue-.28*fold;
+      goal.x+=side*(.105*burst-.021*cue);
       goal.lerp(direction.set(.344*side,2.042,-.487),lower);
       const gesture=Math.max(salute,pat),release=side<0?gesture:0;
       const takeover=T.MathUtils.smoothstep(release,0,.33);

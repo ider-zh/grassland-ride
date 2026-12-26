@@ -257,7 +257,7 @@ gl_FragColor=vec4(base+.032,1.);
     renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(null);
     const dt=t-lastT,valid=!resized&&continuousFrame(dt,s-lastS);
     // A photograph can change its hour while the simulation clock is frozen.
-    // Meter it immediately and never blend across seeks or replay restarts.
+    // Meter it immediately and never blend across scene changes.
     exposure.draw(hour===undefined&&valid?dt:-1);
     u.autoExposure.value=exposure.texture;
     u.useAO.value=quality>0;

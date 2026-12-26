@@ -14,11 +14,11 @@
 
 Start in the pasture and let your horse follow the road. Take the reins to ford a stream, stop at the campfire or climb to the summit before sunrise. The trail curves back to the mountain pass, where the next lap begins without a loading screen.
 
-Snowline Meadows runs on [Three.js](https://threejs.org/) and TypeScript with WebGPU and WebGL 2 rendering. The offline HTML file includes the game, models and sounds. Use a desktop browser with hardware acceleration enabled. **The in-game menus are in Chinese.** Select **启程骑行** to start or **续行** to resume.
+Snowline Meadows runs on [Three.js](https://threejs.org/) and TypeScript with WebGPU and WebGL 2 rendering. The offline HTML file includes the game, models and sounds. Use a desktop browser with hardware acceleration enabled. **The in-game menus are in Chinese.** Select **启程骑行** for a fresh ride from the pasture. Press **Tab** to open the journal. Reloading or returning to the title ends the ride.
 
 ## Ride from the ridge to the summit
 
-Click either image to start at that location. Trial links leave your regular save intact.
+Click either image to start a trial ride at that location.
 
 <table>
 <tr>
@@ -49,11 +49,18 @@ Click either image to start at that location. Trial links leave your regular sav
 | Toggle sound, take photos, open the travel journal | M, P, Tab |
 | Add firewood, call the dog, rest until dawn | E, L, N near the campfire |
 
-- **Free riding** lets your horse keep moving off the road and look for a safe return near cliffs or deep water. [Try a lakeside return](https://grassland-ride.9992099.xyz/?scene=shore).
+- **Free riding** lets your horse keep moving off the road and look for a safe return near cliffs or deep water. Press R to enable automatic steering again. [Try a lakeside return](https://grassland-ride.9992099.xyz/?scene=shore).
 - **Galloping** changes the horse's stride and the rider's posture. The mane and tail respond to movement, turns and wind. [Watch from the side](https://grassland-ride.9992099.xyz/?scene=sprint&view=side).
-- **Photo mode and replays** support 4K photos, the last three minutes of your ride, WebM video and JSON tracks. [Download a descent track](docs/summit/downhill.json), then choose **Tab → 回放 → 读取轨迹 → 骑行视角**.
+- **Spatial audio** follows the camera. Press M, scroll out, then listen for the flock taking off at the first ford. [Listen to a 25-second excerpt](docs/spatial/ride.mp3).
+- **Photo mode** freezes the scene. Press P to take a 4K photo and find it in the journal album.
 
 ## Project status
+
+**2.1 · Spatial audio**　14 December 2026
+
+- [x] Songbirds, eagles and geese call from their own positions. Empty stretches are free of randomly placed bird calls.
+- [x] Hooves, breath, tack and the rush of air recede with the camera. An isolated hoof strike dropped 9.8 dB between 3.1 and 9 metres.
+- [x] A 25-second fast-run demo captured 185 hoof contacts and one flock taking off. [Measurements and scope, in Chinese](docs/spatial-audio.md).
 
 **2.0 · Twin Peaks loop**　14 December 2026
 
@@ -61,9 +68,9 @@ Click either image to start at that location. Trial links leave your regular sav
 
 - [x] The mountain, ground and reflection share the same terrain. Across 1,440 fixed-camera silhouette readbacks, the peak moved at most one pixel in the centre columns.
 - [x] The new route adds 6.44 km beyond camp. All 420 off-road trials on the new loop returned to the road.
-- [x] All 94 build tests passed. Chromium, Firefox and WebKit crossed the camp, valley, summit and merge. Both rendering backends restored the saved position after two browser restarts and seven trial links.
-- [x] WebGL 2 completed three laps. Both backends exported a 4K photograph and a five-second video spanning the merge.
-- [ ] The current WebGPU repeat stopped at checkpoint 22 of 36. Eight additional regression groups and the full video remain to be repeated on this build.
+- [x] Chromium, Firefox and WebKit crossed the camp, valley, summit and merge in 2.0.
+- [x] WebGL 2 completed three laps. Both backends exported a 4K photograph.
+- [ ] The 2.0 WebGPU repeat stopped at checkpoint 22 of 36. Eight additional regression groups and the full video remain to be repeated on the 2.0 build.
 
 In software rendering, the median time for rendering, readback and JPEG encoding across seven locations increased by 13.1% with WebGL 2 and 27.3% with WebGPU. Hardware frame rates and VRAM use remain unmeasured. This round covered desktop browsers only.
 
@@ -90,16 +97,16 @@ Run `npm run build` to produce the static site in `dist/` and the offline file `
 
 The road merges into the mountain pass. The marker shows your location on the trail. The odometer keeps adding distance. You can revisit the first five chapters through Tab.
 
-**Why is the horse still standing at camp after loading an older save?**
+**How can I take a break?**
 
-The game preserves a stopped horse's gait. Press W to ride on. If the horse is already moving, it follows the road past camp.
+Press Space to pause or continue. Opening the journal or photo mode also pauses the ride.
 
 **How do I play offline?**
 
-Open the downloaded HTML file in Chrome or Edge. If needed, use **Tab → 设置** to switch to WebGL 2 or lower the quality. Export important tracks before clearing browser data or changing devices.
+Open the downloaded HTML file in Chrome or Edge. If needed, use **Tab → 设置** to switch to WebGL 2 or lower the quality.
 
 ## Feedback and credits
 
-[Report an issue](https://github.com/ider-zh/grassland-ride/issues) with the scene link, browser, renderer and a replay track if possible.
+[Report an issue](https://github.com/ider-zh/grassland-ride/issues) with the scene link, browser, renderer and steps to reproduce the issue.
 
 No project-wide license has been declared. Three.js is distributed under the [MIT license](vendor/LICENSE-three.txt). [Audio credits](src/samples.ts) list the CC0 sources. Maintained by [@ider-zh](https://github.com/ider-zh).

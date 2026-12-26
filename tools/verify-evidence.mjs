@@ -200,5 +200,10 @@ const {verifyPassage}=await import('./verify-passage.mjs')
 const passageSHA256='b3dd157aea0bb14727b8df1fb5100d02181ae74ccbf79400b54fcdd3c4e05353'
 verifyPassage(passageSHA256)
 const {verifySummit}=await import('./verify-summit.mjs')
-verifySummit(playerSHA256,passageSHA256)
+const summitSHA256='1e2e34af18a4a69ec3a504a6718456c9bfff2a3f2c74cb03b5604a0046cea7e1'
+verifySummit(summitSHA256,passageSHA256)
+const {verifySpatial}=await import('./verify-spatial.mjs')
+verifySpatial()
+assert(!/snowline\.checkpoint|id="(?:saveRide|review|continue|rideFile|watch|encode)"|data-page="reel"/.test(offline.toString()))
+console.log('Current standalone player checked for removed controls',playerSHA256)
 console.log('Hardware frame rate, WebGPU hardware, and the affected AMD driver remain unverified.')

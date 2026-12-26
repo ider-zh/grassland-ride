@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {routeX,terrain,fords,landmarks} from './route.js';
-import type {WorldSounds} from './sound.js';
+import type {AnimalKind,BirdSource,WorldSounds} from './audio/listener.js';
 import {wildGeese} from './flock.js';
 import {createHerds} from './herds.js';
 
-export type Locate=(kind:keyof WorldSounds,x:number,y:number,s:number)=>void;
-export type LifeSnapshot=ReturnType<ReturnType<typeof createLife>['snapshot']>;
+export type Locate=(kind:AnimalKind,x:number,y:number,s:number)=>void;
+export type LocateBird=(source:BirdSource)=>void;
 const {sin,cos,PI}=Math,{smoothstep:smooth}=T.MathUtils;
 const black=0x251f28,white=0xfff2d0;
 const sides=[-1,1];
@@ -121,14 +121,22 @@ export function createLife(scene:T.Scene){
   for(const site of landmarks)if(site.id==='view')roosts.push({z:site.s,start:null,offset:site.offset});
   let previous=0,lastTime=0,calledAt=-100,sources:WorldSounds={};
   function update(t:number,s:number,x:number,hour:number,quality=1,speed=0){
-    draw.clear();sources={};
+    draw.clear();
+    const birds:BirdSource[]=[];
+    sources={birds};
     const locate:Locate=(kind,px,y,z)=>{
       const near=sources[kind];
       if(!near||(px-x)**2+(z-s)**2<(near.x-x)**2+(near.z+s)**2)sources[kind]={x:px,y,z:-z};
     };
+    const locateBird:LocateBird=source=>{
+      birds.push(source);
+      // Keep the nearest marker for old inspect tools. Audio uses stable
+      // identities, the final camera and all the individual positions.
+      locate('bird',source.x,source.y,-source.z);
+    };
     herds(t,s,x,hour,quality,speed,calledAt,locate);
     if(hour>5&&hour<20.6){
-      wildGeese(draw,locate,x,s,t);
+      wildGeese(draw,locateBird,x,s,t);
       if(s>882&&s<1942){
         butterflies(draw,t,s,x,quality);
         if(hive&&Math.abs(hive.s-s)<30)butterflies(draw,t,s,x,quality,hive.offset);
@@ -150,7 +158,10 @@ export function createLife(scene:T.Scene){
           const perch=Math.max(.01,ground)+.129;
           const y=perch+u*1.8+rise*(1.03+.72*sin(2*u+phase));
           const size=.559*(1-smooth(u,9,12));
-          locate('bird',px,y,z);
+          if(size>.04){
+            const group='roost-'+site.z;
+            locateBird({id:group+'-'+i,species:'songbird',group,lift:site.start,airborne:u>0,x:px,y,z:-z});
+          }
           draw.place(px,y,s-z,-.66*sin(phase*2)-.24,.27*rise,size,.21*cos(2*u+phase));
           bird(draw,rise*(.22+.86*sin(18*t+phase))-(1-rise)*1.36);
         }
@@ -164,7 +175,7 @@ export function createLife(scene:T.Scene){
           const y=terrain(routeX(i*93),i*93)+10.2+1.64*sin(u*2);
           const size=1.48*(1-smooth(Math.abs(z-s),72,105));
           if(!size)continue;
-          locate('bird',px,y,z);
+          if(size>.06)locateBird({id:'ridge-'+i,species:'eagle',group:'ridge-'+i,lift:null,x:px,y,z:-z});
           draw.place(px,y,s-z,-u-PI*.5,.05*cos(2*u),size,-.44);
           bird(draw,.14+.43*sin(t*6.38)*smooth(sin(.91*t+i),.18,.78),true);
         }
@@ -176,7 +187,7 @@ export function createLife(scene:T.Scene){
           if(!size)continue;
           const vx=16*cos(u),vs=-23*sin(u),r=Math.hypot(vx,vs);
           const y=lift.y+3.42*sin(u)+1.26*sin(2*u);
-          locate('bird',px,y,z);
+          if(size>.06)locateBird({id:'thermal-'+lift.s,species:'eagle',group:'thermal-'+lift.s,lift:null,x:px,y,z:-z});
           draw.place(px,y,s-z,Math.atan2(-vx,vs),Math.atan2(3.42*cos(u)+2.52*cos(2*u),r),size,
             -Math.atan(.393**2*16*23/(9.81*r)));
           bird(draw,.105+.056*sin(1.8*u)+.49*sin(t*6.48)*smooth(cos(u),.61,.93),true);

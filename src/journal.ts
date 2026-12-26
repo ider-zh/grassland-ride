@@ -5,7 +5,7 @@ import {album,emptyAlbum} from './postcards.js';
 import {byId as el,field,input} from './dom.js'
 import type {Options} from './model.js'
 interface JournalControls {
-  read():{hour:number;mark:number;lap:number;meters:number;duration:number;quality:number;backend:string}
+  read():{opening:boolean;hour:number;mark:number;lap:number;meters:number;quality:number;backend:string}
   jump(index:number):void
   visit(index:number):void
   changed(hour?:number,tierChanged?:boolean):void
@@ -17,18 +17,18 @@ interface JournalControls {
 }
 const instructions=[
  ['W / S','变速，冲刺中按 S 收速'],['A / D','离路转向、原地转身'],
- ['自由骑行','松开方向键后，遇障会绕行，接近险地会自主归路。转向或驻足即可接管。'],
+ ['自由骑行','松开方向键后，遇障会绕行，险地会引导回路。回到路面后仍由你控制方向，按 R 开启自动循路。'],
  ['Shift','短时冲刺，末段再按可续冲'],
  ['环线','营火在左侧，沿路直行可登双角峰。峰顶朝西可骑上雪台，下山后自动接回雪岭之门。'],
  ['Q','山脊入口选择风铃小径'],['R','回到路线，自动循路'],['V','轮换九种镜头'],['拖动 / 滚轮','环视、推拉'],['P','摄影模式'],
  ['1 / 2','更换坐骑、骑手'],['B / J','行装、毛发特写'],['F / G','挥手致意、拍颈'],
- ['T / M','切换时段、环境声'],['空格','暂停或继续'],['H','隐藏或恢复界面'],
- ['C','序章短片或接管骑行'],['Tab','地图、设置与回放'],['E / L / N','营地添柴、唤犬、歇至天明']
+ ['T / M','切换时段、空间音效'],['空格','暂停或继续'],['H','隐藏或恢复界面'],
+ ['C','序章短片或接管骑行'],['Tab','行记、相册与设置'],['E / L / N','营地添柴、唤犬、歇至天明']
 ];
-export function load<T>(key:string,otherwise:T):T{
+function load<T>(key:'options',otherwise:T):T{
   try{return JSON.parse(localStorage.getItem('snowline.'+key)??'null')??otherwise;}catch{return otherwise;}
 }
-export function save(key:string,value:unknown){
+export function save(key:'options',value:Options){
   try{localStorage.setItem('snowline.'+key,JSON.stringify(value));return true;}catch{return false;}
 }
 const reduceMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -98,16 +98,36 @@ export function journal({read,jump,visit,changed,mute,toggleSound,home,back,capt
   }
   function open(tab='map'){
     document.body.classList.remove('clean');
-    book.hidden=false;mute(true);
+    if(book.hidden)mute(true);
+    book.hidden=false;
+    book.querySelector('article')!.scrollTop=0;
+    book.querySelector<HTMLButtonElement>('[data-page="'+tab+'"]')?.focus({preventScroll:true});
     for(const panel of book.querySelectorAll<HTMLElement>('[data-panel]'))panel.hidden=panel.dataset.panel!==tab;
     for(const btn of book.querySelectorAll<HTMLElement>('[data-page]'))btn.setAttribute('aria-selected',String(btn.dataset.page===tab));
-    const {hour,mark,lap,meters,duration,quality,backend}=read();
-    el('duration').textContent=duration.toFixed(1)+' 秒可用';
+    const {opening,hour,mark,lap,meters,quality,backend}=read();
+    el('coverActions').hidden=!opening;
+    el('return').title=opening?'从风起牧场出发':'回到主路，开启自动循路';
+    el('home').hidden=opening;
+    el('return').textContent=opening?'启程骑行　→':'返回路线　R';
     el('graphics').textContent=backend+'　·　当前画质 '+['流畅','均衡','精致'][quality]+(preferred==='webgpu'&&backend!=='WebGPU'?'　·　WebGPU 不可用，已回退':'　·　设置保存在本机');
     input('sunTime').value=String(hour);sync();
     if(tab==='album')album(el('album'));else emptyAlbum(el('album'));
     if(tab==='map')atlas(mark,lap,meters);
   }
+  book.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+    if(e.code==='KeyR'&&!read().opening&&!book.querySelector<HTMLElement>('[data-panel="map"]')!.hidden){
+      e.preventDefault();e.stopPropagation();el('return').click();
+      return;
+    }
+    const target=e.target;
+    if(!(target instanceof HTMLButtonElement)||!target.dataset.page)return;
+    if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
+      e.preventDefault();
+      const tabs=[...book.querySelectorAll<HTMLButtonElement>('[data-page]')];
+      open(tabs[(tabs.indexOf(target)+(e.code==='ArrowRight'?1:-1)+tabs.length)%tabs.length].dataset.page);
+    }
+  };
   for(const btn of document.querySelectorAll<HTMLElement>('[data-page]'))btn.onclick=()=>open(btn.dataset.page??'map');
   el('closeBook').onclick=el('apply').onclick=close;
   el('home').onclick=()=>{close();home();};

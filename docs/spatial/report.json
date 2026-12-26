@@ -1,0 +1,200 @@
+{
+  "sha256": "3ae4bb5bff00181e885824cac777173a87b9bd74ba56819352dc062e58fbe496",
+  "browser": "159.0.8154.6",
+  "wallSeconds": 32.769410281999996,
+  "seconds": 25,
+  "errors": [],
+  "lift": 19.433333333333334,
+  "firstCall": {
+    "id": "roost-210-7",
+    "species": "songbird",
+    "time": 19.466666666666843,
+    "distance": 24.58041730447391,
+    "matched": true
+  },
+  "final": {
+    "decoded": 19,
+    "signature": 4187871480,
+    "eventCount": 188,
+    "beat": 0,
+    "next": 0,
+    "breath": 25.407574336124274,
+    "spurs": 0,
+    "contacts": 185,
+    "lastHoof": 3.9715114615690497,
+    "air": 0.9315841949238203,
+    "calls": {
+      "songbird": 1,
+      "eagle": 0,
+      "goose": 0
+    },
+    "lastCall": {
+      "id": "roost-210-7",
+      "species": "songbird",
+      "time": 19.466666666666843,
+      "distance": 24.58041730447391
+    },
+    "flushes": 1,
+    "bird": 23.701803047365374,
+    "animal": 21.127842524896053,
+    "drop": 0,
+    "chimes": 0,
+    "last": 25.01566666666653
+  },
+  "trail": {
+    "mark": 236.5205824641107,
+    "lap": 0,
+    "leg": "valley",
+    "along": 236.5205824641107,
+    "x": 10.34053551700074,
+    "s": 236.5205824641107,
+    "yaw": 0.23027519497634297,
+    "level": 2.710564700457195,
+    "auto": true,
+    "blocked": false,
+    "clear": true,
+    "hour": 7.764054255730841,
+    "t": 24.99999999999986,
+    "gait": 3,
+    "speed": 8.728660160309051,
+    "meters": 240.95339311311295
+  },
+  "backend": "WebGL 2",
+  "active": true,
+  "images": [
+    {
+      "name": "frame-3.jpg",
+      "sha256": "25fe98550597ce181efcd328b46eb8dce3ece800699ef2b8a87c15517e1282ed"
+    },
+    {
+      "name": "frame-8.jpg",
+      "sha256": "9ea3ca88ec98f74b7426fcb022c7499cf9c851c4a856aa690d7e5d9582fb865b"
+    },
+    {
+      "name": "frame-12.jpg",
+      "sha256": "48b0dba67740e1375c03140c6883a78ceeb52ce72a67774f0320ddef17bf5f34"
+    },
+    {
+      "name": "frame-16.jpg",
+      "sha256": "3db340ac42c82237ee1aeee539f1d99b38099b144a60ffc533d864415c3ab8e0"
+    },
+    {
+      "name": "frame-20.jpg",
+      "sha256": "8bfe4f93bc1183d13843ed776d2daa0c8db60f8ca925f837e6710bfa08422ab9"
+    },
+    {
+      "name": "frame-21.jpg",
+      "sha256": "08b5f0b7c69b95817895fe3eb3697d953ac31cea5b46330bddb287e9ee2d8061"
+    },
+    {
+      "name": "frame-23.jpg",
+      "sha256": "983f2221d08fc6eb36c1e9e702c7aed77bb968b850cf5fe713e02f4aa444b2f6"
+    }
+  ],
+  "steps": 1500,
+  "readings": 375,
+  "levels": [
+    {
+      "from": 1,
+      "to": 5,
+      "lens": 0,
+      "metres": 3.58,
+      "liveDb": -19.79,
+      "exportDb": -23.63
+    },
+    {
+      "from": 6,
+      "to": 10,
+      "lens": 0,
+      "metres": 9.69,
+      "liveDb": -27.27,
+      "exportDb": -30.93
+    },
+    {
+      "from": 11,
+      "to": 14,
+      "lens": 6,
+      "metres": 19.58,
+      "liveDb": -34.02,
+      "exportDb": -37.38
+    },
+    {
+      "from": 15,
+      "to": 18,
+      "lens": 0,
+      "metres": 3.42,
+      "liveDb": -19.27,
+      "exportDb": -23.63
+    }
+  ],
+  "output": {
+    "channels": 2,
+    "rate": 48000,
+    "samples": 1200000,
+    "peak": 0.7264729738235474,
+    "sha256": "822ad55f2bdb1f0e5a3da2d25fea816c4366807e1bd9f0d4312a87da3adade9a",
+    "stats": {
+      "decoded": 19,
+      "signature": 4187871480,
+      "eventCount": 188,
+      "beat": 0,
+      "next": 0,
+      "breath": 25.407574336124274,
+      "spurs": 0,
+      "contacts": 185,
+      "lastHoof": 3.9715114615690497,
+      "air": 0.9315841949238203,
+      "calls": {
+        "songbird": 1,
+        "eagle": 0,
+        "goose": 0
+      },
+      "lastCall": {
+        "id": "roost-210-7",
+        "species": "songbird",
+        "time": 19.466666666666843,
+        "distance": 24.58041730447391
+      },
+      "flushes": 1,
+      "bird": 23.701803047365374,
+      "animal": 21.127842524896053,
+      "drop": 0,
+      "chimes": 0,
+      "last": 25.01566666666653
+    }
+  },
+  "complete": true,
+  "witness": {
+    "time": 19.45,
+    "t": 19.466666666666843,
+    "bird": {
+      "id": "roost-210-7",
+      "species": "songbird",
+      "group": "roost-210",
+      "lift": 19.450000000000177,
+      "x": 12.46607961951865,
+      "y": 0.139,
+      "z": -206.86667171774135
+    },
+    "listener": {
+      "position": {
+        "x": 11.233906094891491,
+        "y": 4.147186639499888,
+        "z": -182.64657462606513
+      },
+      "forward": {
+        "x": 0.5295419349387557,
+        "y": -0.13501774908654188,
+        "z": -0.8374697287501933
+      },
+      "up": {
+        "x": 0.07215830067022602,
+        "y": 0.9908431800399111,
+        "z": -0.11411823786223498
+      },
+      "fov": 48.00000000000001,
+      "aspect": 1.7777777777777777
+    }
+  },
+  "previewSHA256": "e0a713933abc26bb925b3c23d75f81d0d86623e4d36d49994b1409a432de992e"
+}

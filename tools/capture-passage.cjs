@@ -1,6 +1,6 @@
 // Real-player capture at 60 simulation steps per second. The only player
 // inputs are clicking start, dragging around the rider and using the wheel.
-// The field samples are the public trial URLs with no steering or replay.
+// The field samples are the public trial URLs with no steering.
 const {chromium}=require('playwright-core');
 const fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
@@ -98,7 +98,6 @@ async function capture(browser,shot,offset){
     assert(!ticks.some(f=>f.blocked));
     if(id==='shore'){
       assert(ticks.some(f=>f.assist==='return')&&ticks.at(-1).auto);
-      fs.writeFileSync(file('track.json'),await page.evaluate(()=>rideInspect.recording(30)));
     }
     if(id==='skirt')assert(ticks.some(f=>f.assist==='skirt')&&ticks.at(-1).assist==='none');
     if(id==='leap')assert(ticks.filter(f=>f.leap>.22&&f.leap<.76&&!f.impacts).length>=28);

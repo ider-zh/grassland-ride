@@ -103,7 +103,7 @@ module.exports=async function encode({file,build,shots,width,height,fps},parts,{
   assert.equal(stills.length%columns,0);
   ff(...pictures,'-vf',
     "select='"+stills.map(n=>'eq(n,'+n+')').join('+')+"',scale=640:360:flags=lanczos,tile="+columns+'x'+stills.length/columns,'-frames:v','1','-q:v','2',file('trials.jpg'));
-  const report={complete:true,errors:[],sha256:build,movieSHA256:hash('finished.mp4'),trackSHA256:clip?null:hash('track.json'),
+  const report={complete:true,errors:[],sha256:build,movieSHA256:hash('finished.mp4'),
     posterSHA256:hash('trials.jpg'),frames,fps,seconds,streams,audio,shots:parts.map(p=>p.info),stills};
   fs.writeFileSync(file('validation.json'),JSON.stringify(report,null,2)+'\n');
   console.log('Verified',frames,'frames,',seconds,'seconds, stereo,',report.movieSHA256);

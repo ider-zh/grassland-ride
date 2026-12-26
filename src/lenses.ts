@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {terrain,chapterAt} from './route.js';
+import {terrain,chapterAt,obstaclesAt} from './route.js';
 import {sprintEffort} from './sprint.js';
 
 export const lenses=['随行','低机位','并肩','迎面','骑手视角','长焦','航拍','定点','运镜'];
@@ -83,7 +83,7 @@ export function createRig(){
   return (id:number,eye:T.Vector3,aim:T.Vector3,head:number,mount:import("./mount.js").Mount,camera:T.PerspectiveCamera,s:number,t:number,speed=0)=>{
     const {x,y}=mount.root.position;
     const auto=id===8;
-    if(auto)id=cuts[chapterAt(s)][Math.floor(t/7)%4];
+    if(auto)id=cuts[chapterAt(s)%cuts.length][Math.floor(t/7)%4];
     const cut=id!==last;last=id;
     // Keep the tripod and telephoto framing stable. Use a restrained
     // extension for first person and for composing a side profile.
@@ -119,4 +119,28 @@ export function createRig(){
     eye.y=Math.max(eye.y,terrain(eye.x,s-eye.z)+.42);
     return {cut,lens:lens+extra};
   };
+}
+
+// Sweep the chase arm through the same spatial grid as the horse. A soft
+// shoulder shortens the arm before a trunk crosses the viewing ray. The
+// normal follow spring eases back out as soon as the path is clear.
+export function clearTrail(eye:T.Vector3,focus:T.Vector3,s:number){
+  const dx=eye.x-focus.x,dz=eye.z-focus.z,dy=eye.y-focus.y
+  const reach=Math.hypot(dx,dz)
+  if(reach<2.6)return
+  let limit=reach
+  for(let d=1.6;d<=reach+.4;d+=.5){
+    const u=Math.min(1,d/reach),x=focus.x+dx*u,z=s-focus.z-dz*u
+    for(const obstacle of obstaclesAt(x,z)){
+      const {x:ox,z:oz,r,stone}=obstacle
+      if(stone&&stone.top+.3<focus.y+dy*u)continue
+      const along=((ox-focus.x)*dx+(s-oz-focus.z)*dz)/reach
+      if(along<1||along>reach+r)continue
+      const lateral=Math.abs((ox-focus.x)*dz-(s-oz-focus.z)*dx)/reach
+      const weight=1-T.MathUtils.smoothstep(lateral,r-.15,r+.6)
+      limit=Math.min(limit,T.MathUtils.lerp(reach,Math.max(2.45,along-r-.32),weight))
+    }
+  }
+  if(limit<reach)eye.lerp(focus,1-limit/reach)
+  eye.y=Math.max(eye.y,terrain(eye.x,s-eye.z)+.42)
 }

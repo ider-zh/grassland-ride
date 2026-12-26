@@ -10,7 +10,15 @@ export function createStudio(canvas:HTMLCanvasElement,camera:T.PerspectiveCamera
   clearCamera:(eye:T.Vector3,focus:T.Vector3)=>boolean){
   const panel=el('studio'),center=new T.Vector3(),pos=new T.Spherical();
   let on=false,s=0,detail:Photo,backup:T.PerspectiveCamera,drag:[number,number]|null=null;
-  function refresh(){
+  // Resolve every input against the latest camera pose. Wheel and pointer bursts
+  // share one preview submission, while the shutter always draws synchronously.
+  let pending=0;
+  function cancelPreview(){
+    if(pending)cancelAnimationFrame(pending);
+    pending=0;
+  }
+  function refresh(){updateView(false);}
+  function updateView(defer:boolean){
     camera.position.setFromSpherical(pos).add(center);
     camera.position.y=Math.max(camera.position.y,terrain(camera.position.x,s-camera.position.z)+.22);
     if(clearCamera(camera.position,center)){
@@ -19,11 +27,16 @@ export function createStudio(canvas:HTMLCanvasElement,camera:T.PerspectiveCamera
     }
     camera.fov=+field('focal').value;camera.updateProjectionMatrix();camera.lookAt(center);
     detail={look:field('look').value,dof:+field('dof').value,focus:+field('focusAt').value,hour:+field('exposure').value};
-    redraw(detail);
+    if(defer){
+      if(!pending)pending=requestAnimationFrame(()=>{pending=0;if(on)redraw(detail);});
+    }else{
+      cancelPreview();
+      redraw(detail);
+    }
   }
   function start(target:T.Vector3,at:number,hour:number){
     on=true;s=at;backup=camera.clone();panel.hidden=false;
-    document.body.classList.add('screening');
+    document.body.classList.add('photographing');
     center.copy(target);pos.setFromVector3(camera.position.clone().sub(center));
     field('focal').value=String(camera.fov);field('focusAt').value=String(pos.radius);field('exposure').value=String(hour);
     refresh();
@@ -32,9 +45,10 @@ export function createStudio(canvas:HTMLCanvasElement,camera:T.PerspectiveCamera
     panel.hidden=!panel.hidden;el('showPanel').hidden=!panel.hidden;
   }
   function exit(){
+    cancelPreview();
     el('showPanel').hidden=true;
     panel.hidden=true;on=false;drag=null;camera.copy(backup);
-    document.body.classList.remove('screening');resume();
+    document.body.classList.remove('photographing');resume();
   }
   function key(code:string){
     if(code==='Escape'||code==='KeyP'&&!panel.hidden){exit();return;}
@@ -51,7 +65,7 @@ export function createStudio(canvas:HTMLCanvasElement,camera:T.PerspectiveCamera
       refresh();
     }
   }
-  function wheel(d:number){pos.radius=clamp(pos.radius*Math.exp(Math.sign(d)*.093),.35,45);field('focusAt').value=String(pos.radius);refresh();}
+  function wheel(d:number){pos.radius=clamp(pos.radius*Math.exp(Math.sign(d)*.093),.35,45);field('focusAt').value=String(pos.radius);updateView(true);}
   for(const field of panel.querySelectorAll<HTMLElement>('input,select'))field.oninput=refresh;
   el('showPanel').onclick=el('hidePanel').onclick=toggle;
   el('exitStudio').onclick=exit;
@@ -81,7 +95,7 @@ export function createStudio(canvas:HTMLCanvasElement,camera:T.PerspectiveCamera
       if(!drag)return;
       pos.theta-=(e.clientX-drag[0])*.006;
       pos.phi=clamp(pos.phi-(e.clientY-drag[1])*.005,.055,Math.PI*.74);
-      drag=[e.clientX,e.clientY];refresh();
+      drag=[e.clientX,e.clientY];updateView(true);
     },
     up(){drag=null;}
   };

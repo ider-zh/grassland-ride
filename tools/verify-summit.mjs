@@ -1,4 +1,4 @@
-// Check the current hosted/offline player and the recorded experiments. These
+// Check the archived Summit player and its recorded experiments. These
 // comparisons operate on archived data and don't substitute for running a GPU.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
@@ -21,7 +21,7 @@ function verifyBuild({read,json},player){
   const scenes=['sprint','sprint&view=side','ridge','chimes','ridge-film','shore','step','stone','stone&pace=run',
     'descent','bay','camp','pines','ford','glacier','bridge','ascent','summit','lookout','meadow','merge']
   assert.deepEqual(host.entries,['',...scenes.map(k=>'?scene='+k)])
-  verifyFiles(host.files,true)
+  verifyFiles(host.files)
 }
 
 function verifyField({json}){
@@ -425,7 +425,7 @@ export function verifySummit(player,previous){
   assert.deepEqual(partial.errors,[])
   assert.equal(partial.samples.length,22)
   assert.deepEqual(partial.samples.map(s=>s.point),current.slice(0,22))
-  console.log('Current three-lap run completed on WebGL 2. WebGPU stopped after 22 of 36 samples.')
+  console.log('Archived Summit three-lap run completed on WebGL 2. WebGPU stopped after 22 of 36 samples.')
   verifyDescent(data,player,previous)
   console.log('Summit records match',player,'and the archived preview',prior)
 }

@@ -5,7 +5,7 @@ import type {Mood} from './behavior.js';
 import type {RidePose} from './model.js';
 export type Mount=ReturnType<typeof createMount>;
 export type MountPose=RidePose;
-export interface MountOptions {water?:boolean;rest?:boolean;wind?:number;pose?:MountPose;spur?:number;pressure?:number;leap?:number}
+export interface MountOptions {water?:boolean;rest?:boolean;wind?:number;phase?:number;spur?:number;pressure?:number;leap?:number}
 export type Art={mesh:typeof mesh;oval:typeof oval;line:typeof line;material:typeof material;skin:typeof skin};
 export type Tack={trim:T.MeshStandardMaterial;leather:T.MeshStandardMaterial;cream:T.MeshStandardMaterial;red:T.MeshStandardMaterial};
 import {behavior,grazingTime} from './behavior.js';
@@ -79,7 +79,7 @@ cell.xy+=vec2(sin(p.y*33.+p.z*19.),sin(p.z*26.-p.x*14.))*.32;
 vec2 hairs=vec2(cell.x*.75+cell.z,cell.y+.2*cell.z);vec2 jitter=vec2(sin(dot(floor(hairs),vec2(13.2,3.8))),cos(dot(floor(hairs),vec2(5.9,7.3))))*.28;
 float dapple=1.-smoothstep(.06,.46,length(fract(hairs)-.5-jitter));
 float brush=sin(p.y*174.+sin(p.z*29.)*2.)*.5+.5;
-diffuseColor.rgb*=gloss*(1.+flank*(dapple*.075+brush*.03));
+diffuseColor.rgb*=gloss*(1.+flank*(dapple*.021+brush*.03));
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.52,.38*smoothstep(.19,.46,p.z)*(1.-smoothstep(1.10,1.45,p.y)));
 #ifdef USE_COLOR
 // A broken saddle of roan hairs on the croup, in rest coordinates, follows
@@ -90,13 +90,13 @@ float saddle=smoothstep(.29,.53,p.z+ripple+.16*p.x)*smoothstep(1.34,1.55,p.y+.11
 float bloom=smoothstep(-.95,.72,swirl+.14*sin(62.*p.z)*sin(63.*p.y));
 if(marking<-.5){
   // GLB vertex colours already contain the large painted markings.
-  if(abs(marking+2.)<.1)diffuseColor.rgb*=1.+.23*dapple*smoothstep(1.26,1.51,p.y);
+  // Avoid a second high contrast dapple pass on WebGL.
 }else if(marking>1.5){
   float coatPatch=smoothstep(.29,.36,.23*swirl+.19*sin(p.y*11.+p.x*6.)+.21*sin(7.*p.z)+.47*smoothstep(.53,.93,p.z));
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.62,.53),coatPatch*smoothstep(1.12,1.52,p.y));
 }else if(marking>.5){
   float cloud=smoothstep(.15,.88,bloom)*smoothstep(1.26,1.51,p.y);
-  diffuseColor.rgb*=.73+.38*bloom+.24*dapple*cloud;
+  diffuseColor.rgb*=.82+.22*bloom+.08*dapple*cloud;
 }else{
   diffuseColor.rgb*=1.+saddle*(.06+.21*bloom);
 }
@@ -139,10 +139,11 @@ function horsehair(parent:T.Object3D,mat:T.MeshStandardMaterial,anchor:T.Vector3
       const radius=width*(1-q*.976)*(.88+.62*Math.sin(Math.PI*q));
       for(let k=0;k<sides;k++){
         const a=k/sides*TAU;
-        const swept=q*q*lift[j],wave=Math.sin(t*5.7+seed-q*5);
+        // Swing the tassel through an arc so a gust cannot stretch it into a spike.
+        const sweep=clamp(q*lift[j]*1.6,-.3,1.42),wave=Math.sin(t*5.7+seed-q*5);
         attr.setXYZ(j*sides+k,x+radius*Math.cos(a),
-          -drop*q+swept*.22+.009*q*q*wave+.30*radius*Math.sin(a),
-          length*(1-Math.exp(-q*2.6))+.009*Math.sin(q*4+seed)*q+swept*.38+radius*Math.sin(a));
+          -drop*q*Math.cos(sweep)+.009*q*q*wave+.30*radius*Math.sin(a),
+          length*(1-Math.exp(-q*2.6))+.009*Math.sin(q*4+seed)*q+drop*q*Math.sin(sweep)+radius*Math.sin(a));
       }
     }attr.needsUpdate=true;g.computeVertexNormals();
   };
@@ -169,7 +170,7 @@ export function createMount(root:T.Group,horse:Horse,style:Rider,pose:Partial<Mo
   const headPivot=new T.Group(),headArt=new T.Group();
   headPivot.position.set(0,2.526,-.05);headArt.position.copy(headPivot.position).negate();
   rider.add(headPivot);headPivot.add(headArt);
-  const hide=furMat(horse),dark=material('#392e2a'),leather=material('#75452c'),trim=material(style.band,{metalness:.32}),cream=material('#decba3'),red=material(style.scarf);
+  const hide=furMat(horse),dark=material('#392e2a'),leather=material('#75452c'),trim=material(style.band,{metalness:.19,roughness:.72}),cream=material('#decba3'),red=material(style.scarf);
   const actors=attachActors(root,body,horse.id,style.id),external=!!actors;
   const wardrobe=actors?.rider.wardrobe;
   const weave=material('#ffffff',{map:wardrobe?.silk??fabric(style),side:T.DoubleSide});
@@ -181,7 +182,7 @@ export function createMount(root:T.Group,horse:Horse,style:Rider,pose:Partial<Mo
   const flexQuarters=createQuarters(body,hide,horse,external?legs:undefined),tail=createTail(body,horse);
   const {face,mane,poll,ring,animate}=createHorseHead({external,neck,horse,hide,leather,trim,cream,red,material,skin,oval,line,mesh});
   // Saddle blanket wraps the barrel, embroidered panels hang over the flanks.
-  saddleCloth(body,weave);
+  saddleCloth(body,material('#b48f99',{map:weave.map,side:T.DoubleSide}));
   oval(body,leather,0,1.875,-.035,.285,.115,.315);oval(body,leather,0,1.93,.225,.27,.12,.084);
   for(const a of [-1,1]){
     oval(body,leather,a*.295,1.61,.39,.121,.155,.132);
@@ -195,7 +196,7 @@ export function createMount(root:T.Group,horse:Horse,style:Rider,pose:Partial<Mo
     oval(body,trim,a*.417,1.615,.393,.012,.055,.056);
     oval(body,red,a*.428,1.615,.393,.011,.036,.036);
     line(body,trim,[[a*.417,1.60,.392],[a*.43,1.555,.39],[a*.441,1.477,.392]],.006);
-    cloth.push(horsehair(body,red,V(a*.44,1.48,.39),.045,.135,.023,a*4));
+    cloth.push(horsehair(body,red,V(a*.448,1.48,.39),.045,.135,.023,a*4));
     const breast:[number,number,number][]=[];
     for(let k=0;k<=12;k++){
       const u=k/12,x=a*.372*Math.sin(u*Math.PI*.5),y=1.335+.33*u*u;
@@ -203,7 +204,7 @@ export function createMount(root:T.Group,horse:Horse,style:Rider,pose:Partial<Mo
     }
     line(body,red,breast,.023);
     line(body,leather,breast.map(([x,y,z])=>[x,y+.012,z-.013]),.008);
-    line(body,leather,[breast.at(-1)!,[a*.419,1.698,-.53],[a*.395,1.731,-.366],[a*.349,1.747,-.279]],.016);
+    line(body,leather,[breast.at(-1)!,[a*.434,1.681,-.659],[a*.461,1.698,-.53],[a*.445,1.731,-.366],[a*.383,1.747,-.279]],.016);
     oval(body,trim,...breast.at(-1)!,.028,.029,.025);
     for(const k of [3,6,9]){const [x,y,z]=breast[k];oval(body,trim,x,y,z-.020,.012,.016,.008);}
   }
@@ -212,8 +213,7 @@ export function createMount(root:T.Group,horse:Horse,style:Rider,pose:Partial<Mo
   oval(body,cream,0,1.76,.37,.355,.082,.083);
   for(const a of [-1,1]){
     const x=a*.197;line(body,leather,[[x,1.70,.423],[x,1.77,.454],[x,1.841,.385],[x,1.829,.321]],.019);
-    line(body,trim,[[a*.369,1.55,-.206],[a*.401,1.49,-.153],[a*.405,1.46,-.13]],.009);
-    line(body,leather,[[a*.382,1.43,-.152],[a*.40,1.40,-.135],[a*.392,1.37,-.106]],.014);
+    oval(body,leather,a*.214,1.927,-.211,.064,.047,.109);
   }
   let clock=0,pace=0,spur=pose.spur??0,pressure=pose.pressure??0;
   const gait=createStride(root,horse,pose.phase??0,actors?
@@ -280,13 +280,12 @@ export function createMount(root:T.Group,horse:Horse,style:Rider,pose:Partial<Mo
     salute(t:number){if(t-gesture>1.85)gesture=t;},pat(t:number){if(t-patStart>2.36)patStart=t;},inspect:()=>({rig:{cloth:clothContact.inspect(),...(actors?.inspect()??{source:'procedural',assets:[],bytes:0,meshes:0,joints:legs.length+1,weights:{}})},horse:horse.id,rider:style.id,mood,pose:{...gait.pose},seatHeight,lean,tailTip:tail.points.at(-1)!.toArray(),tailDock:tail.points[1].toArray(),
     expression:expression.inspect(),arms:limbs.map(f=>f.arm.inspect()),tailLocks:tail.guides.map(g=>g.nodes.at(-1)!.toArray()),
     feet:gait.feet.map(f=>({down:f.stance,sole:f.sole.toArray(),joints:f.joints.map(v=>v.toArray())}))}),
-    update(t:number,dt:number,speed:number,turn:number,distance:number,terrain:Terrain,{water=false,rest=false,wind=.29,pose:replay,spur:input=0,pressure:load=0,leap=0}:MountOptions={}){
-      if(replay){gesture=replay.gesture;patStart=replay.patStart;}
-      clock=t;pace=speed;spur=replay?replay.spur??0:input;
-      pressure=replay?replay.pressure??0:load;
-      const p=gait.update(dt,speed,turn,distance,terrain,body,replay?.phase,spur,pressure,leap);
+    update(t:number,dt:number,speed:number,turn:number,distance:number,terrain:Terrain,{water=false,rest=false,wind=.29,phase,spur:input=0,pressure:load=0,leap=0}:MountOptions={}){
+      clock=t;pace=speed;spur=input;
+      pressure=load;
+      const p=gait.update(dt,speed,turn,distance,terrain,body,phase,spur,pressure,leap);
       const rad=p.phase*TAU,post=p.trot*(1-p.run)*(.5+.5*Math.sin(rad-.58));
-      restTime=replay?.restTime??grazingTime(restTime,dt,rest&&speed<.28&&t-patStart>2.36&&t-gesture>1.85);
+      restTime=grazingTime(restTime,dt,rest&&speed<.28&&t-patStart>2.36&&t-gesture>1.85);
       mood=behavior(t,p.run,turn,gesture,patStart,speed,restTime,water);
       const {swish,salute,ease,steer,pat,beat,idle,lower,breath}=mood;
       const scan=mood.scan*(1-.68*pat-.27*lower),moving=1-idle;
@@ -302,8 +301,9 @@ export function createMount(root:T.Group,horse:Horse,style:Rider,pose:Partial<Mo
       const target=1.923+p.bob+.126*post+p.run*(.022+.019*p.drive)-.018*p.gather+.009*idle*breath+.012*running+.105*burst+.024*cue;
       seatRate+=((target-seatHeight)*159-seatRate*17)*dt;seatHeight+=seatRate*dt;
       const impact=(1-flight)*(moving*(1-p.run)*Math.sin(2*rad-.86)*(.24+.35*p.trot)+p.run*Math.sin(rad-.72));
+      const rise=clamp(seatHeight-(1.91+p.bob),-.014+.074*burst,.147+.061*burst);
       seat.position.set(.011*moving*Math.sin(rad)*(1-p.trot),
-        1.91+clamp(seatHeight-(1.91+p.bob),-.014+.074*burst,.147+.061*burst),
+        1.91+T.MathUtils.lerp(.009+.004*impact,rise,Math.max(p.trot,p.run,idle,burst)),
         -.026*post+.019*p.run-.026*p.drive-.062*burst-.034*cue-.21*fold);
       seat.rotation.x=-p.pitch*.52+.028*impact;seat.rotation.z=-p.roll*.46-.057*steer;seat.rotation.y=.037*Math.sin(rad)*moving*(1-p.run);
       const relaxed=idle*(.022*breath+.063-.21*lower);
@@ -329,7 +329,8 @@ export function createMount(root:T.Group,horse:Horse,style:Rider,pose:Partial<Mo
         const braced=f.arm.update(shoulder,bit,p.run,turn,dt,salute,ease,limbs[1].arm.grip,pat,contact,mood.lower,t,burst,cue,fold);
         mane.arm(a,f.arm.grip,f.arm.elbow,braced);
         hip.set(a*.147,.035,-.022).applyMatrix4(seat.matrix);
-        ankle.set(a*.354,1.265,-.124);
+        // Absorb the stride through the heel without sliding the toe across the iron.
+        f.flex(.018+.032*p.run+.039*burst+(.024+.064*p.run)*impact,ankle);
         knee.set(a*(.348+.018*p.run),1.622+.040*p.run+.25*(hip.y-1.945),-.247-.071*p.run+.32*(hip.y-1.945)-.016*impact);
         if(p.run){
           // Bend the knee forward in the sagittal plane while keeping the

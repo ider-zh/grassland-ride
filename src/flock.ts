@@ -1,4 +1,4 @@
-import type {Locate,WildlifeBatch} from './life.js'
+import type {LocateBird,WildlifeBatch} from './life.js'
 import {MathUtils} from 'three'
 import {arcAt,sampleRoad} from './circuit.js'
 import {roadLevel} from './highlands.js'
@@ -12,7 +12,7 @@ const crossings=[13420,13676,13900,14170,14470].map(marker=>{
 
 // Flights travel across the pass in world space. Each pair lags its
 // neighbour by a fraction of a wingbeat and glides on the same updraft.
-export function wildGeese(draw:WildlifeBatch,locate:Locate,x:number,s:number,t:number){
+export function wildGeese(draw:WildlifeBatch,locate:LocateBird,x:number,s:number,t:number){
   if(s<5270||s>6720||x<50)return
   for(const [i,gate] of crossings.entries()){
     if(hypot(x-gate.x,s-gate.s)>169)continue
@@ -31,7 +31,7 @@ export function wildGeese(draw:WildlifeBatch,locate:Locate,x:number,s:number,t:n
       const glide=smooth(sin(t*1.6-n*.34),-.51,.29)
       const lift=.82*sin(.77*t-j*.41)+.08*cos(cycle)*glide
       const y=gate.y+lift+.26*wing
-      locate('bird',east,y,north)
+      locate({id:'geese-'+i+'-'+j,group:'geese-'+i,species:'goose',lift:null,x:east,y,z:-north})
       draw.place(east,y,s-north,heading+.07*sin(.61*t-j),.054*sin(.72*t-j),size,.11*sin(.82*t+n))
       draw.oval(0x665f59,0,0,0,.106,.098,.34)
       draw.oval(0xebd4ad,0,-.048,-.038,.095,.069,.26)

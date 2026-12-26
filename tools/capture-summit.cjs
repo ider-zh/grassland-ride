@@ -123,7 +123,6 @@ async function capture(browser,shot,offset){
     if(id==='range')assert.ok(ticks[0].s<6200&&ticks.at(-1).s>=6320)
     if(id==='fire')assert.ok(ticks[0].s<8396&&ticks.at(-1).leg==='pines')
     if(id==='gate')assert.ok(ticks[0].lap===0&&ticks.at(-1).lap===1)
-    if(!boards&&id==='gate')fs.writeFileSync(file('track.json'),await page.evaluate(()=>rideInspect.recording(7)))
     fs.writeFileSync(file(id+'.json'),JSON.stringify({build,shot,offset,errors,ticks}))
   }finally{await page.close()}
 }

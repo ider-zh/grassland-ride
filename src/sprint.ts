@@ -18,7 +18,7 @@ function spurCue(age:number){
   if(age<.26)return 2*ramp((age-.1)/.16)-1
   return 1-ramp((age-.26)/.4)
 }
-export interface SprintSave {
+export interface SprintState {
   horse:string
   reserve:number
   remaining:number
@@ -37,7 +37,7 @@ export class Sprint {
   private load=0
   private release=0
   private units:number
-  constructor(readonly horse:Horse,saved?:SprintSave){
+  constructor(readonly horse:Horse,saved?:SprintState){
     const {capacity,duration}=horse.sprint
     this.units=capacity
     if(!saved||!Number.isFinite(saved.reserve)||saved.reserve<0||saved.reserve>1)return
@@ -53,7 +53,7 @@ export class Sprint {
       if(!this.active&&typeof saved.release==='number'&&Math.abs(saved.release)<=1)this.release=saved.release
     }
   }
-  snapshot():SprintSave{
+  snapshot():SprintState{
     return {horse:this.horse.id,reserve:this.units/this.horse.sprint.capacity,
       remaining:this.remaining,rest:this.rest,queued:this.queued,load:this.load,release:this.release}
   }

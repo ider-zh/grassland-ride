@@ -22,16 +22,6 @@ function verify(){
     if(shot.id==='start')assert(first.speed===0&&last.speed>1&&last.auto);
     if(shot.id==='shore'){
       assert(!first.auto&&last.auto&&actions.includes('return'));
-      const track=read('track.json');
-      assert.equal(track.version,'snowline/2');
-      assert(track.frames.length>=ticks.length);
-      const rendered=track.frames.slice(-ticks.length);
-      for(const [i,t] of ticks.entries()){
-        const f=rendered[i];
-        assert.equal(f.t,t.t);
-        assert.equal(f.x,t.x);
-        assert.equal(f.s,t.s);
-      }
     }
     if(shot.id==='step')assert(last.s>1015&&actions.length===1);
     if(shot.id==='skirt')assert(actions.includes('skirt')&&last.assist==='none');

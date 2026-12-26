@@ -6,7 +6,7 @@ import {createSolver,guide,join} from "./strands.js";
 import {createLocks} from "./locks.js";
 
 // Each station is a cross-section of the neck: height, centre aft, width, depth.
-export const neckProfile=[[-.24,.018,.314,.341],[.012,-.055,.337,.437],[.24,-.155,.303,.401],
+export const neckProfile=[[-.24,.018,.314,.341],[.012,-.055,.354,.447],[.24,-.155,.314,.404],
   [.42,-.249,.257,.339],[.58,-.342,.215,.280],[.735,-.427,.163,.203],[.83,-.45,.102,.119]];
 
 const V=(...p:number[])=>new T.Vector3(...p);
@@ -21,8 +21,8 @@ function profile(y:number){
 
 function makeGuide(at:number,layer:number,side:number,seed:number,horse:Horse){
   const e=[.18,.68,1][layer];
-  const y0=.815-.396*at,drop=horse.mane*[.212,.302,.374][layer]*
-    (.82+.22*Math.sin(at*Math.PI)+.128*Math.cos(seed))*(1-.42*at*at);
+  const y0=.815-.396*at,drop=horse.mane*[.206,.318,.357][layer]*
+    (.82+.22*Math.sin(at*Math.PI)+.181*Math.cos(seed))*(1-.42*at*at);
   const rest=[];
   for(let i=0;i<=8;i++){
     const q=i/8;
@@ -34,7 +34,7 @@ function makeGuide(at:number,layer:number,side:number,seed:number,horse:Horse){
       r.z+(r.y+gap)*Math.cos(curl)+.03*q*Math.cos(seed)));
   }
   return guide(rest,2,{side,at,seed,exposure:e,axis:V(0,.69,-.72),twist:.32*Math.sin(seed),
-    width:[.068,.059,.036][layer]*(.9+.11*Math.cos(seed)),drag:8.8-e*2.5,
+    width:[.077,.062,.029][layer]*(.9+.11*Math.cos(seed)),drag:9.6-e*3.6,
     flex:.000016+.000038*e,inertia:.42+.33*e});
 }
 

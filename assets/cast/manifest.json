@@ -2,7 +2,7 @@
   {
     "file": "frost.glb",
     "role": "horse",
-    "bytes": 5623576,
+    "bytes": 5725020,
     "joints": 31,
     "meshes": 4,
     "clips": [
@@ -31,12 +31,12 @@
         "duration": 0.5232862234115601
       }
     ],
-    "vertices": 75299
+    "vertices": 76735
   },
   {
     "file": "kite.glb",
     "role": "rider",
-    "bytes": 3235492,
+    "bytes": 3321160,
     "joints": 11,
     "meshes": 7,
     "clips": [
@@ -65,12 +65,12 @@
         "duration": 0.5232862234115601
       }
     ],
-    "vertices": 38025
+    "vertices": 39351
   },
   {
     "file": "ember.glb",
     "role": "horse",
-    "bytes": 5624012,
+    "bytes": 5725420,
     "joints": 31,
     "meshes": 4,
     "clips": [
@@ -99,12 +99,12 @@
         "duration": 0.49309664964675903
       }
     ],
-    "vertices": 75299
+    "vertices": 76735
   },
   {
     "file": "moon.glb",
     "role": "rider",
-    "bytes": 2982048,
+    "bytes": 3069996,
     "joints": 11,
     "meshes": 7,
     "clips": [
@@ -133,12 +133,12 @@
         "duration": 0.49309664964675903
       }
     ],
-    "vertices": 34548
+    "vertices": 35874
   },
   {
     "file": "ink.glb",
     "role": "horse",
-    "bytes": 5624116,
+    "bytes": 5725400,
     "joints": 31,
     "meshes": 4,
     "clips": [
@@ -167,12 +167,12 @@
         "duration": 0.5077430605888367
       }
     ],
-    "vertices": 75299
+    "vertices": 76735
   },
   {
     "file": "reed.glb",
     "role": "rider",
-    "bytes": 3081784,
+    "bytes": 3170016,
     "joints": 11,
     "meshes": 7,
     "clips": [
@@ -201,6 +201,6 @@
         "duration": 0.5077430605888367
       }
     ],
-    "vertices": 36058
+    "vertices": 37384
   }
 ]

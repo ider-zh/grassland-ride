@@ -144,12 +144,17 @@ async function check(){
     assert(gesture.salute>.8&&gesture.drink);
     assert(metrics.maxGap<.105);assert.equal(metrics.drift,0);assert(metrics.blends>90);assert.equal(metrics.strides.length,5);
     const sprint=await page.evaluate(()=>{
+      let stirrup=0,rein=0,flex=0;
       let stretch=0,hairPenetration=0,clothPenetration=0,drift=0,contacts=0;
       const pairs=[];
       for(let i=0;i<9;i++){
         const h=Math.floor(i/3),r=i%3,peak=rig.horses[h].sprint.peak;
         draw(h,r);
         let at=0,prior;
+        const body=mount.root.children[0],point=new rig.T.Vector3();
+        const boots=body.children.filter(o=>o.isGroup&&o.userData.driver?.endsWith('_Boot'));
+        const straps=body.children.filter(o=>o.material?.vertexColors&&o.geometry?.attributes.position.count===25*8);
+        if(boots.length!==2||straps.length!==2)throw Error('Missing live tack');
         const run={lean:0,grip:0,seat:0,head:0,forward:0,poll:0},burst={...run};
         const joint=name=>mount.root.getObjectByName(name);
         const seat=joint('Rider_Seat'),head=joint('Rider_Head'),spine=joint('Rider_Spine'),poll=joint('Horse_Poll');
@@ -171,6 +176,19 @@ async function check(){
           at+=speed/60;
           mount.update(j/60,1/60,speed,0,at,()=>0);
           const sample=mount.inspect();
+          // Compare the actual boot transforms and first rein rings with their contacts.
+          for(const [k,boot] of boots.entries()){
+            const x=k?.355:-.355;
+            point.set(x,1.174,-.225).applyQuaternion(boot.quaternion).add(boot.position);
+            stirrup=Math.max(stirrup,Math.hypot(point.x-x,point.y-1.174,point.z+.225));
+            flex=Math.max(flex,Math.abs(boot.rotation.x));
+            const p=straps[k].geometry.attributes.position;
+            point.set(0,0,0);
+            for(let i=0;i<8;i++){point.x+=p.getX(i);point.y+=p.getY(i);point.z+=p.getZ(i);}
+            point.multiplyScalar(1/8);
+            const [gx,gy,gz]=sample.arms[k].grip;
+            rein=Math.max(rein,Math.hypot(point.x-gx,point.y-gy,point.z-gz));
+          }
           if(j>=60&&j<120)measure(sample,run,60);
           if(j>=210)measure(sample,burst,120);
           clothPenetration=Math.max(clothPenetration,sample.rig.cloth.penetration);
@@ -189,12 +207,13 @@ async function check(){
           rise:burst.seat-run.seat,drop:run.head-burst.head,forward:burst.forward-run.forward,neck:run.poll-burst.poll,
           run:run.lean*180/Math.PI,burst:burst.lean*180/Math.PI});
       }
-      return {pairs,contacts,drift,stretch,hairPenetration,clothPenetration};
+      return {pairs,contacts,drift,stirrup,rein,flex,stretch,hairPenetration,clothPenetration};
     });
     console.log('Sprint pairs',JSON.stringify(sprint));
     assert(sprint.pairs.every(p=>p.lean>.54&&p.lean<.87&&p.reach>.14&&p.rise>.05));
     assert(sprint.pairs.every(p=>p.drop>.14&&p.forward>.24&&p.neck>.18));
     assert.equal(sprint.drift,0);
+    assert(sprint.stirrup<1e-6&&sprint.rein<1e-6&&sprint.flex>.1);
     assert(sprint.contacts>300&&sprint.stretch<.01&&sprint.hairPenetration<.001&&sprint.clothPenetration<.001);
     // Compare a real link against the same ticks replayed without its cue.
     // Preserve gait, speed and phase in the control so only the second push
@@ -213,7 +232,7 @@ async function check(){
           for(let i=0;i<=110;i++){
             if(active&&i===36)sp.press();
             if(active&&i)sp.advance(dt);
-            const inputs=active?{spur:sp.cue,pressure:sp.pressure}:{pose:pose[i]};
+            const inputs=active?{spur:sp.cue,pressure:sp.pressure}:{phase:pose[i].phase,pressure:pose[i].pressure};
             mount.update(i*dt,i?dt:0,speed,0,i*speed*dt,()=>0,inputs);
             if(active)pose.push({...mount.snapshot(),spur:0});
             if(i!==60&&i!==66&&i!==76&&i!==110)continue;

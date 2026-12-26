@@ -23,7 +23,7 @@ async function run(){
         if(!reference)return pcm;
         const rms=[0,1].map(channel=>{
           const samples=pcm.getChannelData(channel).slice(.45*rate,.64*rate);
-          // Remove the continuous breeze, bird song and breathing bed.
+          // Remove the continuous breeze and breathing bed.
           const baseline=reference.getChannelData(channel).slice(.45*rate,.64*rate);
           return Math.sqrt(samples.reduce((n,x,i)=>n+(x-baseline[i])**2,0)/samples.length);
         });
@@ -39,8 +39,8 @@ async function run(){
     assert.ok(far.rms[1]<.35*right.rms[1]);
     assert.deepEqual(right.events,repeated.events);
     assert.notEqual(right.events.signature,alternate.events.signature);
-    assert.ok(right.events.eventCount>1);
-    assert.equal(right.events.decoded,15);
+    assert.equal(right.events.eventCount,1);
+    assert.equal(right.events.decoded,19);
     assert.ok(right.events.beat>=7);
     console.log(JSON.stringify({right,left,far,repeated,alternate}));
     const chimes=await page.evaluate(async()=>{

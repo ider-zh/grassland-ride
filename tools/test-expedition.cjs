@@ -62,28 +62,6 @@ async function test(){
     const live=await snap()
     assert(live.simulation.stokedAt>.1&&live.simulation.life.calledAt>.2&&Math.abs(live.simulation.hour-6.5)<.1)
     await shot('dawn')
-    await tab('reel')
-    const pending=page.waitForEvent('download');await click('#saveRide')
-    const file=await (await pending).path(),frames=JSON.parse(fs.readFileSync(file)).frames
-    console.log('Track',frames.length,'frames')
-    assert(frames.length>190)
-    await page.setInputFiles('#rideFile',file)
-    await page.waitForFunction(()=>document.querySelector('#openRide').innerText==='使用当前轨迹')
-    for(const mode of ['rider','director']){
-      let first
-      for(const steps of [[2.7],[.35,.6,.25,1.5]]){
-        await page.selectOption('#edit',mode);await click('#review')
-        for(const dt of steps)await step(dt)
-        const result=await snap()
-        assert.equal(await page.evaluate(()=>rideInspect.state().screening),true)
-        console.log(mode,hash(result))
-        if(first)assert.deepEqual(result,first)
-        first=result
-        await key('Escape')
-        assert.equal((await snap()).simulation.s,live.simulation.s)
-        await tab('reel')
-      }
-    }
     await page.addInitScript(()=>Object.defineProperty(navigator,'gpu',{value:undefined}))
     await load('webgpu')
     assert.equal(await page.evaluate(()=>rideInspect.state().backend),'WebGL 2')

@@ -1,10 +1,10 @@
-// Stable ids are used in saves. Hair lengths, markings and clothing silhouettes
+// Stable ids identify the preferred pair. Hair lengths, markings and clothing silhouettes
 // are independent of the common bit, saddle and stirrup attachment points.
 export const horses=[
-  {id:'frost',name:'霜岚',type:'银灰斑驳',coat:'#b7c1ca',point:'#434255',pattern:1,socks:[0,3],
+  {id:'frost',name:'霜岚',type:'银灰斑驳',coat:'#ddd9ce',point:'#4d4c53',pattern:1,socks:[0,3],
    sprint:{capacity:3,peak:16,duration:3,recharge:2.6},
    neckScale:[.96,1.07,1.02],headScale:[.98,1,1.01],carriage:.055,
-   locks:['#202137','#33344b','#454763','#696881','#838297','#4b4c64'],mane:1.16,tail:1.09,tempo:.98},
+   locks:['#182336','#25334a','#384960','#52627b','#758397','#3b5069'],mane:1.16,tail:1.09,tempo:.98},
   {id:'ember',name:'赤霞',type:'金鬃栗毛',coat:'#ac4c22',point:'#572a20',pattern:0,socks:[0,1,2,3],
    sprint:{capacity:2,peak:17.2,duration:2.8,recharge:2.3},
    neckScale:[.97,.95,.96],headScale:[.95,.97,.95],carriage:-.018,
@@ -22,7 +22,7 @@ export interface Rider {
   scarf:string;band:string;hair:string;skin:string;cape:number;
 }
 export const riders:Rider[]=[
-  {id:'kite',name:'赤鸢',type:'赤巾游侠',style:'crest',coat:'#292440',silk:'#952538',scarf:'#f13f25',band:'#ffc673',hair:'#eee2c4',skin:'#bd7853',cape:.89},
+  {id:'kite',name:'赤鸢',type:'赤巾游侠',style:'crest',coat:'#21325a',silk:'#952538',scarf:'#f13f25',band:'#ca9c56',hair:'#f4d388',skin:'#bd7853',cape:.89},
   {id:'moon',name:'月隐',type:'兜帽巡山客',style:'hood',coat:'#17485a',silk:'#16305a',scarf:'#36c7bc',band:'#e3c790',hair:'#26233b',skin:'#925337',cape:1.04},
   {id:'reed',name:'青梭',type:'斗笠行者',style:'hat',coat:'#106054',silk:'#176759',scarf:'#e78422',band:'#ffda8b',hair:'#201e2e',skin:'#b97855',cape:.64}
 ];
