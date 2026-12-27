@@ -2,6 +2,7 @@ import * as T from 'three';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {seasonAt,seasonalColor,type Season} from './seasons.js';
 import {createBlades,createSeedHeads,createAlpineBloom} from './grass.js';
+import {sunflowerBeds,sunflowerCover} from './sunflowers.js';
 
 import {prepareUplands,uplands} from './uplands.js';
 import {lanternFlies} from './beacons.js';
@@ -69,8 +70,8 @@ export function createLand(scene:T.Scene){
   soil.onBeforeCompile=sh=>{
     sh.uniforms.tones=tones;
     sh.uniforms.gustStrength=gustStrength;sh.uniforms.windTime=time;sh.uniforms.rain=rain;
-    sh.vertexShader='varying vec2 cliff;attribute float spur;varying float branch;attribute float track; attribute float along; attribute float verge; varying vec2 field; varying float lane; varying float shoulder;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n cliff=vec2(position.y,normal.y);field=vec2(position.x,along);branch=spur;lane=track;shoulder=verge;');
-    sh.fragmentShader=seasonalColor+'varying vec2 cliff;varying float branch;uniform float gustStrength,windTime,rain;varying vec2 field;varying float lane;varying float shoulder;\n'+noise+windShader+'\n'+sh.fragmentShader.replace('#include <color_fragment>',`
+    sh.vertexShader='varying float sunflowers;varying vec2 cliff;attribute float spur;varying float branch;attribute float track; attribute float along; attribute float verge; varying vec2 field; varying float lane; varying float shoulder;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n sunflowers=uv.x;cliff=vec2(position.y,normal.y);field=vec2(position.x,along);branch=spur;lane=track;shoulder=verge;');
+    sh.fragmentShader=seasonalColor+'varying float sunflowers;varying vec2 cliff;varying float branch;uniform float gustStrength,windTime,rain;varying vec2 field;varying float lane;varying float shoulder;\n'+noise+windShader+'\n'+sh.fragmentShader.replace('#include <color_fragment>',`
 float n=noise2(field*.125)*.56+noise2(field*.46)*.31+noise2(field*2.)*.13;
 float swath=noise2(vec2(field.x*.038+field.y*.026,field.y*.14));
 float grit=noise2(mat2(8.3,5.7,-5.7,8.3)*field);
@@ -107,6 +108,14 @@ if(ridge>0.){
   surface=mix(surface,mix(ridgeGround,rock,max(face,(1.-cover)*turf*.47)),ridge);
 }
 surface=mix(surface,vegetation(surface,.63+.36*smoothstep(.15,.7,n)),(1.-snow)*turf*(1.-.88*sidePath)*smoothstep(.45,.89,cliff.y));
+if(sunflowers>0.&&field.y<2000.){
+  float light=smoothstep(.24,.77,.42*swath+.34*n+.24*grit);
+  vec3 heads=mix(vec3(.205,.104,.012),vec3(1.,.57,.02),light);
+  float range=length(vViewPosition);
+  heads*=1.+(.94*smoothstep(.29,.69,islands)-.45)*(1.-.46*smoothstep(68.,175.,range));
+  float cover=sunflowers*(1.-tones.w)*smoothstep(18.,46.,range);
+  surface=mix(surface,heads,cover*(.7+.3*flecks));
+}
 surface*=mix(vec3(1.),vec3(.54,.61,.73),rain*(1.-snow));
 surface=mix(surface,vec3(.19,.29,.083),.35*turf*(smoothstep(4080.,4280.,field.y)-smoothstep(5090.,5400.,field.y)));
 diffuseColor.rgb*=surface*mix(vec3(.46,.59,.67),vec3(1.12,1.09,.96),sunPatch)*(.85+.26*grit);`).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
@@ -190,23 +199,27 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
   const palette=new Map<string,T.Color>();
   function surface(start:number){
     const p:number[]=[],idx:number[]=[],along:number[]=[],track:number[]=[],spur:number[]=[],verge:number[]=[];
+    const uv:number[]=[];
     const xs=[-480,-260,-210];
     for(let x=-181;x<=-31;x+=2)xs.push(x);
     for(let j=-27;j<=27;j+=1.5)xs.push(j);
     for(let x=31;x<=181;x+=2)xs.push(x);xs.push(210,260,480);
     for(let i=0;i<=18;i++)for(const dx of xs){
-      const s=start+i*2,x=road(s)+dx;
-      p.push(x,ground(x,s),-i*2);along.push(s%32768);track.push(dx);spur.push(branchLane(s));verge.push(Math.abs(dx)-shoulderWidth(s,Math.sign(dx)));
+      const s=start+i*2,x=road(s)+dx,branch=branchLane(s);
+      uv.push(sunflowerCover(x,s,dx,branch),0);
+      p.push(x,ground(x,s),-i*2);along.push(s%32768);track.push(dx);spur.push(branch);verge.push(Math.abs(dx)-shoulderWidth(s,Math.sign(dx)));
     }
     for(let j=0;j<18;j++)for(let i=0;i<xs.length-1;i++){
       const a=j*xs.length+i,b=a+xs.length;idx.push(a,a+1,b,a+1,b+1,b);
     }
     const g=geometry(p,[],idx);
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     g.setAttribute('spur',new T.Float32BufferAttribute(spur,1));
     g.setAttribute('track',new T.Float32BufferAttribute(track,1));g.setAttribute('along',new T.Float32BufferAttribute(along,1));
     g.setAttribute('verge',new T.Float32BufferAttribute(verge,1));
     return new T.Mesh(g,soil);
   }
+  const sunflowers=sunflowerBeds(scene,windShader,time,gustStrength);
   const drawNorth=relief(scene,soil),brook=glacialStream(scene),flies=lanternFlies(scene);
   const grove=uplands(scene,{leaf,tuft:tuftGeometry,short:distantTuft,sparse,flower:bloom,seed:seedGeometry});
   function* assemble(k:number){
@@ -298,7 +311,13 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
       const mid=start+r()*tile,base=road(mid)+(r()<.5?-1:1)*(2.7+r()*18),color=(flowers>.35?['#ffb11b','#ffdc67','#fff7db']:['#ffbd27','#fff7db','#9e87de'])[q%3];
       for(let j=0;j<19;j++){
         const s=mid+(r()-.5)*2.7,x=base+(r()-.5)*2.7;if(Math.abs(x-road(s))<2.35||onBranch(x-road(s),s,-1.6)||reserved(x,s,-1))continue;
-        const y=ground(x,s),h=.29+r()*.28;if(submerged(y,s))continue;blob(x,y+h*.5,start-s,.011,h*.52,.012,'#748647');
+        // Keep the low flowers along the lane. Thin only the hidden
+        // understory, after taking the height sample to preserve the seed.
+        const h=.29+r()*.28;
+        if(flowers>.1&&j%6!==0&&sunflowerCover(x,s,x-road(s),branchLane(s))>.89)continue;
+        const y=ground(x,s);
+        if(submerged(y,s))continue;
+        blob(x,y+h*.5,start-s,.011,h*.52,.012,'#748647');
         const r0=.057+flowers*.062;blob(x,y+h,start-s,r0,.03,r0,color);
       }
     }
@@ -379,6 +398,8 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
     yield;
     const details=new T.Mesh(geometry(dp,dc,faces),rockMat);
     details.castShadow=true;group.add(details);
+    // All solid scenery in this tile shares the sightline material.
+    for(const item of obstacles)item.fades=true;
     return {group,obstacles,tuft,seedHeads,count,spikes,details,permanent,flowers:petals.length,
       alpineBed,blooms:alpineBed?.count??0};
   }
@@ -476,6 +497,7 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
     prepare(s,x,t);updateFringe(x,s,density);
     rain.value=wet;gustStrength.value=windStrength(wind);
     time.value=t;grassStart.value=s%32768;
+    sunflowers(x,s,density,tones.value.w);
     drawNorth(x,s);brook(x,s,t);grove(x,s,density);flies(x,s,t,hour);
     for(const [k,chunk] of chunks){
       const {group:g,tuft:grass,seedHeads:spikes}=chunk;g.position.z=s-k*tile;

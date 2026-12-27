@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {batch} from './scenery.js'
+import {batch,roadside} from './scenery.js'
 import {chimeNotes,chimePost,strikeAt,flagGates,gateLane,gateWidth,ribbonLane,type Flags} from './ridgeline.js'
 import {branchLane,routeX,terrain,type Obstacle} from './route.js'
 
@@ -112,12 +112,12 @@ export function buildChimes(parent:T.Group,stop:(x:number,z:number,r:number)=>vo
 function raceStandards(scene:T.Scene,obstacles:Obstacle[]){
   const gates=flagGates.map(({s,side},i)=>{
     const x=routeX(s)+gateLane*side,post=gateWidth*side
-    const group=new T.Group()
+    const group=roadside()
     group.name='ridge-standard'
     group.position.set(x,terrain(x,s),0);scene.add(group)
     const {add,build}=batch(group)
     const color=side<0?'#c34229':'#11847e'
-    obstacles.push({x:x+post,z:s,r:.47})
+    obstacles.push({x:x+post,z:s,r:.47,fades:true})
     add(cylinder(.063,5.22,.11),post,2.39,0,wood)
     add(cylinder(.05,gateWidth*2+.55),0,4.62,0,wood,0,0,PI/2)
     add(cylinder(.036,1.05),side*(gateWidth-.37),4.25,0,wood,0,0,side*.785)
@@ -157,7 +157,7 @@ function raceStandards(scene:T.Scene,obstacles:Obstacle[]){
   })
   const markers=[6089,6095,6101,6106,6112].map((s,i)=>{
     const x=routeX(s)+branchLane(s)+ribbonLane(s)+(i===2?1.92:1.59)
-    const group=new T.Group();group.position.set(x,terrain(x,s),0);scene.add(group)
+    const group=roadside();group.position.set(x,terrain(x,s),0);scene.add(group)
     group.name='lookout-ribbons'
     const {add,build}=batch(group),h=i===2?2.24:1.26
     for(let k=0;k<3;k++)add(new T.DodecahedronGeometry(.45-.078*k).scale(1,.48,.86),0,k*.24,0,k===1?'#ab8b74':'#606273',k*1.5)
@@ -168,7 +168,7 @@ function raceStandards(scene:T.Scene,obstacles:Obstacle[]){
     const tie=new T.Group(),size=i===2?.5:.31
     tie.position.y=h-.06-4.55*size;tie.scale.setScalar(size);group.add(tie)
     const animate=silk(tie,'#44dacb')
-    obstacles.push({x,z:s,r:.58})
+    obstacles.push({x,z:s,r:.58,fades:true})
     return (at:number,t:number)=>{
       group.visible=Math.abs(at-s)<85
       if(group.visible){group.position.z=at-s;animate(t+i*.27)}
@@ -186,11 +186,11 @@ export function ridgeMarkers(scene:T.Scene,obstacles:Obstacle[]){
   const posts=[[5960,0],[5996,1],[6031,-1],[6128,1],[6172,-1]].map(([s,side])=>{
     const lane=branchLane(s)
     const x=routeX(s)+(side?lane+3.42*side:lane*.5)
-    const group=new T.Group()
+    const group=roadside()
     group.name=side?'bell-trail':'ridge-fork'
     group.position.set(x,terrain(x,s),0)
     scene.add(group)
-    obstacles.push({x,z:s,r:side?.97:1.14})
+    obstacles.push({x,z:s,r:side?.97:1.14,fades:true})
     const {add,build}=batch(group)
     const h=side?1.28+.13*cos(s):2.93,r=side?.16:.29
     for(let j=0;j<4;j++){

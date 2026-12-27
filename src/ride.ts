@@ -63,7 +63,7 @@ async function run(){
   let path=startAt(0,1.65);
   let gait=0,speed=1.65,s=0,meters=0,t=0,hour=7.33,lane=0,paused=false;
   let vista=0,orbit=-.60,height=.045,zoom=5.30,head=0,camReady=false;
-  let dayBlend=0,skipHours=0,steerLean=0;
+  let dayBlend=0,skipHours=0,steerLean=0,trailPull=0;
   const aim=new T.Vector3(),eye=new T.Vector3(),camLook=new T.Vector3();
   type Film='prologue'|'tour'|'ridge';
   let film:Film|false='prologue',shot=-1,cut=false,returnAngle=0;
@@ -697,12 +697,15 @@ async function run(){
       if(departure?.(t,eye,aim,mount.root.position,head))departure=null;
       camera.updateProjectionMatrix();
     }
+    const chasing=!film&&!opening&&!leaving&&!lensId&&!detail&&wardrobe.hidden;
+    if(!camReady||!chasing)trailPull=0;
+    if(chasing)trailPull=clearTrail(eye,aim,s,dt,trailPull);
     if(film||opening||leaving||!camReady||lensId===4){camera.position.copy(eye);camLook.copy(aim);camReady=true;}
     const followRate=1-Math.exp(-dt*8);
     if(!film&&!opening&&!lensId)orbitEye(camera.position,eye,x,followRate);
     else camera.position.lerp(eye,followRate);
     camLook.lerp(aim,1-Math.exp(-dt*8.8));
-    if(!film&&!opening&&!leaving&&!lensId&&!detail&&wardrobe.hidden)clearTrail(camera.position,camLook,s);
+    if(chasing)camera.position.y=Math.max(camera.position.y,ground(camera.position.x,s-camera.position.z)+.42);
     if(!film&&!opening&&(lensId===0||lensId===7))mount.clearCamera(camera.position,camLook);
     camera.lookAt(camLook);
     soundState.listener=listenerPose(camera,s);

@@ -85,8 +85,12 @@ async function photo(page){
 }
 async function depart(page){
   await page.keyboard.press('Tab');
+  assert(await page.locator('#logbook .tabs [data-page="map"]').evaluate(el=>el.matches(':focus-visible')),
+    'The journal still has visible keyboard focus');
   await page.click('#home');
   await page.waitForSelector('#rideNew');
+  await page.locator('#start h2').dblclick();
+  assert.equal(await page.evaluate(()=>getSelection().toString()),'','The cover title is not selectable');
   const start=await page.evaluate(()=>{
     rideInspect.advance(3.6,false);
     const before=rideInspect.snapshot();
@@ -142,6 +146,49 @@ async function crossing(page){
   assert(air>=27&&crest>.36&&tick>60&&!blocked&&guide==='跃过矮石');
   save('leap',jump.picture);
 }
+async function nearbyScenery(page){
+  const url=new URL(source);
+  url.search='?inspect&capture&scene=pines&renderer='+(gpu?'webgpu':'webgl2');
+  await page.goto(url.href);
+  await page.waitForFunction(()=>window.rideInspect);
+  // Set a side view once, then leave the player's orbit and zoom untouched.
+  async function track(start,ticks,from,to){
+    await page.mouse.move(from,300);
+    await page.mouse.down();
+    await page.mouse.move(to,300);
+    await page.mouse.up();
+    const run=await page.evaluate(([start,ticks])=>{
+      rideInspect.jump(start,10.2);
+      const distances=[];
+      let peak=0;
+      for(let i=0;i<ticks;i++){
+        rideInspect.advance(1/60,false);
+        const {x,camera:[cx,,cz]}=rideInspect.snapshot();
+        const distance=Math.hypot(cx-x,cz);
+        if(i)peak=Math.max(peak,Math.abs(distance-distances.at(-1)));
+        distances.push(distance);
+      }
+      const {mark,orbit}=rideInspect.state();
+      return {mark,orbit,peak,min:Math.min(...distances),max:Math.max(...distances)};
+    },[start,ticks]);
+    console.log(backend,'roadside tracking from',start,run);
+    assert(run.peak<.06,'Passing a nearby obstacle must not cause a zoom jump');
+    return run;
+  }
+  // Moraine at 9087 m and firs at 9092 and 9101 m, then the opposite side at the yurts.
+  const pines=await track(9081,235,300,472);
+  assert(pines.mark>9107&&Math.abs(pines.orbit+1.452)<.01);
+  assert(pines.max-pines.min<.5,'Passing trees and rocks must preserve framing');
+  const camp=await track(8396,220,650,166);
+  assert(camp.mark>8420&&Math.abs(camp.orbit-1.452)<.01);
+  assert(camp.max-camp.min<2.5,'The camera should only ease inward at the tent');
+  const restored=await page.evaluate(()=>{
+    rideInspect.jump(9081,10.2);
+    const {x,camera:[cx,,cz]}=rideInspect.snapshot();
+    return Math.hypot(cx-x,cz);
+  });
+  assert(restored>7.45,'A chapter cut must clear the previous obstacle response');
+}
 async function trials(page){
   for(const [scene,expect,seconds] of [['shore','return',10],['step','none',6],['stone','skirt',10],['stone&pace=run','leap',3]]){
     const url=new URL(source);
@@ -170,6 +217,8 @@ async function trials(page){
 async function test(){
   const args=gpu?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan']:
     process.env.USE_GL?['--ignore-gpu-blocklist','--use-gl=angle','--use-angle=gl','--ozone-platform=x11']:['--enable-unsafe-swiftshader','--use-angle=swiftshader'];
+  // Reproduce F7 caret browsing even in headless Chromium.
+  args.push('--blink-settings=caretBrowsingEnabled=true');
   const browser=await chromium.launch({executablePath:process.env.CHROME,args});
   try{
     const page=await browser.newPage({viewport:{width:928,height:522},reducedMotion:'reduce'});
@@ -182,11 +231,14 @@ async function test(){
     await page.goto(url.href);
     await page.waitForFunction(()=>window.rideInspect);
     assert.equal(await page.evaluate(()=>rideInspect.state().backend),backend);
+    await page.keyboard.press('Control+Home');
+    assert.equal(await page.evaluate(()=>getSelection().type),'None','Riding should not put a text caret in the HUD');
     await closeUp(page);
     await orbit(page);
     await photo(page);
     await depart(page);
     await crossing(page);
+    await nearbyScenery(page);
     await trials(page);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}

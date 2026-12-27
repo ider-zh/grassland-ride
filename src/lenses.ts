@@ -121,28 +121,33 @@ export function createRig(){
   };
 }
 
-// Sweep the chase arm through the same spatial grid as the horse. A soft
-// shoulder shortens the arm before a trunk crosses the viewing ray. The
-// normal follow spring eases back out as soon as the path is clear.
-export function clearTrail(eye:T.Vector3,focus:T.Vector3,s:number){
+// Trees, rocks and small props clear the saddle in both renderers. Keep
+// the camera outside buildings on sustained shots. Measure the requested
+// arm each tick, so a previous correction cannot compound at the edge.
+export function clearTrail(eye:T.Vector3,focus:T.Vector3,s:number,dt=Infinity,previous=0){
   const dx=eye.x-focus.x,dz=eye.z-focus.z,dy=eye.y-focus.y
   const reach=Math.hypot(dx,dz)
-  if(reach<2.6)return
+  if(reach<=2.45)return 0
   let limit=reach
   for(let d=1.6;d<=reach+.4;d+=.5){
     const u=Math.min(1,d/reach),x=focus.x+dx*u,z=s-focus.z-dz*u
     for(const obstacle of obstaclesAt(x,z)){
+      if(obstacle.fades)continue
       const {x:ox,z:oz,r,stone}=obstacle
-      if(stone&&stone.top+.3<focus.y+dy*u)continue
       const along=((ox-focus.x)*dx+(s-oz-focus.z)*dz)/reach
       if(along<1||along>reach+r)continue
+      if(stone&&stone.top+.3<focus.y+dy*Math.min(1,along/reach))continue
       const lateral=Math.abs((ox-focus.x)*dz-(s-oz-focus.z)*dx)/reach
       const weight=1-T.MathUtils.smoothstep(lateral,r-.15,r+.6)
       limit=Math.min(limit,T.MathUtils.lerp(reach,Math.max(2.45,along-r-.32),weight))
     }
   }
-  if(limit<reach)eye.lerp(focus,1-limit/reach)
-  eye.y=Math.max(eye.y,terrain(eye.x,s-eye.z)+.42)
+  // A passing corner can change the geometric limit by several metres.
+  // Bound motion in metres per second and settle more slowly on release.
+  const delta=(reach-limit-previous)*(1-Math.exp(-dt*4))
+  const pull=Math.min(reach-2.45,previous+T.MathUtils.clamp(delta,-1.1*dt,1.5*dt))
+  if(pull>0)eye.lerp(focus,pull/reach)
+  return pull
 }
 
 // After a whistle, keep the rider and the lamb on opposite sides of the

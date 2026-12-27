@@ -119,7 +119,7 @@ export function sceneBuffers(device:GPUDevice,textureLayout:GPUBindGroupLayout){
       // Skinning alone cannot distinguish the cast: reins, eyes and scarves
       // are separate rigid or simulated meshes.
       const kind=object.userData.beacon?9:object.userData.highland?6:object.userData.horizon?7:
-        object.userData.meltwater?8:object.userData.lake?3:g.attributes.track?1:g.attributes.flex?2:lightless?4:object.userData.roadside?5:0
+        object.userData.meltwater?8:object.userData.lake?3:object.userData.sunflower?10:g.attributes.track?1:g.attributes.flex?2:lightless?4:object.userData.roadside?5:0
       if((first+count)*28>instances.length)throw Error('WebGPU instance pool exceeded')
       for(let i=0;i<count;i++){
         const offset=(first+i)*28

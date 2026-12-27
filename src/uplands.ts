@@ -45,7 +45,7 @@ function survey(origin:number){
       let list=parts.get(kind)
       if(!list){list=[];parts.set(kind,list)}
       list.push({x:q.x,s:q.s,width,h:height,depth,angle:rng()*6.28,lean:sign()*rng(),shade:rng()})
-      if(solid>0)solids.push({x:q.x,z:q.s,r:solid})
+      if(solid>0)solids.push({x:q.x,z:q.s,r:solid,fades:true})
     }
     const level=roadLevel(origin),creek=byRiver(origin+24),snow=snowZone(origin)
     const forest=origin<sections[1].start

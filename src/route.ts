@@ -29,7 +29,8 @@ export function terrain(x:number,s:number,projection?:Projection){
 // z is the absolute station, not the renderer's camera-relative Z. Keep
 // the stamped stone axes so a flat slab and a tree are not identical walls.
 export interface Stone {height:number;rx:number;rz:number;angle:number;top:number}
-export interface Obstacle { x:number; z:number; r:number;stone?:Stone }
+// Roadside batches with the saddle cutout still collide with the horse.
+export interface Obstacle { x:number; z:number; r:number;stone?:Stone;fades?:boolean }
 export const isStep=(item:Obstacle)=>!!item.stone&&item.stone.height<=.25;
 const obstacles=new Map<string|number,Obstacle[]>();
 const cells=new Map<number,Set<Obstacle>>();

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {routeX,terrain,chapters,setObstacles,landmarks,type Obstacle} from './route.js';
 import {random} from './land.js';
-import {batch} from './scenery.js';
+import {batch,roadside} from './scenery.js';
 import {fold} from './shepherd.js';
 import {fireLights,highMarkers} from './beacons.js';
 import type {Flags} from './ridgeline.js';
@@ -26,7 +26,7 @@ function buildSites(scene:T.Scene,obstacles:Obstacle[]){
   const timber='#623725',bark='#926046',straw='#e6b76c',cream='#fff0cf',red='#b24428',teal='#265e64';
   const colors=[teal,cream,red,'#507445',straw];
   return landmarks.map(site=>{
-    const group=new T.Group(),solid=batch(group),glow=batch(group,true);
+    const group=roadside(),solid=batch(group),glow=batch(group,true);
     const sign=Math.sign(site.offset),cx=6*sign,z=-3;
     const cloth:T.Mesh<T.PlaneGeometry>[]=[];
     let rotor:T.Group|undefined,ring:((time:number)=>void)|undefined;
@@ -34,7 +34,7 @@ function buildSites(scene:T.Scene,obstacles:Obstacle[]){
     function block(x:number,y:number,z:number,w:number,h:number,d:number,color:string,tilt=0){
       solid.add(cube(w,h,d),x,y,z,color,0,0,tilt);
     }
-    function stop(x:number,z:number,r:number){obstacles.push({x:x+site.x,z:site.s-z,r:r+.58});}
+    function stop(x:number,z:number,r:number,fades=true){obstacles.push({x:x+site.x,z:site.s-z,r:r+.58,fades});}
     function post(x:number,z:number,h:number){
       block(x,h*.5-.09,z,.22,h+.42,.22,timber);
       block(x,h,z,.34,.17,.34,straw);
@@ -42,7 +42,7 @@ function buildSites(scene:T.Scene,obstacles:Obstacle[]){
     }
     switch(site.id){
       case 'mill': {
-        stop(cx,z,3);
+        stop(cx,z,3,false);
         solid.add(cylinder(1.64,2.9,8.5),cx,4,z,cream);
         solid.add(new T.ConeGeometry(2.2,2.8,18),cx,9.6,z,red);
         for(const h of [1,4,7])solid.add(cylinder(3.03-.15*h,3.03-.15*h,.18),cx,h,z,timber);
@@ -107,7 +107,7 @@ function buildSites(scene:T.Scene,obstacles:Obstacle[]){
         for(let i=0;i<8;i++)block(cx,3.61+i*.26,z,6-i*.74,.27,5.21,bark);
         block(cx,1.15,z+2.78,1.35,2.36,.22,red);
         block(cx-1.86,5.16,z-.81,.79,2.75,.8,'#654c4a');
-        for(const side of [-1,1])for(const end of [-1,1])stop(cx+side*1.43,z+end*1.24,1.92);
+        for(const side of [-1,1])for(const end of [-1,1])stop(cx+side*1.43,z+end*1.24,1.92,false);
         break;
       }
       case 'arch':
@@ -190,8 +190,8 @@ function buildSites(scene:T.Scene,obstacles:Obstacle[]){
 
 export function createCamp(scene:T.Scene){
   const {s:s0,x:baseX}=campfire,baseY=terrain(baseX,s0);
-  const camp=new T.Group(),solid=batch(camp),glow=batch(camp,true),rand=random(709);
-  const obstacles=[{x:baseX,z:s0,r:1.8}];
+  const camp=roadside(),solid=batch(camp),glow=batch(camp,true),rand=random(709);
+  const obstacles:Obstacle[]=[{x:baseX,z:s0,r:1.8,fades:true}];
   const windows=fireLights(scene),alpine=highMarkers(scene,obstacles);
   windows.light(baseX,s0,baseY+2.14);
   const red='#a03325',umber='#653a2a',ivory='#fff0c5',gold='#dd9f48';
@@ -226,7 +226,7 @@ export function createCamp(scene:T.Scene){
   const rail=(x:number,z:number,along:boolean)=>{
     const y=terrain(x,z);
     for(const h of [.38,.72])solid.add(cube(along?.095:2.08,.12,along?1.72:.095),x,y+h,s0-z,umber);
-    for(const i of [-.7,0,.7])obstacles.push({x:x+(along?0:i),z:z+(along?i:0),r:.58});
+    for(const i of [-.7,0,.7])obstacles.push({x:x+(along?0:i),z:z+(along?i:0),r:.58,fades:true});
   };
   for(const side of [-1,1]){
     const z=penS+side*1.68;
@@ -264,7 +264,7 @@ export function createCamp(scene:T.Scene){
     const group=new T.Group(),{add,build}=batch(group);
     group.name='chapter-marker';
     group.position.set(x,y,0);scene.add(group);
-    obstacles.push({x,z:s,r:.92});
+    obstacles.push({x,z:s,r:.92,fades:true});
     for(let n=0;n<5;n++){
       const stone=new T.DodecahedronGeometry(.72-n*.086).scale(1,.45,.83);
       add(stone,rand()*.16,n*.37-n*n*.021,0,n%2?'#776d65':'#a39a83',rand()*tau);

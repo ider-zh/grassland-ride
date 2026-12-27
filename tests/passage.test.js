@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene,Group,PerspectiveCamera,Vector3,Mesh,MeshStandardMaterial} from 'three';
 import {createLand} from '../src/land.js';
-import {createCamp} from '../src/camp.js';
+import {campfire,createCamp} from '../src/camp.js';
+import {clearTrail} from '../src/lenses.js';
 import {sightline} from '../src/sightline.js';
-import {terrain,passable,routeX,hoofGround} from '../src/route.js';
+import {terrain,passable,routeX,hoofGround,landmarks} from '../src/route.js';
 import {startAt,travel,rates} from '../src/navigation.js';
 import {createStride} from '../src/stride.js';
 import {horses} from '../src/cast.js';
@@ -21,6 +22,29 @@ test('a chapter sign and flag can clear the sightline but the rider never opts i
   sightline(world)(new PerspectiveCamera(),new Vector3(4.79,4,0),1);
   assert(marker.children.every(piece=>piece.userData.roadside));
   assert(!actor.userData.roadside);
+});
+test('camp stones, birches and the ridge fork clear the view while a yurt remains solid',()=>{
+  const world=new Scene();
+  createCamp(world);
+  sightline(world)(new PerspectiveCamera(),new Vector3(),1);
+  for(const name of ['cabin','ridge-fork','ridge-standard','summit-chimes']){
+    const site=world.getObjectByName(name);
+    assert(site);
+    const meshes=[];
+    site.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial)meshes.push(o)});
+    assert(meshes.length&&meshes.every(m=>m.userData.roadside),name);
+  }
+  const distance=(x,s)=>{
+    const y=terrain(x,s)+2;
+    const eye=new Vector3(x,y,8),look=new Vector3(x,y,0);
+    assert(!passable(x,s),'the horse must still collide');
+    clearTrail(eye,look,s+4);
+    return eye.z;
+  };
+  const cabin=landmarks.find(l=>l.id==='cabin');
+  assert.equal(distance(campfire.x,campfire.s),8);
+  assert.equal(distance(cabin.x-7,cabin.s+4),8);
+  assert(distance(routeX(8406)-12,8406)<4);
 });
 function offRoad(x,s,yaw,gait){
   land.prepare(s);

@@ -1,5 +1,12 @@
 import * as T from 'three';
 
+// These static groups can cross the line of sight from the camera to the saddle.
+export function roadside(){
+  const group=new T.Group();
+  group.userData.roadside=true;
+  return group;
+}
+
 // Bake static colored pieces into one mesh per material and moving group.
 export function batch(parent:T.Object3D,lit=false){
   const p:number[]=[],c:number[]=[],m=new T.Matrix4(),v=new T.Vector3(),tint=new T.Color(),q=new T.Quaternion();

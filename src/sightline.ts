@@ -31,6 +31,7 @@ function openView(material:T.Material,subject:T.Vector3){
 export function sightline(scene:T.Scene){
   const focus=new T.Vector3(),point=new T.Vector3(),patched=new WeakSet<T.Material>();
   const frustum=new T.Frustum(),matrix=new T.Matrix4(),bounds=new T.Box3();
+  const scanned=new WeakSet<T.Object3D>();
   function mask(mesh:T.Mesh){
     mesh.userData.roadside=true;
     for(const material of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
@@ -47,8 +48,14 @@ export function sightline(scene:T.Scene){
     const ends=shadowTiers[quality].ends;
     const shadowLimit=ends[ends.length-1]+34;
     for(const chunk of scene.children){
-      if(chunk.name==='chapter-marker'||chunk.name==='boreal-grove'){
-        for(const child of chunk.children)if(child instanceof T.Mesh&&!(child.material instanceof T.MeshBasicMaterial))mask(child);
+      if(chunk.userData.roadside||chunk.name==='chapter-marker'||chunk.name==='boreal-grove'){
+        if(!scanned.has(chunk)){
+          // Include the nested chimes, but leave fire, smoke and lights alone.
+          chunk.traverse(child=>{
+            if(child instanceof T.Mesh&&child.material instanceof T.MeshStandardMaterial)mask(child);
+          });
+          scanned.add(chunk);
+        }
         continue;
       }
       if(chunk.name!=='meadow-tile')continue;

@@ -23,7 +23,7 @@ function opening(x:number,s:number){
 export const finish=8400;
 export const chapters=[
   {at:0,name:'风起牧场',place:'木栏与牧群',hour:7.33,sky:'sun',accent:'#b4c782'},
-  {at:910,name:'金色花海',place:'野花盛开的南坡',hour:9,sky:'breeze',accent:'#edbc56'},
+  {at:910,name:'金色花海',place:'向日葵盛开的南坡',hour:9,sky:'breeze',accent:'#edbc56'},
   {at:1950,name:'白桦溪谷',place:'白桦林与浅滩',hour:10.7,sky:'rain',accent:'#76bdb3'},
   {at:2890,name:'云影长坡',place:'沿丘陵奔跑的马群',hour:12.4,sky:'cloud',accent:'#a6c879'},
   {at:4120,name:'松林山道',place:'雾中的林间小径',hour:15.4,sky:'mist',accent:'#609e87'},

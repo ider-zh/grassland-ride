@@ -1,5 +1,8 @@
 :root{--porcelain:#f8f1db;--brass:#e9c58a;--ink:#172c2e;--book:"STKaiti","KaiTi","Noto Serif CJK SC",serif}
 [hidden]{display:none!important}
+/* Keep browser caret navigation and drag selections off the play surface.
+   Dialogs and their keyboard focus indicators remain native. */
+#view,#hud,#start,#message,#toast{-webkit-user-select:none;user-select:none;caret-color:transparent}
 body{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif}
 button,input,select{font:inherit;accent-color:#f5c877}
 button{font-size:12px;transition:background .2s,color .2s,border-color .2s}

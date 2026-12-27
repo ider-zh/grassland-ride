@@ -55,6 +55,20 @@ fn wind(p:vec2f,t:f32)->f32{
     p.y+=v.uv.x*smoothstep(56.,64.,distance(frame.origin.xz,p.xz)/v.uv.y);
   }
   let time=frame.eye.w;
+  if(obj.params.x==10.){
+    let root=vec2f(m[3].x,frame.origin.w-m[3].z);
+    p+=v.feature.x*wind(root,time)*vec3f(.135,-.014,-.039);
+    let base=m[3].xyz;
+    let reach=distance(base.xz,frame.origin.xz);
+    p.y-=smoothstep(18.,51.,reach)*(2.34*length(m[1].xyz)-.31);
+    if(reach<22.){
+      let ray=frame.origin.xyz+vec3f(0.,1.58,0.)-frame.eye.xyz;
+      let u=clamp(dot(base.xz-frame.eye.xz,ray.xz)/max(.01,dot(ray.xz,ray.xz)),0.,1.);
+      let offset=base-frame.eye.xyz-u*ray;
+      let part=1.-smoothstep(.9,2.12,length(vec3f(offset.xz,min(0.,offset.y+2.68))));
+      p+=part*vec3f(v.feature.x*offset.x*.48,base.y-p.y-.22,v.feature.x*offset.z*.48);
+    }
+  }
   if(obj.params.x==2.){
     let flex=v.feature.x;
     p.y-=.49*frame.tones.w*m[1].y*v.pos.y;
@@ -127,6 +141,16 @@ fn soil(v:Vertex)->vec3f{
   }
   dry=mix(dry,vegetation(dry,.63+.36*smoothstep(.15,.7,n)),
     (1.-snow)*meadow*(1.-.88*side)*smoothstep(.45,.89,v.normal.y));
+  if(v.info.x==1. && v.uv.x>0.){
+    let swath=fieldNoise(vec2f(p.x*.038+p.y*.026,p.y*.14));
+    let islands=fieldNoise(p*vec2f(2.4,1.65))*.63+fieldNoise(p*5.3)*.37;
+    let lit=smoothstep(.24,.77,.42*swath+.34*n+.24*detail);
+    let reach=distance(frame.eye.xyz,v.world);
+    let heads=mix(vec3f(.205,.104,.012),vec3f(1.,.57,.02),lit)*
+      (1.+(.94*smoothstep(.29,.69,islands)-.45)*(1.-.46*smoothstep(68.,175.,reach)));
+    let cover=v.uv.x*(1.-frame.tones.w)*smoothstep(18.,46.,reach);
+    dry=mix(dry,heads,cover*(.7+.3*smoothstep(.42,.63,islands+.15*(detail-.5))));
+  }
   if(v.info.x==6. && v.color.r>0.){
     let face=smoothstep(.075,.57,1.-v.normal.y);
     let swath=fieldNoise(vec2f(p.x*.038+p.y*.026,p.y*.14));
@@ -234,6 +258,7 @@ fn reflected(p:vec3f,eye:vec3f,d:f32)->vec3f{
   let fire=frame.flame.w*vec3f(1.,.33,.08)*max(.12,dot(n,normalize(glow)))/(1.+dot(glow,glow));
   var rgb=diffuse*(ambient+fire)+(diffuse*(1.-F)+spec)*frame.direct.xyz*frame.sun.w*visibility*nl;
   if(kind==2.){rgb+=vec3f(.023,.021,.003)+.08*col.rgb*visibility;}
+  if(kind==10.){rgb+=.29*diffuse*ambient;}
   if(kind==4.){rgb=col.rgb;}
   if(kind==9.){return col;}
   if(kind==8.){rgb+=.135*col.rgb+vec3f(.017,.064,.074)*pow(1.-abs(dot(n,view)),2.);}

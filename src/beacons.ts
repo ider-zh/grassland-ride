@@ -2,7 +2,7 @@ import * as T from 'three'
 import {sampleRoad,arcAt,projectRoad} from './circuit.js'
 import {summitBell} from './highlands.js'
 import {buildChimes,silk} from './waystone.js'
-import {batch} from './scenery.js'
+import {batch,roadside} from './scenery.js'
 import {terrain,routeX,type Obstacle} from './route.js'
 import {chimePost} from './ridgeline.js'
 import {random} from './seeds.js'
@@ -36,11 +36,11 @@ export function fireLights(scene:T.Scene){
 }
 
 export function highMarkers(scene:T.Scene,solids:Obstacle[]){
-  const group=new T.Group()
+  const group=roadside()
   group.name='summit-chimes';scene.add(group)
   const bellX=summitBell.x+chimePost.x,bellS=summitBell.s-chimePost.z
   group.position.set(summitBell.x,terrain(bellX,bellS),0)
-  const animate=buildChimes(group,(_x,_s,r)=>solids.push({x:bellX,z:bellS,r:r+.57}),summitBell.yaw)
+  const animate=buildChimes(group,(_x,_s,r)=>solids.push({x:bellX,z:bellS,r:r+.57,fades:true}),summitBell.yaw)
   const r=random(7362)
   const spots=[8417,8670,9010,9310,9660,9809,10010,10210,10865,11015,11460,11610,
     11772,11896,12030,12170,12330,12462,12567,12688,12794,12855,12942,13042,13122,13242,13420,13638,13910,14100,14470,14625]
@@ -76,7 +76,7 @@ export function highMarkers(scene:T.Scene,solids:Obstacle[]){
     const tie=new T.Group();tie.scale.setScalar(mountain?.4:.24)
     tie.position.set(mountain?.27:0,h-.54-tie.scale.y*4.55,0)
     root.add(tie)
-    solids.push({x,z:s,r:radius+.44})
+    solids.push({x,z:s,r:radius+.44,fades:true})
     return {x,s,root,fly:silk(tie)}
   })
   return (x:number,s:number,t:number)=>{
