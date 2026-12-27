@@ -24,6 +24,34 @@ export const bells={station:6080,offset:92}
 export const branchReach=145
 export const forkOpen=(s:number)=>s>=crest.at&&s<bells.station-branchReach
 
+// Flags hang from the side of the trail. Ordinary riders can stay in
+// the middle. Only the optional challenge interprets taps as lane changes.
+export const flagGates=[{s:5970,side:-1},{s:6010,side:1},{s:6050,side:-1}]
+export const gateLane=2.25,gateWidth=1.44
+export const overlook={at:6101,offset:6.3,end:6120}
+export function ribbonLane(s:number){
+  return overlook.offset*smooth(s,6086,6099)*(1-smooth(s,6104,overlook.end))
+}
+export function startFlags(){return {target:0,lane:0,slope:0,next:0,hits:0,lastHit:false}}
+export type Flags=ReturnType<typeof startFlags>
+export function crossFlags(run:Flags,s:number,next:number,steer:number){
+  const gate=flagGates[run.next]
+  if(!gate)run.target=0
+  else if(steer)run.target=Math.sign(steer)*gateLane
+  // A critically damped lane change in travelled metres, independent of
+  // framerate or gait. At rest a tap only sets intent.
+  const ds=next-s,w=.42,decay=Math.exp(-w*ds),delta=run.lane-run.target
+  const before=run.lane,v=run.slope+w*delta
+  run.lane=run.target+(delta+v*ds)*decay
+  run.slope=(run.slope-w*v*ds)*decay
+  if(gate&&s<gate.s&&next>=gate.s){
+    const crossing=lerp(before,run.lane,(gate.s-s)/ds)
+    run.lastHit=Math.abs(crossing-gate.side*gateLane)<gateWidth
+    if(run.lastHit)run.hits++
+    run.next++
+  }
+}
+
 function shelf(dx:number,lane:number){
   const outer=Math.abs(dx-lane)
   const outlook=5*smooth(lane,71,91)

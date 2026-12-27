@@ -144,3 +144,21 @@ export function clearTrail(eye:T.Vector3,focus:T.Vector3,s:number){
   if(limit<reach)eye.lerp(focus,1-limit/reach)
   eye.y=Math.max(eye.y,terrain(eye.x,s-eye.z)+.42)
 }
+
+// After a whistle, keep the rider and the lamb on opposite sides of the
+// frame. Ease back to the previous orbit as the pen falls behind.
+export function shepherdView(eye:T.Vector3,aim:T.Vector3,root:T.Vector3,s:number,t:number,
+    lamb:import('./shepherd.js').Lamb,aspect:number){
+  if(lamb.phase==='idle'||lamb.phase==='greet')return
+  const dx=lamb.x-root.x,dz=s-lamb.s,range=Math.hypot(dx,dz)
+  const weight=T.MathUtils.smoothstep(t-lamb.called,3.3,4.8)*
+    (1-T.MathUtils.smoothstep(range,6.8,12.5))*
+    (lamb.phase==='home'?1-T.MathUtils.smoothstep(t-lamb.arrived,3,5):1)
+  if(!weight)return
+  const angle=T.MathUtils.clamp(Math.atan2(dz,Math.max(1.7,-dx)),-.24,.69)
+  const radius=Math.max(7,range*1.12)*Math.max(1,1.1/aspect)
+  const x=root.x+.5*dx,z=.5*dz,y=root.y+1.17
+  const mix=(a:number,b:number)=>T.MathUtils.lerp(a,b,weight)
+  aim.set(mix(aim.x,x),mix(aim.y,y),mix(aim.z,z))
+  eye.set(mix(eye.x,x+radius*Math.sin(angle)),mix(eye.y,y+3.1),mix(eye.z,z+radius*Math.cos(angle)))
+}

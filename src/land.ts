@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {seasonAt,seasonalColor,type Season} from './seasons.js';
 import {createBlades,createSeedHeads,createAlpineBloom} from './grass.js';
 
 import {prepareUplands,uplands} from './uplands.js';
@@ -63,11 +64,13 @@ function reserved(x:number,s:number,r=0){
 }
 export function createLand(scene:T.Scene){
   const time={value:0},gustStrength={value:1},rain={value:0},trail=hoofTrail();
+  const tones={value:new T.Vector4(0,0,0,0)};
   const soil=new T.MeshStandardMaterial({color:0xffffff,roughness:.95});
   soil.onBeforeCompile=sh=>{
+    sh.uniforms.tones=tones;
     sh.uniforms.gustStrength=gustStrength;sh.uniforms.windTime=time;sh.uniforms.rain=rain;
     sh.vertexShader='varying vec2 cliff;attribute float spur;varying float branch;attribute float track; attribute float along; attribute float verge; varying vec2 field; varying float lane; varying float shoulder;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n cliff=vec2(position.y,normal.y);field=vec2(position.x,along);branch=spur;lane=track;shoulder=verge;');
-    sh.fragmentShader='varying vec2 cliff;varying float branch;uniform float gustStrength,windTime,rain;varying vec2 field;varying float lane;varying float shoulder;\n'+noise+windShader+'\n'+sh.fragmentShader.replace('#include <color_fragment>',`
+    sh.fragmentShader=seasonalColor+'varying vec2 cliff;varying float branch;uniform float gustStrength,windTime,rain;varying vec2 field;varying float lane;varying float shoulder;\n'+noise+windShader+'\n'+sh.fragmentShader.replace('#include <color_fragment>',`
 float n=noise2(field*.125)*.56+noise2(field*.46)*.31+noise2(field*2.)*.13;
 float swath=noise2(vec2(field.x*.038+field.y*.026,field.y*.14));
 float grit=noise2(mat2(8.3,5.7,-5.7,8.3)*field);
@@ -103,6 +106,7 @@ if(ridge>0.){
   vec3 ridgeGround=mix(tread,sedge,path*(1.-.92*sidePath));
   surface=mix(surface,mix(ridgeGround,rock,max(face,(1.-cover)*turf*.47)),ridge);
 }
+surface=mix(surface,vegetation(surface,.63+.36*smoothstep(.15,.7,n)),(1.-snow)*turf*(1.-.88*sidePath)*smoothstep(.45,.89,cliff.y));
 surface*=mix(vec3(1.),vec3(.54,.61,.73),rain*(1.-snow));
 surface=mix(surface,vec3(.19,.29,.083),.35*turf*(smoothstep(4080.,4280.,field.y)-smoothstep(5090.,5400.,field.y)));
 diffuseColor.rgb*=surface*mix(vec3(.46,.59,.67),vec3(1.12,1.09,.96),sunPatch)*(.85+.26*grit);`).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
@@ -112,8 +116,10 @@ roughnessFactor=clamp(.92+.12*(grit-.5)-rain*(.16+.43*mud)*(1.-snow),.25,1.);`);
   const grassStart={value:0};
   const leaf=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x282908});
   leaf.onBeforeCompile=sh=>{
+    sh.uniforms.tones=tones;
     sh.uniforms.gustStrength=gustStrength;sh.uniforms.pressure={value:trail.texture};sh.uniforms.uWind=time;sh.uniforms.patchStart=grassStart;
-    sh.vertexShader='uniform sampler2D pressure;uniform float gustStrength,uWind;uniform float patchStart;attribute float flex;varying float bent;\n'+windShader+'\n'+sh.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=vec4(transformed,1.);
+    sh.vertexShader='uniform vec4 tones;uniform sampler2D pressure;uniform float gustStrength,uWind;uniform float patchStart;attribute float flex;varying float bent;\n'+windShader+'\n'+sh.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=vec4(transformed,1.);
+mvPosition.y*=1.-.49*tones.w;
 mvPosition=instanceMatrix*mvPosition;
 float along=patchStart-(modelMatrix*mvPosition).z;
 float gust=gustStrength*windAt(vec2(mvPosition.x,along),uWind-flex*.37);
@@ -131,7 +137,7 @@ if(abs(along-patchStart)<26.&&abs(instanceMatrix[3].x-cameraPosition.x)<34.){
 bent=gust*min(1.,flex*3.3);
 vec4 worldPosition=modelMatrix*mvPosition;
 mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).replace('#include <worldpos_vertex>','');
-    sh.fragmentShader='varying float bent;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=vec3(1.+.19*bent,1.+.17*bent,1.+.09*bent);').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal*=faceDirection;');
+    sh.fragmentShader=seasonalColor+'varying float bent;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=vegetation(diffuseColor.rgb,.91)*vec3(1.+.19*bent,1.+.17*bent,1.+.09*bent);').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal*=faceDirection;');
   };
   const tuftGeometry=createBlades(random(13218)),seedGeometry=createSeedHeads();
   const distantTuft=tuftGeometry.clone();
@@ -165,6 +171,13 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
     return flowers;
   }
   const rockMat=new T.MeshStandardMaterial({roughness:.88,side:T.DoubleSide,vertexColors:true,flatShading:true});
+  rockMat.onBeforeCompile=sh=>{
+    sh.uniforms.tones=tones;
+    sh.fragmentShader=seasonalColor+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec3 raw=diffuseColor.rgb;
+      float leafMask=smoothstep(.008,.043,raw.g-max(raw.r*.74,raw.b*1.25));
+      diffuseColor.rgb=mix(raw,vegetation(raw,.45),leafMask);`);
+  };
   // Share vertices within each faceted rock, flower and trunk. A base
   // icosahedron then needs 12 position/color entries for its 20 triangles.
   function indexedRock(detail:number){
@@ -458,7 +471,8 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
       if(side>=245){complete=false;break}
     }
   }
-  function update(s:number,t:number,density:number,x=road(s),wet=0,wind=.29,hour=12){
+  function update(s:number,t:number,density:number,x=road(s),wet=0,wind=.29,hour=12,season:Season='native',elapsed=t){
+    tones.value.fromArray(seasonAt(season,elapsed));
     prepare(s,x,t);updateFringe(x,s,density);
     rain.value=wet;gustStrength.value=windStrength(wind);
     time.value=t;grassStart.value=s%32768;
@@ -472,7 +486,7 @@ mvPosition=viewMatrix*worldPosition;gl_Position=projectionMatrix*mvPosition;`).r
         chunk.alpineBed.visible=chunk.alpineBed.count>0;
       }
       const reach=density<.6?32:70;
-      const amount=1-T.MathUtils.smoothstep(d,reach,reach+36);
+      const amount=(1-T.MathUtils.smoothstep(d,reach,reach+36))*(1-tones.value.w);
       details.geometry.setDrawRange(0,permanent+Math.floor(flowers*amount/3)*3);
       grass.geometry=density<.6||d>54?sparse:d>35||density<.88?distantTuft:tuftGeometry;
 

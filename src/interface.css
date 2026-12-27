@@ -25,6 +25,20 @@ body:has(#start:not([hidden]):not([inert])) #hud,body:has(#studio:not([hidden]))
 #sign{position:absolute;top:12%;left:50%;transform:translateX(-50%);font:24px var(--book);letter-spacing:.24em;white-space:nowrap;opacity:0;transition:opacity .66s;text-shadow:0 2px 13px #141c1c}
 #sign small{display:block;margin-top:.67em;text-align:center;font:11px sans-serif;letter-spacing:.31em;color:#ffebb3}
 #sign.visible{opacity:1}
+#encounter{position:absolute;left:4%;top:calc(4.2% + 108px);display:grid;gap:5px;padding:10px 15px 11px 12px;max-width:min(340px,90%);font:12px/1.55 sans-serif;letter-spacing:.06em;border-left:2px solid #f6d08f;background:linear-gradient(100deg,#142d30e6,#193532a3);border-radius:0 10px 10px 0;pointer-events:none}
+#encounter b{color:#ffdf9e;font:16px var(--book);letter-spacing:.13em}
+.film #encounter,body:has(#wardrobe:not([hidden])) #encounter,.paused #encounter{display:none}
+#outings{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+#outings span{color:var(--brass);font:15px var(--book);letter-spacing:.1em;margin-right:5px}
+#logbook #outings button{font-size:13px;padding:7px 12px;border-radius:18px}
+#studio #trackBird{border-color:#e3bf7b;color:#ffe4ac}
+#studio #trackBird:hover{color:var(--ink)}
+#subject{display:block;color:#ffdb98;margin:8px 0;font-size:13px;letter-spacing:.08em}
+@media(max-width:740px),(max-height:460px){#encounter{top:calc(4.2% + 88px);padding:6px 10px;gap:2px;font-size:11px}#encounter b{font-size:13px}}
+@media(max-width:740px){
+  #sign{top:calc(4.2% + 86px)}
+  #sign:has(~ #encounter:not([hidden])){visibility:hidden}
+}
 #tools{position:absolute;bottom:5%;left:50%;display:flex;gap:5px;transform:translateX(-50%);pointer-events:auto}
 #tools button{font-size:12px;padding:8px 15px;white-space:nowrap}
 .film #tools,body:has(#wardrobe:not([hidden])) #tools{display:none}
@@ -69,23 +83,43 @@ input[type=range]{width:52%}
 @media(max-width:950px){#info{display:none}nav{gap:5px}.film #filmHint{display:none}}
 @media(max-width:740px){#start{padding:0 6vw}#start .credit{left:6vw}#rideNew{padding:11px 16px;font-size:13px}#start p{font-size:12px;letter-spacing:.18em;margin-bottom:6vh}nav #timeBtn,#clean,header svg,header small{display:none}#tools{right:4%;left:auto;transform:none;bottom:4%}#tools button{font-size:11px;padding:8px 11px}#logbook .option{grid-template-columns:1fr}#waypoints button{font-size:12px;letter-spacing:0}#helpList{grid-template-columns:1fr;gap:8px}#trail{top:calc(4.2% + 44px)}footer{gap:8px;bottom:4%}.large{font-size:18px}#marks{display:none}#sign{font-size:19px}}
 @media(max-width:560px){#start{align-items:flex-end;padding-bottom:10vh;background:linear-gradient(0deg,#0c1f26d6,transparent 76%)}#start h2{font-size:12vw}#start .credit{bottom:3.7%}#start p{margin-bottom:3.6vh}#rideNew{padding:10px 13px;font-size:12px}#studio{width:94%;top:auto;bottom:1%;transform:none;padding:13px;display:grid;grid-template-columns:1fr 1fr;gap:7px}#studio h2,#studio p{display:none}#studio label{font-size:11px;margin:2px}#studio #shutter{grid-column:span 2;margin:0}#album{grid-template-columns:1fr}#logbook .tabs button{font-size:11px;padding:6px 7px}.tabs{gap:1px}#logbook h2 small{font-size:10px}nav #mode{padding:0 10px;font-size:11px}#gait{font-size:15px}#tools button{padding:7px 9px}#tools{gap:3px}h1{font-size:15px;letter-spacing:.1em}header{top:5.3%}}
+@media(min-width:741px) and (max-height:620px){
+  #logbook>article{padding-block:16px}
+  #logbook .tabs{padding-bottom:10px}
+  #logbook h2{font-size:20px;margin:10px 0}
+  #logbook .option{row-gap:10px;margin-top:12px}
+  #logbook p{margin-block:9px}
+}
+@media(min-width:561px) and (max-height:620px){
+  #studio{padding:13px 16px}
+  #studio label{margin:8px 0}
+  #studio h2{font-size:20px;margin-bottom:6px}
+  #studio p{font-size:11px;line-height:1.6;margin:6px 0 10px}
+}
+@media(min-width:561px) and (max-height:465px){
+  #studio h2,#studio p{display:none}
+  #studio #shutter{margin:2px 0 6px;padding:8px}
+  #studio label{margin:6px 0}
+}
 @media(max-height:490px){#start .credit{display:none}#start h2{font-size:40px}#rideNew{padding:10px 18px}#touch{bottom:19%}}
 .photographing #start{display:none}
 #showPanel{position:absolute;bottom:3%;right:3%;border-radius:30px;background:#0f272a99;padding:10px 16px}
 .paused #hud button:not(#audioBtn,#pauseBtn){pointer-events:none;opacity:.56}
 #wardrobe{max-height:94dvh;overflow:auto}
-#ridgeFork{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);background:#24332aca;border:1px solid #f5d493ab;color:#ffe5ac;padding:10px 19px;font:14px var(--book);border-radius:21px;letter-spacing:.13em}
+#ridgeChoices{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}
+#ridgeChoices button{background:#24332aca;border:1px solid #f5d493ab;color:#ffe5ac;padding:10px 19px;font:14px var(--book);border-radius:21px;letter-spacing:.13em}
 #ridgeFork::before{content:"↗";margin-right:8px}
 #ridgeFork[aria-pressed=true]::before{content:"↑"}
-#ridgeFork:hover{background:#30261e}
-body:has(#wardrobe:not([hidden])) #ridgeFork,.paused #ridgeFork,.film #ridgeFork{display:none}
+#ridgeChoices button:hover{background:#30261e}
+#ridgeChoices #outingAct{color:#fff3c3;background:#673128cf}
+@media(max-width:520px){#ridgeChoices button{font-size:12px;letter-spacing:.05em;padding:8px 11px}}
+body:has(#wardrobe:not([hidden])) #ridgeChoices,.paused #ridgeChoices,.film #ridgeChoices{display:none}
 #hearth{position:absolute;left:50%;transform:translateX(-50%);bottom:21%;white-space:nowrap}
 #hearth button{font:13px var(--book);border:1px solid #eed39599;border-radius:18px;padding:9px 12px;background:#292019b8}
 body:has(#wardrobe:not([hidden])) #hearth,.paused #hearth{display:none}
 #detours summary{font:15px var(--book);color:var(--brass);margin:16px 0 10px;cursor:pointer}
 #sites{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 #sites button{font:14px var(--book);padding:9px 2px}
-@media(pointer:coarse){#hearth{bottom:31%}}
 @media(max-width:520px){#sites{grid-template-columns:repeat(2,1fr)}#sites button{font-size:12px}#sign small{letter-spacing:.06em}}
 #velocity{font:12px Georgia,"Noto Sans CJK SC",serif;letter-spacing:.03em;margin-left:4px;font-variant-numeric:tabular-nums}
 #spur{position:absolute;bottom:calc(100% + 13px);left:-3px;display:flex;gap:10px;align-items:center;white-space:nowrap;min-height:38px;padding:6px 12px 6px 11px;border-radius:22px;background:#15272091;border-color:#ffe2a259;color:#fff6de;touch-action:manipulation}
@@ -106,7 +140,19 @@ body:has(#wardrobe:not([hidden])) #hearth,.paused #hearth{display:none}
 #spur[data-mode=link] .next{background:#b44819}
 #spur[data-mode=empty]{color:#f8efdace}
 @media(max-height:530px){#spur{bottom:calc(100% + 7px);min-height:34px;padding:4px 10px}}
-@media(pointer:coarse){#spur{left:calc(100% + 16px);bottom:0}#spur kbd{display:none}}
+@media(pointer:coarse){
+  #spur{position:fixed;left:50%;transform:translateX(-50%)}
+  #spur,#touch{bottom:max(14%,68px)}
+  #spur kbd{display:none}
+  #ridgeChoices,#hearth{bottom:max(25%,118px)}
+}
+@media(pointer:coarse) and (max-width:385px){
+  #spur{padding:5px 6px;gap:4px}
+  #spurLabel{min-width:0;font-size:11px}
+  #feathers i{width:13px;height:17px}
+}
+@media(max-height:460px) and (min-width:741px){#trail{top:calc(4.2% + 47px)}}
+@media(max-width:560px){#studio{max-height:46dvh;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .choices .ability{color:#ffe2a8;font:10px Georgia,"Noto Sans CJK SC",serif;letter-spacing:0;white-space:nowrap}
 @media(max-aspect-ratio:116/100),(max-height:540px){.choices .ability{display:block;margin-top:5px}}
 #logbook #waypoints{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}

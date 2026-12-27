@@ -4,7 +4,7 @@ struct Frame {
   eye:vec4f, sun:vec4f, zenith:vec4f, horizon:vec4f, lit:vec4f, shade:vec4f,
   fog:vec4f, weather:vec4f, origin:vec4f, viewport:vec4f,
   direct:vec4f, skyLight:vec4f, ground:vec4f, flame:vec4f, split:vec4f,
-  rings:array<vec4f,10>, prints:array<vec4f,16>
+  rings:array<vec4f,10>, prints:array<vec4f,16>, tones:vec4f
 }
 struct ObjectData {model:mat4x4f, tint:vec4f, params:vec4f, flags:vec4f}
 @group(0) @binding(0) var<uniform> frame:Frame;
@@ -57,6 +57,7 @@ fn wind(p:vec2f,t:f32)->f32{
   let time=frame.eye.w;
   if(obj.params.x==2.){
     let flex=v.feature.x;
+    p.y-=.49*frame.tones.w*m[1].y*v.pos.y;
     let coord=vec2f(m[3].x,frame.origin.w-m[3].z);
     let gust=wind(coord,time-flex*.37);
     let size=length(m[1].xyz);
@@ -89,6 +90,14 @@ fn fieldNoise(p:vec2f)->f32{
   return mix(mix(hash2(i),hash2(i+vec2f(1.,0.)),u.x),
     mix(hash2(i+vec2f(0.,1.)),hash2(i+vec2f(1.)),u.x),u.y);
 }
+fn vegetation(c:vec3f,frost:f32)->vec3f{
+  let lightness=dot(c,vec3f(.27,.61,.12));
+  let spring=c*vec3f(.93,1.26,1.01)+vec3f(.041,.052,.009);
+  let summer=.47*c+lightness*vec3f(.065,.47,.32);
+  let autumn=lightness*vec3f(1.92,.83,.24)+vec3f(.061,.016,.005);
+  let winter=mix(c*vec3f(.83,.83,.97),vec3f(.68,.77,.89)*(.72+.69*lightness),frost);
+  return c+(spring-c)*frame.tones.x+(summer-c)*frame.tones.y+(autumn-c)*frame.tones.z+(winter-c)*frame.tones.w;
+}
 fn soil(v:Vertex)->vec3f{
   let p=vec2f(v.world.x,frame.origin.w-v.world.z);
   let t=frame.eye.w;let detail=fieldNoise(p*6.8);
@@ -116,6 +125,8 @@ fn soil(v:Vertex)->vec3f{
     let soilColor=mix(tread,sedge,path*(1.-.92*side));
     dry=mix(dry,mix(soilColor,rock,max(face,(1.-cover)*meadow*.47)),ridge);
   }
+  dry=mix(dry,vegetation(dry,.63+.36*smoothstep(.15,.7,n)),
+    (1.-snow)*meadow*(1.-.88*side)*smoothstep(.45,.89,v.normal.y));
   if(v.info.x==6. && v.color.r>0.){
     let face=smoothstep(.075,.57,1.-v.normal.y);
     let swath=fieldNoise(vec2f(p.x*.038+p.y*.026,p.y*.14));
@@ -177,6 +188,11 @@ fn reflected(p:vec3f,eye:vec3f,d:f32)->vec3f{
   if(v.flags.y>.5){col*=textureSampleLevel(surface,surfaceFilter,v.uv,0.);}
   if(kind==6.&&frame.eye.y<0.&&v.world.y<.025){discard;}
   if(kind==1.||kind==6.){col=vec4f(soil(v),1.);}
+  if(kind==2.){col=vec4f(vegetation(col.rgb,.91),col.a);}
+  if(kind==5.){
+    let leafMask=smoothstep(.008,.043,col.g-max(col.r*.74,col.b*1.25));
+    col=vec4f(mix(col.rgb,vegetation(col.rgb,.45),leafMask),col.a);
+  }
   if(kind==8.){
     let x=v.uv.x;let d0=v.uv.y+frame.eye.w*1.72;
     let u=sin(12.1*x+.88*d0)+.54*cos(27.*x-1.63*d0+.9*sin(.78*d0+2.7*x));

@@ -5,6 +5,7 @@ import {softLight} from './bloom.js';
 import {createExposure,colorType,sampleLimit,postVertex} from './exposure.js';
 import {createSSAO,aoShader} from './ssao.js';
 import {conditions} from './climate.js';
+import type {SeasonMix} from './seasons.js';
 import {cloudData,createMist} from './mist.js';
 import {projectRoad,sampleRoad} from './circuit.js';
 import {ground,submerged,road,random} from './land.js';
@@ -23,6 +24,9 @@ export function createTrailAir(scene:T.Scene){
   const leaves=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));leaves.frustumCulled=false;scene.add(leaves);
   const greens=['#758238','#a4ad56','#b7ac6b','#829648','#d3c98c'].map(v=>new T.Color(v));
   const husks=['#d08335','#ffe6a2','#e5c288','#b56839','#f9e4ba'].map(v=>new T.Color(v));
+  const petals=['#ffbac4','#f5c9a6','#ffe7d6','#f8efed','#f89f97'].map(v=>new T.Color(v));
+  const frost=new T.Color('#e1efff');
+  let tones:SeasonMix=[0,0,0,0],breeze=0;
   function emit(x:number,y:number,z:number,fromHoof:boolean,burst=0){
     const b=particles[next++%capacity];b.x=x;b.y=y;b.z=z;b.life=fromHoof?.37+roll()*.48:1.4+roll()*1.7;
     b.vx=fromHoof?(roll()-.45)*1.7:.6+roll()*.9;b.vy=fromHoof?1.25+roll()*2.05:.15+roll()*.6;
@@ -30,6 +34,16 @@ export function createTrailAir(scene:T.Scene){
     b.length=(fromHoof?.051:.075)+roll()*.088;b.width=.008+roll()*.014;
     const i=Math.floor(roll()*greens.length),ridge=x>180?0:ridgeExposure(-z);
     b.col.copy(greens[i]).lerp(husks[i],ridge);b.hoof=fromHoof;
+    const [spring,,autumn,winter]=tones;
+    b.col.lerp(petals[i],spring).lerp(husks[i],autumn).lerp(frost,winter);
+    b.width*=1+spring*1.6+autumn*1.32;
+    b.length*=1-.45*spring-.46*winter;
+    if(!fromHoof){
+      const flutter=spring+autumn;
+      b.y+=flutter*(.35+i*.43);
+      b.vy-=flutter*.48;b.vx+=breeze*flutter*.93;
+      b.spin+=flutter*1.83;
+    }
     b.vx+=ridge*(fromHoof?.66:2.43);b.vy+=ridge*(fromHoof?0:.47);
     b.length*=1-.5*ridge;
     if(y>81&&x>194){b.col.setRGB(.87,.92,1.13);b.length*=.63;}
@@ -44,7 +58,9 @@ export function createTrailAir(scene:T.Scene){
   }
 
   const down=Array<boolean>(4).fill(false);
-  const update=(dt:number,t:number,s:number,speed:number,feet:readonly {sole:T.Vector3,stance:boolean|null}[],xRide=road(s))=>{
+  const update=(dt:number,t:number,s:number,speed:number,feet:readonly {sole:T.Vector3,stance:boolean|null}[],
+      xRide=road(s),season:SeasonMix=[0,0,0,0],wind=0)=>{
+    tones=season;breeze=wind;
     const reset=!Number.isFinite(last)||Math.abs(s-last)>3;last=s;
     if(reset){for(const b of particles)b.life=0;verge=0;}
     const burst=sprintEffort(speed);
@@ -56,7 +72,7 @@ export function createTrailAir(scene:T.Scene){
       }down[i]=!!f.stance;
     }
     const ridge=xRide>180?0:ridgeExposure(s);
-    verge+=dt*(1.8+speed*.45+ridge*1.53);
+    verge+=dt*(1.8+speed*.45+ridge*1.53+2.55*(tones[0]+tones[2]));
     while(verge>=1){
       verge--;let at=s+(roll()-.31)*12;
       let x=road(at)+ridge*(xRide-road(s))+(roll()<.65+.24*ridge?-1:1)*(2.12+roll()*1.85);
@@ -93,7 +109,7 @@ function cloudNoise(){
 // floating origin is part of the transform. Reject distant depth taps at silhouettes.
 export interface ShutterOptions {
   lighting?:LightState;
-  mark?:number;
+  mark?:number; elapsed?:number; season?:import('./seasons.js').Season;
   quality?:number, weather?:string, bloom?:number, dof?:number, focus?:number, blur?:number, look?:string, hour?:number
 }
 export function createShutter(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.PerspectiveCamera,horse:T.Object3D){
@@ -237,11 +253,11 @@ gl_FragColor=vec4(base+.032,1.);
 }`});
   const pass=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1);const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat);pass.add(quad);
   let lastS=NaN,lastT=NaN,tier=1;
-  const render=(s:number,t:number,speed:number,{quality=1,weather='auto',bloom=quality===0?0:.35,dof=0,focus=0,blur=1,look='none',hour,lighting,mark=s}:ShutterOptions={})=>{
+  const render=(s:number,t:number,speed:number,{quality=1,weather='auto',season,elapsed=t,bloom=quality===0?0:.35,dof=0,focus=0,blur=1,look='none',hour,lighting,mark=s}:ShutterOptions={})=>{
     if(![0,1,2].includes(quality))quality=1;
     tier=quality;
     sea.update(s,t,quality,lighting,mark,horse.position.x,horse.position.y);
-    mist.update(horse.position.x,s,t,quality,conditions(mark,weather).mist);
+    mist.update(horse.position.x,s,t,quality,lighting?.mist??conditions(mark,weather,elapsed,season).mist);
     u.bloom.value=bloom;
     u.look.value=['none','warm','cold','mono'].indexOf(look);
     u.samples.value=[7,12,18][quality];

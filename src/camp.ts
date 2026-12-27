@@ -2,13 +2,20 @@ import * as T from 'three';
 import {routeX,terrain,chapters,setObstacles,landmarks,type Obstacle} from './route.js';
 import {random} from './land.js';
 import {batch} from './scenery.js';
+import {fold} from './shepherd.js';
 import {fireLights,highMarkers} from './beacons.js';
+import type {Flags} from './ridgeline.js';
 import {buildChimes,ridgeMarkers} from './waystone.js';
 
 const tau=2*Math.PI;
 const cylinder=(r:number,b:number,h:number)=>new T.CylinderGeometry(r,b,h,36);
 const cube=(w:number,h:number,d:number)=>new T.BoxGeometry(w,h,d);
 export const campfire={x:routeX(8396)-6,s:8396};
+const tales=[
+  '牧人侧耳听了听。「今夜少了一串铃声。」',
+  '「小羊爱追萤火。上次，牧犬在松林口找到了它。」',
+  '「跟着狗慢慢走，给小羊留些路。认得那对灯笼吗？」'
+];
 export function nearCamp(x:number,s:number){
   return Math.hypot(x-campfire.x,s-campfire.s)<=16;
 }
@@ -213,6 +220,30 @@ export function createCamp(scene:T.Scene){
   }
   tent(-12,8406,3.84,1.15,'#265e69');tent(9,8409,4.6,-.47,red);
   tent(14,8391,3.37,-1.54,'#326975');tent(-13,8424,3.18,.48,red);
+  // A three-sided fold between the two yurts. Leave the entire east end
+  // open so the shepherd and lamb can actually pass between the lanterns.
+  const penX=fold.x-.12,penS=fold.s-.27;
+  const rail=(x:number,z:number,along:boolean)=>{
+    const y=terrain(x,z);
+    for(const h of [.38,.72])solid.add(cube(along?.095:2.08,.12,along?1.72:.095),x,y+h,s0-z,umber);
+    for(const i of [-.7,0,.7])obstacles.push({x:x+(along?0:i),z:z+(along?i:0),r:.58});
+  };
+  for(const side of [-1,1]){
+    const z=penS+side*1.68;
+    for(const dx of [-2,0,2]){
+      const x=penX+dx,y=terrain(x,z);
+      solid.add(cylinder(.084,.12,1.25),x,y+.5,s0-z,umber);
+      solid.add(cylinder(.117,.104,.096),x,y+1.08,s0-z,gold);
+      if(dx<2)rail(x+1,z,false);
+      else{
+        solid.add(cylinder(.032,.055,.68),x,y+1.35,s0-z,umber);
+        glow.add(cylinder(.13,.16,.33),x,y+1.58,s0-z,'#ffcf70');
+        solid.add(cylinder(.075,.207,.13),x,y+1.8,s0-z,red);
+        windows.light(x,z,y+1.61);
+      }
+    }
+    rail(penX-2,penS+.84*side,true);
+  }
   for(let i=0;i<15;i++){
     const a=i*tau/15;
     solid.add(new T.DodecahedronGeometry(.22+.13*rand()),baseX+Math.sin(a)*1.12,baseY+.13,Math.cos(a)*1.12,'#786d63',a);
@@ -250,11 +281,11 @@ export function createCamp(scene:T.Scene){
   const sites=buildSites(scene,obstacles);
   const markersOnRidge=ridgeMarkers(scene,obstacles);
   setObstacles('camp',obstacles);
-  let stokedAt=-100;
-  function update(s:number,t:number,x=routeX(s)){
+  let stokedAt=-100,verse=-1;
+  function update(s:number,t:number,x=routeX(s),flags?:Flags){
     windows.update(s,x,t);alpine(x,s,t);
     for(const site of sites)site(s,t);
-    markersOnRidge(s,t);
+    markersOnRidge(s,t,flags);
     for(const b of markers){
       b.group.visible=Math.abs(s-b.s)<125;if(!b.group.visible)continue;
       b.group.position.z=s-b.s;
@@ -289,8 +320,9 @@ export function createCamp(scene:T.Scene){
     if(flame.instanceColor)flame.instanceColor.needsUpdate=true;
   }
   return Object.assign(update,{
-    stoke(t:number){stokedAt=t;},
+    stoke(t:number){stokedAt=t;verse=(verse+1)%tales.length;},
+    story(t:number){return verse>=0&&t-stokedAt<10?tales[verse]:undefined;},
     snapshot(){return stokedAt;},
-    restore(t=-100){stokedAt=t;}
+    restore(t=-100){stokedAt=t;verse=-1;}
   });
 }

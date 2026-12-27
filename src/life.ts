@@ -93,6 +93,24 @@ function bird(draw:WildlifeBatch,angle:number,eagle=false){
   for(const side of sides)draw.wing(color,side,angle);
 }
 
+// The neck uncoils at the surface. The same point at the bill starts
+// the ripple in both renderers. Folded wings sit clear of the water.
+function waterBird(draw:WildlifeBatch,dip:number,rise:number,flap:number){
+  const neck=.18+.085*dip,head=.21-.34*dip-.10*rise;
+  const plumage=0xfff6d9,slate=0x3a5060;
+  draw.oval(plumage,0,0,0,.125,.114,.31);
+  draw.oval(slate,0,.011,.261,.124,.045,.16,.1);
+  draw.limb(plumage,0,.025,-.142,0,head,-neck-.10,.068);
+  draw.oval(plumage,0,head,-neck-.10,.081,.079,.112);
+  draw.oval(slate,0,head+.04,-neck-.083,.082,.055,.102);
+  draw.limb(0xfbb64f,0,head-.012,-neck-.18,0,head-.042-.046*dip,-neck-.34,.03);
+  for(const side of sides){
+    draw.oval(black,side*.075,head+.004,-neck-.134,.015,.017,.015);
+    draw.oval(0xc6d4da,side*.088,.036,.062,.067,.085,.249,.08);
+    if(rise>.01)draw.wing(plumage,side,flap);
+  }
+}
+
 function butterflies(draw:WildlifeBatch,t:number,s:number,x:number,quality:number,offset=0){
   const tiles=Math.floor(s/12);
   for(let tile=tiles-1;tile<=tiles+2;tile++){
@@ -100,7 +118,7 @@ function butterflies(draw:WildlifeBatch,t:number,s:number,x:number,quality:numbe
       const seed=tile*7.12+i*8.79,u=t*(1.38+.28*sin(seed))+seed;
       const z=tile*12+(i*5.3%12)+.71*sin(u*1.37);
       const px=routeX(z)+offset+sin(seed*2.17)*5.1+1.26*cos(u);
-      const size=.098*(1-smooth(Math.hypot(px-x,z-s),13,22));
+      const size=.098*smooth(9*quality-i,0,1)*(1-smooth(Math.hypot(px-x,z-s),13,22));
       if(!size)continue;
       const y=terrain(px,z)+1.04+.4*sin(u*1.78)+.12*sin(u*7.4);
       const color=[0xffb625,0xfff6c5,0x52ccf8,0xf47a2b][i%4];
@@ -117,10 +135,13 @@ function butterflies(draw:WildlifeBatch,t:number,s:number,x:number,quality:numbe
 export function createLife(scene:T.Scene){
   const draw=batches(scene),herds=createHerds(draw);
   const hive=landmarks.find(site=>site.id==='hive');
-  const roosts:{z:number;start:number|null;offset:number}[]=[...fords,1965,2315,2860].map(z=>({z,start:null,offset:0}));
-  for(const site of landmarks)if(site.id==='view')roosts.push({z:site.s,start:null,offset:site.offset});
+  const roost=(z:number,offset=0)=>({z,offset,ford:fords.includes(z),
+    start:null as number|null,quiet:null as number|null,landing:null as number|null});
+  const glide=4.2,stagger=.056;
+  const roosts=[...fords,1965,2315,2860].map(z=>roost(z));
+  for(const site of landmarks)if(site.id==='view')roosts.push(roost(site.s,site.offset));
   let previous=0,lastTime=0,calledAt=-100,sources:WorldSounds={};
-  function update(t:number,s:number,x:number,hour:number,quality=1,speed=0){
+  function update(t:number,s:number,x:number,hour:number,quality=1,speed=0,cold=0){
     draw.clear();
     const birds:BirdSource[]=[];
     sources={birds};
@@ -137,33 +158,68 @@ export function createLife(scene:T.Scene){
     herds(t,s,x,hour,quality,speed,calledAt,locate);
     if(hour>5&&hour<20.6){
       wildGeese(draw,locateBird,x,s,t);
-      if(s>882&&s<1942){
-        butterflies(draw,t,s,x,quality);
-        if(hive&&Math.abs(hive.s-s)<30)butterflies(draw,t,s,x,quality,hive.offset);
+      if(s>882&&s<1942&&cold<1){
+        const activity=quality*(1-cold);
+        butterflies(draw,t,s,x,activity);
+        if(hive&&Math.abs(hive.s-s)<30)butterflies(draw,t,s,x,activity,hive.offset);
       }
       for(const site of roosts){
-        if(Math.abs(site.z-s)>100||Math.abs(s-previous)>54||t<lastTime)site.start=null;
+        if(Math.abs(site.z-s)>100||Math.abs(s-previous)>54||t<lastTime)site.start=site.quiet=site.landing=null;
         if(Math.abs(site.z-s)>100)continue;
         const home=routeX(site.z)+site.offset;
         const range=Math.hypot(home-x,site.z-s);
+        // A walking horse still flushes the birds on entering the water. A
+        // stopped rider can watch them closer without a repeated alarm.
+        const danger=site.ford?6+6.25*smooth(speed,.4,1.84)+12.75*smooth(speed,1.9,9):11+14*smooth(speed,0,9);
+        if(site.ford&&range>=danger&&range<25&&speed<=2.05)site.quiet??=t;
+        else site.quiet=null;
+        const calm=site.quiet===null?0:t-site.quiet;
         if(site.start!==null&&t-site.start>24&&range>36)site.start=null;
-        if(site.start===null&&range<11+14*smooth(speed,0,9))site.start=t;
-        for(let i=0;i<7+6*quality;i++){
-          const phase=i*2.43,u=site.start===null?0:Math.max(0,t-site.start-.056*i);
+        // Approach from up the valley and fold the wings at water level.
+        // Returning birds have no launch timestamp or second alarm call.
+        if(site.start!==null&&t-site.start>13&&calm>5){
+          site.start=null;site.landing=t;
+        }
+        const count=7+6*quality;
+        if(site.landing!==null&&t-site.landing>=glide+stagger*count)site.landing=null;
+        if(site.start===null&&range<danger){
+          const remaining=site.landing===null?0:Math.max(0,glide-(t-site.landing));
+          site.start=t-remaining;site.landing=null;
+        }
+        const returning=site.landing!==null;
+        for(let i=0;i<count;i++){
+          const phase=i*2.43;
+          const u=site.landing!==null?Math.max(0,glide-(t-site.landing)+stagger*i):
+            site.start===null?0:Math.max(0,t-site.start-stagger*i);
           if(u>=12)continue;
           const rise=1-Math.exp(-u*2.7);
-          const z=site.z+sin(phase)*3.25+u*(4.1+sin(phase));
-          const px=home+cos(phase)*6.4+u*(3.66*sin(phase*2)+1.55);
+          const vx=3.66*sin(phase*2)+1.55,vz=4.1+sin(phase);
+          const z=site.z+sin(phase)*3.25+u*vz;
+          const px=home+cos(phase)*6.4+u*vx;
           const ground=terrain(px,z);
-          const perch=Math.max(.01,ground)+.129;
-          const y=perch+u*1.8+rise*(1.03+.72*sin(2*u+phase));
-          const size=.559*(1-smooth(u,9,12));
+          const perch=Math.max(.01,ground)+(site.ford?.078:.129);
+          const y=returning?perch+u*(1.12+.14*u):perch+u*1.8+rise*(1.03+.72*sin(2*u+phase));
+          const size=(site.ford?.723:.559)*(1-(returning?smooth(u,glide-1,glide):smooth(u,9,12)));
+          if(!size)continue;
+          let yaw=site.ford?phase+.27*sin(t*.55+phase)*(1-rise):-.66*sin(phase*2)-.24;
+          if(site.ford&&rise>0){
+            const turn=Math.atan2(vx,vz)+(returning?0:PI)-yaw;
+            yaw+=Math.atan2(sin(turn),cos(turn))*rise;
+          }
+          const feeding=calm>=2.4&&site.start===null&&u===0;
+          const cycle=(2.08*t+phase)%(PI*2);
+          const dip=feeding?smooth(calm,2.4,2.92)*smooth(sin(cycle),.35,.96):0;
           if(size>.04){
             const group='roost-'+site.z;
-            locateBird({id:group+'-'+i,species:'songbird',group,lift:site.start,airborne:u>0,x:px,y,z:-z});
+            const activity=site.ford?(u>0?(returning?'landing':'flight'):feeding?'feeding':'alert'):undefined;
+            const stamp=dip>.93&&cycle>=1.42&&cycle-2.08*(t-lastTime)<1.42&&ground<=0;
+            const ring=stamp?{x:px-.43*sin(yaw),s:z+.43*cos(yaw)}:undefined;
+            locateBird({id:group+'-'+i,species:'songbird',group,lift:site.start,airborne:u>0,activity,dip:ring,size,x:px,y,z:-z});
           }
-          draw.place(px,y,s-z,-.66*sin(phase*2)-.24,.27*rise,size,.21*cos(2*u+phase));
-          bird(draw,rise*(.22+.86*sin(18*t+phase))-(1-rise)*1.36);
+          draw.place(px,y,s-z,yaw,(returning?-.14:.27)*rise,size,.21*cos(2*u+phase)*(site.ford?rise:1));
+          const flap=rise*(.22+.86*sin(18*t+phase))-(1-rise)*1.36;
+          if(site.ford)waterBird(draw,dip,rise,flap);
+          else bird(draw,flap);
         }
       }
       if(s>3980&&s<6440){
@@ -194,19 +250,22 @@ export function createLife(scene:T.Scene){
         }
       }
     }
+    else for(const site of roosts)site.start=site.quiet=site.landing=null;
     previous=s;lastTime=t;draw.flush();
   }
   function snapshot(){
-    return {previous,lastTime,calledAt,roosts:roosts.map(site=>site.start),herds:herds.snapshot()};
+    return {previous,lastTime,calledAt,roosts:roosts.map(site=>site.start),quiet:roosts.map(site=>site.quiet),
+      landing:roosts.map(site=>site.landing),herds:herds.snapshot()};
   }
   function restore(saved?:ReturnType<typeof snapshot>){
     previous=saved?.previous??0;lastTime=saved?.lastTime??0;calledAt=saved?.calledAt??-100;
-    roosts.forEach((site,i)=>site.start=saved?.roosts[i]??null);
+    roosts.forEach((site,i)=>{site.start=saved?.roosts[i]??null;site.quiet=saved?.quiet[i]??null;site.landing=saved?.landing[i]??null;});
     herds.restore(saved?.herds);sources={};draw.clear();
   }
   return Object.assign(update,{
     callDog(t:number){calledAt=t;},
     calledAt:()=>calledAt,
+    lamb:herds.lamb,wave:herds.wave,company:herds.company,
     sources:()=>sources,
     snapshot,restore
   });

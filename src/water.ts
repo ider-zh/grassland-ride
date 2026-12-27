@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type {BirdSource} from './audio/listener.js';
 import {colorType} from './exposure.js';
 import {pools,isWet} from './route.js';
 
@@ -82,9 +83,10 @@ export function createWater(scene:T.Scene,renderer:T.WebGLRenderer,horse:T.Objec
       #include <colorspace_fragment>
     }`});
   const visible=poolWindows(scene,mat);
-  function contact(t:number,speed:number,feet:readonly {sole:T.Vector3,impact?:boolean}[]){
+  function contact(t:number,speed:number,feet:readonly {sole:T.Vector3,impact?:boolean}[],_s:number,birds?:readonly BirdSource[]){
     if(previous>t)for(const ring of rings)ring.z=-10;
     previous=t;
+    if(birds)for(const {dip} of birds)if(dip)rings[index++%rings.length].set(dip.x,dip.s,t,.38);
     for(const foot of feet){
       const v=foot.sole;
       if(foot.impact&&isWet(v.y,-v.z,v.x)){

@@ -2,6 +2,7 @@ import * as T from 'three';
 import {routeX,terrain,isWet,passable,landmarks} from './route.js';
 import type {WildlifeBatch,Locate} from './life.js';
 import {random} from './land.js';
+import {fold,stray,guideLamb} from './shepherd.js';
 
 const {smoothstep:smooth,lerp:mix}=T.MathUtils;
 const {sin,cos,PI}=Math,tau=PI*2;
@@ -131,14 +132,36 @@ function makeGroups(){
   });
 }
 
+function companionship(){
+  return {invited:-100,steady:0,joined:-100,left:-100,near:0,scatter:0}
+}
+function paceHerd(run:ReturnType<typeof companionship>,dt:number,t:number,speed:number,nearby:boolean){
+  const asking=run.invited>run.left
+  if(asking){
+    const canter=speed>=4.35&&speed<=9.6
+    if(!nearby||speed>10.55||t-run.invited>25||
+       run.joined>=run.invited&&(t-run.joined>15||speed<2.3)){
+      run.left=t
+    }else if(run.joined<run.invited){
+      run.steady=canter?Math.min(4,run.steady+dt):Math.max(0,run.steady-2*dt)
+      if(run.steady>=4)run.joined=t
+    }
+  }
+  const together=run.joined>=run.invited&&run.invited>run.left
+  run.near=mix(run.near,Number(together),1-Math.exp(-dt*1.54))
+  run.scatter=mix(run.scatter,Number(speed>10.55&&nearby),1-Math.exp(-dt*1.62))
+}
+
 export function createHerds(draw:WildlifeBatch){
-  let groups=makeGroups();
+  let groups=makeGroups(),lamb=stray(),run=companionship();
   let dogX=0,dogZ=0,dogHeading=0,dogStep=0;
-  let last=0,prior=0,pace=0,lead=0,cycle=0;
+  let last=0,prior=0,pace=0,lead=0,cycle=0,greeted=-100;
   function update(t:number,s:number,x:number,hour:number,quality:number,riderSpeed:number,calledAt:number,locate:Locate){
     const reset=t<last||Math.abs(s-prior)>48||t-last>3;
     const dt=reset?0:Math.min(.2,t-last);
     const day=hour>5&&hour<20.6;
+    if(reset||riderSpeed>2.55||!day)greeted=-100;
+    const interest=smooth(t-greeted,.1,.8)*(1-smooth(t-greeted,5.4,8));
     function place(kind:Species,id:number,coat:number,px:number,z:number,yaw:number,size:number,motion:number,phase:number,graze:number,look:number){
       const distance=Math.hypot(px-x,z-s),max=46+29*quality;
       if(distance>max)return;
@@ -168,28 +191,34 @@ export function createHerds(draw:WildlifeBatch){
         a.alarm=mix(a.alarm,alert,1-Math.exp(-dt*(alert>a.alarm?6-a.id*.21:.72)));
         const alarm=a.alarm;
         const retreat=1-smooth(range,1,(deer?9:4.5)+5.7*approach);
-        const goal=(deer?9.6:5.1)*Math.max(.56*danger,retreat)*Math.min(1,alarm*2);
+        const avoid=(deer?9.6:5.1)*Math.max(.56*danger,retreat)*Math.min(1,alarm*2);
+        const curious=interest*(1-smooth(range,9,14))*smooth(side*(px-x),2.5,3.8);
+        const approachBy=Math.min(deer?1.65:2.8,side*(a.home-x)-(deer?4:3.6));
+        const goal=mix(avoid,-Math.max(0,approachBy),curious);
         const rate=T.MathUtils.clamp((goal-a.shift)*2.1,-.62,deer?5.4:2.6);
         a.speed=mix(a.speed,rate,1-Math.exp(-dt*7));
         const shift=a.shift+dt*a.speed;
         if(Math.abs(a.speed)<.001||passable(a.home+side*shift,a.along))a.shift=shift;else a.speed=0;
         a.step+=dt*Math.abs(a.speed)*(deer?3.9:6.7);
         const pace=smooth(Math.abs(a.speed),0,.59);
-        const goalYaw=pace>.18?-side*Math.sign(a.speed)*PI*.5:a.yaw;
+        const goalYaw=pace>.18?-side*Math.sign(a.speed)*PI*.5:mix(a.yaw,side*PI*.5,curious);
         const diff=goalYaw-a.heading;
         a.heading+=Math.atan2(sin(diff),cos(diff))*(1-Math.exp(-dt*5.6));
         const yaw=a.heading;
         const gaze=.94*alarm*((x-px)*cos(yaw)+(s-a.along)*sin(yaw))/Math.max(.1,range);
-        const feed=smooth(sin(t*.67+a.phase),-.94,-.27)*(1-alarm)*(day?1:.28);
+        const feed=smooth(sin(t*.67+a.phase),-.94,-.27)*(1-alarm)*(1-curious)*(day?1:.28);
         place(deer?'deer':'sheep',a.id,a.coat,a.home+side*a.shift,a.along,yaw,a.scale,pace,a.step,feed,gaze);
       }
     }
-    // A band of six horses runs independently of the rider. When the rider
-    // stops, the herd carries on over the hill and can be caught up again.
+    // A wave invites two horses in from the flanks. The rest keep the
+    // original rhythm of the band, even if the rider stops or races ahead.
+    if(reset||prior>=2790&&prior<4230&&(s<2790||s>=4230))run=companionship();
     if(s>=2790&&s<4230){
       if(reset||prior<2790||prior>=4230){
         lead=Math.max(2903,s+5);pace=lead-s<22?6.4:0;cycle=0;
       }
+      const offset=x-routeX(s);
+      paceHerd(run,dt,t,riderSpeed,s>=2890&&s<4060&&Math.abs(offset)<4.4&&Math.abs(lead-s)<25);
       const speed=dt?(s-prior)/dt:pace;
       const target=T.MathUtils.clamp(speed+.38*(s+5-lead),3.2,11.4);
       // Distant horses settle to graze. They break into a canter again
@@ -200,56 +229,72 @@ export function createHerds(draw:WildlifeBatch){
       cycle+=(5.9+.564*pace)*running*dt;
       const end=1-smooth(lead,4085,4180),start=smooth(lead,2870,2896);
       if(start*end>.01)for(let i=0;i<6;i++){
-        const z=lead+[-4.9,9,4,3.3,-6,13.1][i]+.93*sin(cycle*.072+i),side=i===2||i===4?-1:1;
-        const lane=side*(5.1+i%3*2.13+.64*sin(cycle*.082+i*1.39));
+        const close=i===0||i===4?run.near:0,side=i===2||i===4?-1:1;
+        const base=lead+[-4.9,9,4,3.3,-6,13.1][i]+.93*sin(cycle*.072+i);
+        const z=mix(base,s+(i===0?1.45:.63)+.28*sin(1.8*t+i),close);
+        const lane=side*(5.1+i%3*2.13+.64*sin(cycle*.082+i*1.39)+3.85*run.scatter);
         const path=routeX(z)+lane,near=1-smooth(Math.hypot(path-x,z-s),.4,5.1);
         const yaw=-Math.atan(routeX(z+.5)-routeX(z-.5)+.073*cos(cycle*.082+i));
-        const px=path+side*(3.6*near+13*(1-end));
+        const beside=x+side*(2.87+.16*sin(1.33*t+i));
+        const px=mix(path+side*(3.6*near+13*(1-end)),beside,close);
         place('horse',i,herdCoats[i],px,z,yaw,(i===4?.78:.94+.055*sin(i))*start*end,
-          running,cycle*(1+.008*i)+i*3.52,(1-running)*smooth(sin(t*.72+i),-.94,-.24),.087*sin(t+i));
+          running,cycle*(1+.008*i)+i*3.52,(1-running)*smooth(sin(t*.72+i),-.94,-.24),.087*sin(t+i)-side*close*.46);
       }
     }
-    if(s>8305){
+    if(reset||prior>8305&&prior<=8480&&(s<=8305||s>8480))lamb=stray();
+    if(s>8305&&s<=8480){
       const centre=8395,home=routeX(centre);
       if(!dogZ||reset||prior<=8305){
         dogX=home+1.94+3.7*cos(t*.54);dogZ=centre+4.8*sin(t*.54);
         dogHeading=t*.54;dogStep=0;
       }
-      const greeting=t>=calledAt&&t-calledAt<17&&Math.hypot(x-home,s-centre)<25;
+      const target=guideLamb(lamb,t,dt,calledAt,x,s,riderSpeed,dogX,dogZ);
+      const greeting=!target&&t>=calledAt&&t-calledAt<17&&Math.hypot(x-home,s-centre)<25;
       const approach=Math.hypot(x-dogX,s-dogZ);
-      const aimX=greeting?x:home+1.94+3.7*cos(t*.54+.5);
-      const aimZ=greeting?s:centre+4.8*sin(t*.54+.5);
+      const aimX=target?.x??(greeting?x:home+1.94+3.7*cos(t*.54+.5));
+      const aimZ=target?.s??(greeting?s:centre+4.8*sin(t*.54+.5));
       const avoid=approach<1.48;
       const desired=avoid?Math.atan2(x-dogX,dogZ-s):Math.atan2(dogX-aimX,aimZ-dogZ);
       const change=desired-dogHeading;
       dogHeading+=Math.atan2(sin(change),cos(change))*(1-Math.exp(-dt*8));
-      const stride=avoid?2.3:greeting?4.3*smooth(approach,1.8,4):2.37;
+      const stride=avoid?2.3:target?Math.min(4.8,Math.hypot(aimX-dogX,aimZ-dogZ)*3.6):
+        greeting?4.3*smooth(approach,1.8,4):2.37;
       // Steer around the fire ring and tents during recall.
       let distance=0;
       for(const turn of [0,.65,-.65,1.27,-1.27,1.71,-1.71]){
         const angle=dogHeading+turn;
         const px=dogX-dt*stride*sin(angle),z=dogZ+dt*stride*cos(angle);
-        if(passable(px,z)){
+        if(passable(px,z,.1)){
           dogX=px;dogZ=z;distance=dt*stride;break;
         }
       }
       dogStep+=distance*5.1;
       place('dog',0,0x302628,dogX,dogZ,dogHeading,1.18,smooth(stride,0,2.35),
-        dogStep,greeting?0:.08,.31*sin(t*(greeting?4:1)));
+        dogStep,greeting?0:.08,target&&stride<.8?.89*sin(t*2):.31*sin(t*(greeting?4:1)));
+      const waiting=lamb.phase==='wait'||lamb.phase==='idle';
+      place('sheep',0,cream,fold.x,fold.s,-2.12,1.14,0,0,.2+.18*sin(t*2),.3*sin(t));
+      place('sheep',1,0xfff4d6,lamb.x,lamb.s,lamb.heading,.76,lamb.moving?1:0,lamb.step,
+        waiting?.2+.19*sin(2*t):lamb.phase==='home'?.65:0,.42*sin(1.76*t));
     }
     last=t;prior=s;
   }
   function snapshot(){
-    return {last,prior,pace,lead,cycle,dogX,dogZ,dogHeading,dogStep,groups:structuredClone(groups)};
+    return {last,prior,pace,lead,cycle,greeted,dogX,dogZ,dogHeading,dogStep,lamb:{...lamb},run:{...run},groups:structuredClone(groups)};
   }
   function restore(saved?:ReturnType<typeof snapshot>){
     if(saved){
-      ({last,prior,pace,lead,cycle,dogX,dogZ,dogHeading,dogStep}=saved);
-      groups=structuredClone(saved.groups);
+      ({last,prior,pace,lead,cycle,greeted,dogX,dogZ,dogHeading,dogStep}=saved);
+      groups=structuredClone(saved.groups);lamb={...saved.lamb};run={...saved.run};
     }else{
-      last=prior=pace=lead=cycle=dogX=dogZ=dogHeading=dogStep=0;
-      groups=makeGroups();
+      last=prior=pace=lead=cycle=dogX=dogZ=dogHeading=dogStep=0;greeted=-100;
+      groups=makeGroups();lamb=stray();run=companionship();
     }
   }
-  return Object.assign(update,{snapshot,restore});
+  function wave(t:number){
+    greeted=t;
+    if(prior>=2890&&prior<4060&&run.invited<=run.left&&t-run.left>=2){
+      run.invited=t;run.steady=0;
+    }
+  }
+  return Object.assign(update,{snapshot,restore,lamb:()=>lamb,wave,company:()=>run});
 }

@@ -4,7 +4,7 @@ export interface RidePose {
   gesture:number; patStart:number; restTime:number; spur?:number; pressure?:number; leap?:number
 }
 export interface Options {
-  tier:-1|0|1|2; weather:string; cycle:'day'|'fixed'|'real'|'story'
+  tier:-1|0|1|2; weather:string; season:import('./seasons.js').Season; cycle:'day'|'fixed'|'real'|'story'
   hour:number; bloom:number; blur:number; sprintFov:boolean; music:boolean
 }
 export type CameraShot=[number,number,number,number,number,number]

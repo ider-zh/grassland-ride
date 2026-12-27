@@ -3,6 +3,7 @@ import {random} from './land.js';
 import {exposure} from './ridgeline.js';
 import {createVista} from './ridge-vista.js';
 import {sightline} from './sightline.js';
+import {seasonAt,type Season} from './seasons.js';
 import {conditions,precipitation} from './climate.js';
 export {conditions};
 
@@ -115,8 +116,10 @@ export function createAtmosphere(){
   const overcast=['#5b7184','#b5c6cd','#c2d1d4','#54677c','#d1dce6','#bcd4ef','#a8bcc8'].map(v=>new T.Color(v));
   const moon=new T.Vector3(-.32,.435,-.81).normalize(),haze=new T.Color('#d0dce6');
   const bounce=new T.Color('#edd5c9'),brown=new T.Color('#b4a992'),silver=new T.Color('#8b9ccc');
-  return (hour:number,t:number,s:number,weather='auto')=>{
-    const state=conditions(s,weather),{cloud,mist,rain,snow,rainbow,wind}=state;
+  const honey=new T.Color('#ffb065'),ice=new T.Color('#cfecff');
+  return (hour:number,t:number,s:number,weather='auto',season:Season='native',elapsed=t)=>{
+    const state=conditions(s,weather,elapsed,season),{cloud,mist,rain,snow,rainbow,wind}=state;
+    const tones=seasonAt(season,elapsed);
     let j=0;while(j<keys.length-2&&hour>keys[j+1].hour)j++;
     const a=keys[j],b=keys[j+1],u=T.MathUtils.smoothstep(hour,a.hour,b.hour);
     const night=1-T.MathUtils.smoothstep(hour,4.2,6.32)+T.MathUtils.smoothstep(hour,18.96,21.55);
@@ -126,13 +129,17 @@ export function createAtmosphere(){
     // The cloud deck returns warm skylight into the shadows under the saddle.
     const litPass=exposure(s)*(1-cover)*(1-night);
     groundColor.copy(brown).lerp(bounce,.69*litPass).lerp(silver,night);
+    const sunlit=(1-night)*(1-cover);
+    horizon.lerp(honey,.22*tones[2]*sunlit).lerp(ice,.26*tones[3]*sunlit);
+    sunColor.lerp(honey,.25*tones[2]*sunlit).lerp(ice,.24*tones[3]*sunlit);
+    groundColor.lerp(ice,.38*tones[3]*(1-night));
     const hazeAmount=clamp(.93*mist+.38*rain+.48*snow,0,.95);
     const fogDensity=.00217*(1-.23*exposure(s))+mist*.015+rain*.0027+snow*.0042;
     const sunPower=T.MathUtils.lerp(a.sunPower,b.sunPower,u)*(1-.78*cover);
     const hemiPower=T.MathUtils.lerp(a.hemiPower,b.hemiPower,u)*(1+.12*cover+.34*night+.069*litPass);
     const phase=(hour-6)*Math.PI/12;
     sunDir.set(-Math.cos(phase)*.72,Math.max(.19,Math.sin(phase)*.92),-.81+Math.sin(phase)*.18).normalize().lerp(moon,night).normalize();
-    return {...state,night,bow:rainbow,clock:t%100000+wind*2,haze:hazeAmount,fogDensity,
+    return {...state,tones,night,bow:rainbow,clock:t%100000+wind*2,haze:hazeAmount,fogDensity,
       zenith,horizon,lit,shade,sunColor,hemiColor,groundColor,hazeColor,sunDir,sunPower,hemiPower};
   };
 }
@@ -225,9 +232,10 @@ gl_FragColor=vec4(col,1.);
     bird.userData={i,x:r()*21,y:r()*4,z:r()*13};wings.push(pair);birds.add(bird);
   }
   scene.add(birds);
-  return (hour:number,t:number,s:number,camera:T.PerspectiveCamera,subject:T.Vector3,{weather='auto',quality=1,mark=s}={})=>{
+  return (hour:number,t:number,s:number,camera:T.PerspectiveCamera,subject:T.Vector3,
+    {weather='auto',quality=1,mark=s,season,elapsed=t}:{weather?:string;quality?:number;mark?:number;season?:Season;elapsed?:number}={})=>{
     if(![0,1,2].includes(quality))quality=1;
-    const state=atmosphere(hour,t,mark,weather),{night,rain,snow}=state;
+    const state=atmosphere(hour,t,mark,weather,season,elapsed),{night,rain,snow}=state;
     sun.color.copy(state.sunColor);sun.intensity=state.sunPower;
     hemi.color.copy(state.hemiColor);hemi.groundColor.copy(state.groundColor);hemi.intensity=state.hemiPower;
     fog.color.copy(state.hazeColor);fog.density=state.fogDensity;

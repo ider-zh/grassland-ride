@@ -1,6 +1,6 @@
 import {arcAt,arcOf,gate,circuitLength,placeRoad,cornerSpeed,projectRoad,setRoad,type Leg} from './circuit.js';
 import {guide,type Assist} from './guidance.js';
-import {bells,branchReach,crest} from './ridgeline.js';
+import {bells,branchReach,crest,startFlags,crossFlags,flagGates,ribbonLane,overlook} from './ridgeline.js';
 import {routeX,terrain,passable,finish,isWet,branchLane} from './route.js';
 import {fastRun,type Sprint} from './sprint.js';
 
@@ -9,17 +9,20 @@ export const rates=[0,1.65,3.75,7.4,fastRun];
 // The title and first playable stretch share this piece of clear verge.
 // Match position, tangent and curvature at both ends, independent of speed.
 const vergeEnd=9;
-function line(s:number,chimes:boolean,verge:boolean){
-  if(!verge)return routeX(s)+(chimes?branchLane(s):0);
+function line(s:number,chimes:boolean,verge:boolean,vista=false){
+  if(!verge)return routeX(s)+(chimes?branchLane(s)+(vista?ribbonLane(s):0):0);
   const u=Math.min(1,Math.max(0,s/vergeEnd));
   return routeX(s)-2*(1-u*u*u*(10+u*(6*u-15)));
 }
-const tangent=(s:number,chimes:boolean,verge:boolean)=>-Math.atan(line(s+.5,chimes,verge)-line(s-.5,chimes,verge));
+const tangent=(s:number,chimes:boolean,verge:boolean,vista=false)=>-Math.atan(line(s+.5,chimes,verge,vista)-line(s-.5,chimes,verge,vista));
 export const angleDelta=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a));
-export function startAt(s=0,speed=0,via?:'chimes'|'verge'){
-  const chimes=via==='chimes'&&s>=crest.at&&s<bells.station+branchReach;
+export function startAt(s=0,speed=0,via?:'chimes'|'verge'|'flags'|'overlook'){
+  const vista=via==='overlook'&&s>=crest.at&&s<overlook.end;
+  const chimes=via==='chimes'&&s>=crest.at&&s<bells.station+branchReach||vista;
   const verge=via==='verge'&&s>=0&&s<vergeEnd;
-  const p={leg:'valley' as Leg,along:s,offset:line(s,chimes,verge)-routeX(s),lap:0,x:line(s,chimes,verge),s,chimes,verge,yaw:tangent(s,chimes,verge),speed,turn:0,
+  const flags=via==='flags'&&s>=crest.at&&s<flagGates[0].s?startFlags():undefined;
+  const x=line(s,chimes,verge,vista);
+  const p={flags,overlook:vista,viewed:false,leg:'valley' as Leg,along:s,offset:x-routeX(s),lap:0,x,s,chimes,verge,yaw:tangent(s,chimes,verge,vista),speed,turn:0,
     assist:'none' as Assist,leap:0,manual:false,auto:true,blocked:false};
   if(s>=finish)placeRoad(p,arcAt(s));
   return p;
@@ -65,7 +68,9 @@ function turningSpeed(p:PathState,steer:number,v:number){
 }
 export function travel(p:PathState,dt:number,gait:number,steer:number,film:boolean,sprint?:Sprint){
   if(!dt)return 0;
-  if(steer){p.auto=false;p.chimes=false;p.verge=false;}
+  const gateInput=p.flags?steer:0;
+  if(p.flags)steer=0;
+  if(steer){p.auto=false;p.chimes=false;p.overlook=false;p.verge=false;}
   if(sprint?.active&&(gait!==3||film||p.blocked))sprint.cancel();
   const {x,s,yaw}=p;
   const slope=gradient(x,s,yaw);
@@ -88,13 +93,20 @@ export function travel(p:PathState,dt:number,gait:number,steer:number,film:boole
   if(p.auto){
     let beyond=step
     if(p.leg==='valley'){
-      const forward=Math.cos(tangent(s,p.chimes,p.verge))
+      const forward=Math.cos(p.flags?p.yaw:tangent(s,p.chimes,p.verge,p.overlook))
       const toFire=(finish-s)/forward
       beyond=step-toFire
       p.s=Math.min(finish,s+forward*step)
       if(p.s>=bells.station+branchReach)p.chimes=false
       if(p.s>=vergeEnd)p.verge=false
-      p.x=line(p.s,p.chimes,p.verge);p.yaw=tangent(p.s,p.chimes,p.verge)
+      if(p.s>=overlook.end)p.overlook=false
+      p.x=line(p.s,p.chimes,p.verge,p.overlook);p.yaw=tangent(p.s,p.chimes,p.verge,p.overlook)
+      if(p.flags){
+        crossFlags(p.flags,s,p.s,gateInput)
+        p.x+=p.flags.lane
+        p.yaw=-Math.atan(routeX(p.s+.5)-routeX(p.s-.5)+p.flags.slope)
+        if(p.s>flagGates[2].s+34)p.flags=undefined
+      }
       p.along=p.s;p.offset=p.x-routeX(p.s)
     }
     if(beyond>=0){

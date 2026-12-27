@@ -96,7 +96,7 @@ export function createPost(device:GPUDevice,format:GPUTextureFormat){
     camera.position.toArray(frame,68);frame[71]=t;
     frame[75]=0;
     if(params.mistColor){
-      mist.update(horse?.position.x??camera.position.x,s,t,quality,conditions(params.mark??s,params.weather).mist);
+      mist.update(horse?.position.x??camera.position.x,s,t,quality,params.lighting?.mist??conditions(params.mark??s,params.weather,params.elapsed??t,params.season).mist);
       const {bankCount,bankFade,radius,banks}=mist.uniforms;
       params.mistColor.toArray(frame,72);frame[75]=bankCount.value;
       for(let i=0;i<bankCount.value;i++){

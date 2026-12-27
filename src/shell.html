@@ -62,7 +62,11 @@ body:has(#wardrobe:not([hidden])) :is(footer,#info,#touch){display:none}
 <button id="focus">鬃毛特写 · J</button><div id="actions"><button id="greet">致意 · F</button><button id="pat">拍颈 · G</button><button id="done">返回骑行</button></div>
 </aside>
 <div id="trail"><button data-page="map" id="location"></button><b id="guide"></b></div><div id="sign"></div>
+<aside id="encounter" role="status" hidden><b></b><span></span></aside>
+<div id="ridgeChoices">
+<button id="outingAct" hidden></button>
 <button id="ridgeFork" hidden aria-pressed="false"></button>
+</div>
 <div id="hearth" hidden><button id="stoke">添柴 · E</button><button id="whistle">唤犬 · L</button><button id="dawn">歇至天明 · N</button></div>
 <div id="tools"><button id="lens">随行</button><button id="photo">摄影</button><button data-page="map">行记</button></div>
 <nav><button id="castBtn" title="选择坐骑和骑手（B）" aria-label="选择坐骑和骑手" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 21c1-5 5-6 6-10l-7 4-3-3 5-7 1-4 4 3c8 1 9 10 9 17zM7 9l2-1m4-4 4 5 1 6"/></svg><span id="castName"></span></button><button id="mode" title="接管或观看序章（C）">接管骑行</button><button id="clean" title="隐藏界面（H 或双击恢复）" aria-label="隐藏界面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="timeBtn" title="跳到下一时段（T）" aria-label="跳到下一时段"><span id="時">清晨</span><span id="clock">07:20</span></button>
@@ -97,6 +101,13 @@ body:has(#wardrobe:not([hidden])) :is(footer,#info,#touch){display:none}
       <button id="ridgeFilm" title="风铃小径 · 60 秒跟拍">山脊跟拍</button>
       <button id="playFilm">序章短片</button>
     </div>
+    <div id="outings" aria-label="沿途奇遇"><span>沿途奇遇</span>
+      <button id="watchBirds">浅滩寻鸟</button>
+      <button id="rideFlags">山脊穿旗</button>
+      <button id="rideBells">风铃寻景</button>
+      <button id="lambTrail">营火寻羊</button>
+      <button id="wildRide">野马同行</button>
+    </div>
     <svg id="atlas" viewBox="0 0 760 226" role="img" aria-label="十三章路线图，翻越双角峰后接回雪岭之门"></svg>
     <p id="nextStop"></p>
     <div id="waypoints"></div>
@@ -110,23 +121,29 @@ body:has(#wardrobe:not([hidden])) :is(footer,#info,#touch){display:none}
       <label>渲染器<select id="backend"><option value="auto">自动</option><option value="webgpu">WebGPU</option><option value="webgl2">WebGL 2</option></select></label>
       <label>画质<select id="tier"><option value="-1">自动</option><option value="0">流畅</option><option value="1">均衡</option><option value="2">精致</option></select></label>
       <label>时钟<select id="cycle"><option value="day">30 分钟一天</option><option value="fixed">固定时间</option><option value="real">本地时间</option><option value="story">跟随章节</option></select></label>
-      <label>天气<select id="climate"><option value="auto">随地形变化</option><option value="sun">晴朗</option><option value="breeze">劲风</option><option value="cloud">多云</option><option value="mist">山雾</option><option value="rain">阵雨</option><option value="clear">雨后</option><option value="snow">细雪</option></select></label>
+      <label>天气<select id="climate"><option value="dynamic">动态云雨</option><option value="auto">随地形变化</option><option value="sun">晴朗</option><option value="breeze">劲风</option><option value="cloud">多云</option><option value="mist">山雾</option><option value="rain">阵雨</option><option value="clear">雨后</option><option value="snow">细雪</option></select></label>
+      <label>季节<select id="season"></select></label>
       <label>当前时刻<input id="sunTime" type="range" min="0" max="23.95" step=".05"></label>
       <label>辉光<input id="bloom" type="range" min="0" max="1" step=".05" value=".35"></label>
       <label>运动模糊<input id="blur" type="range" min="0" max="1" step=".05" value="1"></label>
       <label>冲刺时拓宽视野、降低跟随视角<input type="checkbox" id="sprintFov" checked></label>
       <label title="戴上耳机，滚轮拉远镜头，听蹄声渐远">空间音效<input type="checkbox" id="listen"></label><label>旅途配乐<input type="checkbox" id="music"></label>
     </div>
+    <p id="forecast" role="status"></p>
     <p id="graphics"></p>
     <div id="diagnostics" hidden><button id="metricsFile">保存本机骑行性能记录</button><p>含浏览器信息、帧间隔、触控与转屏次数。文件仅保留在本机。</p></div><button id="switchBackend" hidden>重新加载并结束本次骑行</button><div class="row"><button id="defaults">恢复预设</button><button id="apply" class="primary">完成</button></div>
   </section>
-  <section data-panel="help" hidden><h2>策马入山</h2><div id="helpList"></div>
+  <section data-panel="help" hidden><h2>策马入山</h2>
+    <p>打开「旅程 → 沿途奇遇」，可直达浅滩、旗门、风铃小径、营火或野马群。也可沿路遇见它们，随时继续前行。想看四季更替，去「设置」中选「四季流转」。</p>
+    <div id="helpList"></div>
     <p>封面按 Tab 可在行记里选择「冲刺试骑」，从花海快跑起步。骑行中点按 Shift 或左下的羽毛，快跑时再按 W 也可冲刺。每次用一片羽毛。「续冲」亮起后再按一次，下一段会重新发力。按 S 收回快跑，羽毛逐片恢复。行装中可查看各匹马的冲刺能力。</p>
     <p>启程时自动沿路前行。转向后保持自由骑行。按 R 回到主路并开启自动循路。连续减速至驻足，马儿会低头吃草或在浅滩喝水。双击画面可恢复隐藏的界面。</p></section>
 </article></section>
 <section id="studio" hidden>
   <h2>定格山风</h2>
   <p>拖动环视，滚轮推拉。用方向键或 WASD 平移，Q / E 升降。隐藏面板后双击画面恢复。</p>
+  <button id="trackBird" hidden>对焦水鸟</button>
+  <output id="subject" hidden></output>
   <label>镜头<input type="range" id="focal" min="16" max="85"></label>
   <label>景深<input type="range" id="dof" min="0" max="1" step=".02" value=".45"></label>
   <label>焦点<input type="range" id="focusAt" min=".5" max="45" step=".05"></label>

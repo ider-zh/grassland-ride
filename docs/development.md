@@ -22,8 +22,14 @@ npm run test:engines
 node --import tsx tools/ride-times.js
 npm run test:circuit
 npm run test:fresh
+npm run test:outings
+OUTING=touch npm run test:outings
 npm run verify:evidence
 ```
+
+`npm run test:outings` 默认在断网单文件中验证五处奇遇、照片题注、夜间时段、动态天气和四季取色。用 `OUTING=birds`、`ridge`、`camp`、`horses` 或 `seasons` 单独选择一组。另用 `OUTING=touch` 检查 390 × 844 与 844 × 390 两种触屏布局。可指定 `CHROME`、`PROOFS` 和 `RIDE_URL`。在本机托管 `dist/` 后，运行 `RENDERER=webgpu RIDE_URL=http://127.0.0.1:4173/ npm run test:outings` 可校验 WebGPU。默认浏览器参数请求软件渲染，测试会核对实际后端。
+
+开发服务器用 `/shell.html?scene=birds`，成品网页用 `/?scene=birds`。完整的五个参数见[沿途奇遇](riding-guide.md#沿途奇遇)。
 
 `npm run test:fresh` 使用临时 Chromium 配置验证新启程、旧数据隔离、暂停、短按接管、偏好和刷新。默认使用断网单文件。指定 `RIDE_URL=http://127.0.0.1:4173/` 测本地 Web，配合 `RENDERER=webgpu` 核实后端。设置 `PROOFS` 指定截图目录，`LIVE=1` 观察 30 秒实时骑行，`FORD=1` 按 60 Hz 从牧场慢步到浅滩，不切场景。另有 `npm run test:passage` 检查近景、启程与越石，`npm run test:summit` 检查穿营、登顶、涉水、跨圈和摄影。
 
@@ -50,7 +56,8 @@ npm run verify:evidence
 | strands、locks、tail、mane | 多段毛束、弯曲和长度约束、相邻束牵连及碰撞 |
 | cast、behavior、rider、rider-face、regalia、tack | 角色与装备、表情、手臂和缰绳 |
 | sky、climate、weather、sightline、range-shadow、bloom、ssao、exposure、mist | 昼夜、天气、遮挡、近远投影和后处理 |
-| life、flock、herds、camp | 动物与营地位置、鸟群起飞时间 |
+| life、flock、herds、shepherd、camp | 野生动物、放牧与营地互动、鸟群起降 |
+| nature、seasons | 水鸟入镜与遮挡判定、四季插值与植被颜色 |
 | sound、audio/、samples | 镜头听者、距离衰减、地形遮挡、环境声、配乐与落蹄时序 |
 | ride、lenses、director、panorama、ridge-tour | 游戏循环、镜头和三段实机演出 |
 | journal、atlas、studio、postcards | 行记、地图、摄影和本地相册 |

@@ -73,3 +73,19 @@ test('reset clears the particle queue and replays identical seeded leaf and spra
   assert.equal(geometry.drawRange.count,0);
   assert.deepEqual(sequence(),first);
 });
+
+test('spring petals, autumn leaves and kicked-up frost share a bounded, repeatable particle pool',()=>{
+  const scene=new T.Scene(),air=createTrailAir(scene),geometry=scene.children[0].geometry
+  const feet=Array.from({length:4},()=>({sole:new T.Vector3(0,2,-86),stance:true}))
+  function run(tones){
+    air.reset()
+    for(let i=0;i<240;i++)air(1/60,i/60,86,0,feet,0,tones,.7)
+    assert.ok(geometry.drawRange.count<=180*6)
+    return [...geometry.attributes.color.array.slice(0,geometry.drawRange.count*3)]
+  }
+  const blossoms=run([1,0,0,0]),leaves=run([0,0,1,0])
+  assert.ok(blossoms.length>0&&leaves.length>0)
+  assert.ok(blossoms.some((v,i)=>v!==leaves[i]))
+  assert.deepEqual(blossoms,run([1,0,0,0]))
+  assert.equal(scene.children.length,1)
+})

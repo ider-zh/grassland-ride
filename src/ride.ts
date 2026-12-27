@@ -2,10 +2,12 @@ import {journal,toast,save} from './journal.js';
 import {preloadCast} from './actor-assets.js'
 import {createStage} from './stage.js'
 import {conditions} from './sky.js'
+import {seasonName,seasonAt} from './seasons.js'
 import {soundStep,type RideSound} from './audio/timeline.js'
 import {listenerPose,soundscape} from './sound.js';
-import {createRig,lenses,orbitEye,leaveCover,clearTrail} from './lenses.js';
+import {createRig,lenses,orbitEye,leaveCover,clearTrail,shepherdView} from './lenses.js';
 import {createStudio} from './studio.js';
+import {wildlifeStudio} from './nature.js';
 import * as T from 'three';
 import {ground} from './land.js';
 import {horses,riders,loadCast,saveCast} from './cast.js';
@@ -19,8 +21,8 @@ import {sprintHud} from './sprint-hud.js'
 import {diagnostics,geometryPayload} from './diagnostics.js'
 import {bindControls} from './controls.js'
 import {nearCamp,campfire} from './camp.js'
-import {chapters,chapterAt,storyHour,isWet,passable,finish,landmarks,nearbyLandmark,routeX,hoofGround} from './route.js';
-import {crest,forkOpen} from './ridgeline.js';
+import {chapters,chapterAt,storyHour,isWet,passable,finish,landmarks,fords,nearbyLandmark,routeX,hoofGround} from './route.js';
+import {crest,forkOpen,startFlags,flagGates,overlook} from './ridgeline.js';
 import {composeTour,stops} from './panorama.js';
 import {compose,shots} from './director.js';
 import {ridgeGait,ridgeShots,saluteAt} from './ridge-tour.js';
@@ -30,7 +32,7 @@ import type {Photo,RidePose} from './model.js'
 import type {Horse,Rider} from './cast.js'
 import {FrameBudget,fixedClock} from './runtime.js'
 interface Entry {
-  x?:number;yaw?:number;gait:number;speed?:number;chimes?:boolean
+  x?:number;yaw?:number;gait:number;speed?:number;chimes?:boolean;flags?:boolean
   trail?:ReturnType<typeof positionOf>
 }
 interface ArrivalView {angle?:number;elevation?:number;distance?:number;tall?:boolean;lens?:number}
@@ -77,10 +79,12 @@ async function run(){
   const wardrobe=byId('wardrobe');
   const intro=byId('start'),rig=createRig();
   let departure:ReturnType<typeof leaveCover>|null=null;
+  let escortView=false;
   let opening=!capture&&!params.has('film')&&(!params.has('inspect')||params.has('cover')),lensId=0;
   let quality=1,density=1,chapter=-1,bannerUntil=0,muted=false;
   const backend=renderer.backend;
-  const book=journal({read:()=>({opening,mark:milepost(path),lap:path.lap,meters,hour,quality,backend}),capture,
+  let elapsed=0;
+  const book=journal({read:()=>({opening,elapsed,mark:milepost(path),lap:path.lap,meters,hour,quality,backend}),capture,
     jump:i=>startChapter(chapters[i]),visit(index){
       if(index===landmarks.length+1){visitSummit();return;}
       const site=landmarks[index]
@@ -96,12 +100,12 @@ async function run(){
   const settings=book.settings;
   const budget=new FrameBudget();
   const studio=createStudio(canvas,camera,renderer,details=>render(details),()=>{mute(false);cut=true;lastW=0;resize();render();},resize,
-    (eye,focus)=>mount.clearCamera(eye,focus));
+    (eye,focus)=>mount.clearCamera(eye,focus),wildlifeStudio(scene,mount.root,()=>life.sources().birds));
   function mute(flag:boolean){
     muted=flag;controls.clear();sound.gains(flag||paused||opening);
   }
   function setLens(id:number){
-    departure=null;
+    departure=null;escortView=false;
     lensId=id;byId('lens').textContent=lenses[id];cut=true;camReady=false;
   }
   byId('lens').onclick=()=>{
@@ -138,8 +142,12 @@ async function run(){
   const hearth=byId('hearth')
   let lastSite:string|undefined,lastFork:string|undefined
   function canVisit(){return !opening&&!film&&!paused&&nearCamp(path.x,s)}
-  byId('stoke').onclick=()=>{if(canVisit()){camp.stoke(t);toast('添了一捧松枝，火光亮了起来')}}
-  byId('whistle').onclick=()=>{if(canVisit()){life.callDog(t);toast('牧犬正朝你跑来')}}
+  byId('stoke').onclick=()=>{if(canVisit()){camp.stoke(t);encounters()}}
+  byId('whistle').onclick=()=>{
+    if(!canVisit())return;
+    life.callDog(t);escortView=true;
+    toast(life.lamb().phase==='idle'?'牧犬正朝你跑来':'跟着牧犬走，拖动可接管镜头');
+  }
   byId('dawn').onclick=()=>{
     if(!canVisit())return
     changeGait(-1);settings.cycle='day'
@@ -147,21 +155,116 @@ async function run(){
     skipHours=(30.5-hour)%24;dayBlend=2.5;toast('在火边歇息至晨光初现')
   }
   const fork=byId('ridgeFork')
-  function canChoose(){return !film&&!opening&&!paused&&wardrobe.hidden&&path.auto&&path.leg==='valley'&&forkOpen(s)}
+  function canChoose(){return !film&&!opening&&!paused&&wardrobe.hidden&&path.auto&&!path.flags&&path.leg==='valley'&&forkOpen(s)}
   fork.onclick=()=>{
     if(!canChoose())return
     path.chimes=!path.chimes
     trailHud()
   }
+  const outingAct=byId('outingAct');
+  function nearHerd(){
+    return s>=2890&&s<4060&&Math.abs(path.offset)<4.4&&!!life.sources().horse;
+  }
+  function nightFord(){
+    return (hour<=5||hour>=20.6)&&speed<=2.05&&
+      fords.some(z=>Math.abs(z-s)<25&&Math.hypot(path.x-routeX(z),s-z)<25);
+  }
+  function invite(){
+    mount.salute(t);
+    if(opening||film)return;
+    const {sheep,deer}=life.sources(),animal=sheep??deer;
+    if(nearHerd())life.wave(t);
+    else if(animal&&s<8000&&speed<2.1&&hour>5&&hour<20.6&&Math.hypot(animal.x-path.x,animal.z+s)<14){
+      life.wave(t);toast(deer?'林鹿抬起头，循声望来':'羊群看见了你，等一等它们');
+    }
+  }
+  function offered(){
+    if(film||opening||paused||!wardrobe.hidden||path.leg!=='valley')return '';
+    if(nearHerd()){
+      const run=life.company();
+      if(run.invited<=run.left&&t-run.left>=3&&speed<10.55&&
+          (s<3050||s>3430&&s<3550||s>3860||t-run.left<11))return '挥手同行 · F';
+    }
+    if(nightFord())return '切换时段 · T';
+    if(!path.auto)return '';
+    if(!path.flags&&!path.chimes&&s>=crest.at&&s<5958)return '穿旗 · E';
+    if(path.chimes&&!path.overlook&&s>=6038&&s<6086)return '循青绸去望峰台 · E';
+    return '';
+  }
+  outingAct.onclick=()=>{
+    if(!offered())return;
+    if(nearHerd())invite();
+    else if(nightFord())byId('timeBtn').click();
+    else if(path.chimes)path.overlook=true;
+    else path.flags=startFlags();
+    trailHud();
+  };
+  const encounter=byId('encounter');
+  const title=encounter.querySelector('b')!,line=encounter.querySelector('span')!;
+  function show(element:HTMLElement,visible:boolean){
+    if(element.hidden===visible)element.hidden=!visible;
+  }
+  function hint(name='',action=''){
+    show(encounter,!!name);
+    if(title.textContent!==name)title.textContent=name;
+    if(line.textContent!==action)line.textContent=action;
+  }
+  function encounters(){
+    if(film||opening||paused)return hint();
+    if(s>2860&&s<4120){
+      const group=life.company();
+      if(t-group.left<3)return hint('马群散开','回到长坡，放缓到奔跑后可再次挥手');
+      if(group.invited>group.left){
+        if(group.joined>=group.invited)return hint('与野马并肩','留意两侧的栗马和小马驹　·　P 摄影');
+        const remaining=Math.ceil(4-group.steady);
+        return hint('云影马群',speed<4.35?'按 W 提速至奔跑':speed>9.6?'按 S 放慢至奔跑':'保持奔跑　·　'+remaining+' 秒');
+      }
+    }
+    if(s>8368&&s<8445){
+      const lamb=life.lamb(),story=camp.story(t);
+      if(lamb.phase==='home'&&t-lamb.arrived<9)return hint('小羊归栏','两串铃声在灯下碰到了一起。');
+      if(lamb.phase==='greet'||lamb.phase==='search')return hint('牧犬带路','前方有只落单的羊羔，跟上牧犬慢慢走');
+      if(lamb.phase==='wait'||lamb.phase==='walk'){
+        if(speed>2.55)return hint('羊羔受惊','按 S 减到慢步，等它跟上');
+        if(s>lamb.s+5&&lamb.next<4)return hint('羊羔在身后','慢步靠近小羊，沿路送往双灯羊圈');
+        return hint('护送羊羔',lamb.next===4?'最后几步，牧犬会领它进圈':'沿路慢步，送小羊到左侧双灯羊圈');
+      }
+      if(canVisit()&&story)return hint('炉边夜话 · E 续听',story);
+      if(canVisit()&&speed<2.5&&lamb.phase==='idle')return hint('围炉歇脚','添柴听故事，唤犬寻回走失的小羊');
+    }
+    if(path.flags){
+      const {hits,next,lastHit}=path.flags,gate=flagGates[next];
+      if(!gate)return hint(hits===3?'三旗迎风':'穿过 '+hits+' 道旗门','继续沿主脊骑行，或在行记里再试一次');
+      const side=gate.side<0?'左 · A':'右 · D';
+      const count=next?(lastHit?'穿过一门':'擦肩而过')+'　'+hits+' / 3':'山脊穿旗';
+      return hint(count,side+'　点按换道　·　R 退出');
+    }
+    if(path.overlook)return path.viewed?hint('望峰台 · 云隙双峰','按 P 取景，W 出发回到风铃小径'):
+      hint('风铃小径 · 望峰台','沿青绸绕过石堆，到台前自动驻足');
+    if(nightFord())return hint('浅滩 · 夜栖','水鸟天亮后回来，可切换时段到清晨');
+    const birds=life.sources().birds;
+    const bird=birds?.find(b=>b.activity&&Math.hypot(b.x-path.x,b.z+s)<29);
+    if(bird){
+      if(bird.activity==='landing')return hint('浅滩 · 归鸟','稍等片刻，水鸟正在落回水面');
+      if(bird.activity==='flight')return hint('浅滩 · 惊飞','按 P 定格白翼，试试对焦水鸟');
+      if(bird.activity==='feeding')return hint('浅滩 · 觅食','按 P 摄影，选择「对焦水鸟」');
+      return hint('浅滩 · 候鸟','按 S 收缰等一等，或加速惊起鸟群');
+    }
+    hint();
+  }
   function trailHud(){
+    encounters();
     if(!film&&!opening)updateSprint(sprint,speed,gait);
-    fork.hidden=!canChoose()
+    const action=offered();
+    show(outingAct,!!action);
+    if(action&&action!==outingAct.textContent)outingAct.textContent=action;
+    show(fork,canChoose())
     if(!fork.hidden){
-      fork.setAttribute('aria-pressed',String(path.chimes))
+      if(fork.getAttribute('aria-pressed')!==String(path.chimes))fork.setAttribute('aria-pressed',String(path.chimes))
       const label=path.chimes?'改走主脊　Q':'走风铃小径　Q'
       if(fork.textContent!==label)fork.textContent=label
     }
-    hearth.hidden=!canVisit()
+    show(hearth,canVisit())
     if(film||opening){byId('sign').classList.remove('visible');return;}
     const mark=milepost(path),index=chapterAt(mark);
     if(chapter!==index){
@@ -185,8 +288,8 @@ async function run(){
     const site=nearbyLandmark(path.x,s)
     if(site&&site.id!==lastSite)showChapter(site.name,site.detail)
     lastSite=site?.id
-    if(t>bannerUntil)byId('sign').classList.remove('visible');
-    const guide=path.assist==='return'?'自主归路':path.assist==='skirt'?'绕行':path.assist==='leap'?'跃过矮石':
+    if(t>bannerUntil||path.flags||life.lamb().phase!=='idle'&&s>8380&&s<8430)byId('sign').classList.remove('visible');
+    const guide=path.flags?'山脊穿旗':path.assist==='return'?'自主归路':path.assist==='skirt'?'绕行':path.assist==='leap'?'跃过矮石':
       path.blocked?'松开方向键寻找出路':path.chimes?'风铃小径':path.auto?'自动循路':'自由骑行';
     if(byId('guide').textContent!==guide)byId('guide').textContent=guide;
   }
@@ -202,14 +305,14 @@ async function run(){
     if(tall){height=-.095;zoom=vista?9:8.4}
     setLens(lens);
     returnAngle=dayBlend=steerLean=0;
-    path=startAt(k,point?.speed,point?.chimes?'chimes':undefined);
+    path=startAt(k,point?.speed,point?.chimes?'chimes':point?.flags?'flags':undefined);
     if(point?.x!==undefined&&!point.chimes){
       Object.assign(path,point.trail??{offset:point.x-routeX(k)},{x:point.x,yaw:point.yaw??0,auto:false});
     }
     sprint=new Sprint(horse);
     if(k===crest.at&&!point){height=.212;zoom=8.65;orbit=-.69}
     if(nearbyLandmark(path.x,k)?.id==='chimes'&&path.chimes){height=.14;zoom=8.8}
-    s=path.s;t=meters=0;
+    s=path.s;t=meters=elapsed=0;
     hour=settings.cycle==='fixed'?settings.hour:h;
     chapter=-1;speed=path.speed;
     changeGait(point?.gait??(k===crest.at||k>=finish?2:0));
@@ -221,7 +324,7 @@ async function run(){
     intro.inert=false;
     for(const animation of intro.getAnimations())animation.cancel();
     sound.gains(true);path=startAt(0,0,'verge');
-    chapter=-1;speed=s=meters=t=steerLean=returnAngle=dayBlend=0;hour=settings.cycle==='fixed'?settings.hour:7.33;
+    chapter=-1;speed=s=meters=t=elapsed=steerLean=returnAngle=dayBlend=0;hour=settings.cycle==='fixed'?settings.hour:7.33;
     sprint=new Sprint(horse);changeGait(-1);restartMount(horse,rider);world(0);render();
   }
   function startRide(){
@@ -265,6 +368,18 @@ async function run(){
   function coverAction(id:string,action:()=>void){
     byId(id).onclick=()=>{book.close();action();};
   }
+  function watchBirds(){
+    depart(195,8.15,{gait:-1},{angle:-.18,elevation:.24,distance:6.2});
+  }
+  function rideFlags(){depart(5950,18,{gait:2,speed:6,flags:true},{angle:-.09,elevation:.235,distance:7.2})}
+  function rideBells(){depart(6050,18.25,{gait:1,speed:3.75,chimes:true},{angle:-.38,elevation:.175,distance:7.7})}
+  coverAction('watchBirds',watchBirds);
+  coverAction('rideFlags',rideFlags);
+  coverAction('rideBells',rideBells);
+  function lambTrail(){depart(8392,21.4,{gait:-1},{angle:.285,elevation:.205,distance:7.65})}
+  coverAction('lambTrail',lambTrail);
+  function wildRide(){depart(2940,12.5,{gait:2,speed:7.4},{angle:-.24,elevation:.195,distance:8.15})}
+  coverAction('wildRide',wildRide);
   coverAction('trySprint',()=>sprintTrial(true));
   function startFilm(program:Film){
     manual();toggleFilm(program);
@@ -288,10 +403,10 @@ async function run(){
     stage.prepare(s,path.x);
     const {x,yaw}=path,y=ground(x,s),pitch=Math.atan(gradient(x,s,yaw));
     mount.root.position.set(x,y,0);mount.root.rotation.set(pitch,yaw,0,'YXZ');
-    const water=isWet(y,s,x),mark=milepost(path),climate=conditions(mark,settings.weather);
+    const water=isWet(y,s,x),mark=milepost(path),climate=conditions(mark,settings.weather,elapsed,settings.season);
     const leap=path.leap;
     const impacts=mount.update(t,dt,speed,steerLean,s,leap?ground:hoofGround,{water,wind:climate.wind,rest:gait===-1&&speed<.08&&Math.abs(path.turn)<.08,spur:sprint.cue,pressure:sprint.pressure,leap});
-    stage.step(dt,t,s,speed,hour,density,mount.feet,water,mount.stride.cue,climate)
+    stage.step(dt,t,s,speed,hour,density,mount.feet,water,mount.stride.cue,climate,seasonAt(settings.season,elapsed))
     return {feet:mount.feet,mark,water,x,hour,impacts,speed,s,t,yaw,spur:sprint.cue,sources:life.sources(),...climate};
 
   }
@@ -347,7 +462,7 @@ async function run(){
   byId('done').onclick=()=>wardrobeOpen(false);
   byId('focus').onclick=focusHair;
   byId('pat').onclick=()=>mount.pat(t);
-  byId('greet').onclick=()=>mount.salute(t);
+  byId('greet').onclick=invite;
   function manual(){
     if(!film)return;
     film=false;chapter=-1;document.body.classList.remove('film');
@@ -358,9 +473,10 @@ async function run(){
     byId('chapter').textContent='自由骑行';
   }
   function steerNow(){
+    if(path.flags)return;
     manual();
     path.manual=true;
-    path.auto=path.verge=path.chimes=false;
+    path.auto=path.verge=path.chimes=path.overlook=false;
     trailHud();
   }
   function changeGait(next:number){
@@ -393,7 +509,7 @@ async function run(){
   function toggleFilm(program:Film='prologue'){
     if(film){manual();return;}
     stage.reset();sound.reset();opening=false;intro.hidden=true;film=program;ticks();
-    wardrobeOpen(false);setLens(0);shot=-1;returnAngle=0;t=meters=lane=steerLean=dayBlend=skipHours=0;
+    wardrobeOpen(false);setLens(0);shot=-1;returnAngle=0;t=meters=elapsed=lane=steerLean=dayBlend=skipHours=0;
     const ridge=program==='ridge';
     sprint=new Sprint(horse);
     path=ridge?startAt(crest.at,0,'chimes'):startAt(0,1.65);
@@ -439,9 +555,9 @@ async function run(){
     restartMount(horse,rider,mount.snapshot());world(0);render();
   }
   const controls=bindControls(canvas,{studio,book,paused:()=>paused,opening:()=>opening,
-    manual:steerNow,gait:setGait,orbitStart(){departure=null;vista=0;manual();if(lensId)setLens(0)},
+    manual:steerNow,gait:setGait,orbitStart(){departure=null;escortView=false;vista=0;manual();if(lensId)setLens(0)},
     orbit(dx,dy){orbit-=dx*.006;height=clamp(height+dy*.003,-.13,.74)},
-    zoom(step){zoom=clamp(zoom+step*.35,3.1,9)},key:shortcut})
+    zoom(step){escortView=false;zoom=clamp(zoom+step*.35,3.1,9)},key:shortcut})
   function shortcut(code:string){
     if(code==='Space'){setPause(!paused);return;}if(code==='KeyM')audio();if(paused)return;
     if(code==='KeyP')byId('photo').click();
@@ -452,7 +568,7 @@ async function run(){
     if(code==='Escape'){if(!wardrobe.hidden||detail)wardrobeOpen(false);document.body.classList.remove('clean');}
     if(code==='Digit1')swap(horses[(horses.indexOf(horse)+1)%horses.length],rider);
     if(code==='Digit2')swap(horse,riders[(riders.indexOf(rider)+1)%riders.length]);
-    if(code==='KeyF')mount.salute(t);
+    if(code==='KeyF')invite();
     if(code==='KeyG')mount.pat(t);
     if(code==='KeyJ')focusHair();
     if(code==='KeyH')byId('clean').click();
@@ -462,7 +578,10 @@ async function run(){
     if(['KeyS','ArrowDown'].includes(code))setGait(-1);
     if(code==='KeyT'){manual();nextTime();}
     if(code==='KeyQ'&&canChoose())fork.click()
-    if(code==='KeyE')byId('stoke').click()
+    if(code==='KeyE'){
+      if(canVisit())byId('stoke').click()
+      else if(!nearHerd()&&!nightFord())outingAct.click()
+    }
     if(code==='KeyL')byId('whistle').click()
     if(code==='KeyN')byId('dawn').click()
   }
@@ -477,6 +596,7 @@ async function run(){
   }
   function world(dt:number){
     t+=dt;
+    if(!opening)elapsed+=dt;
     if(film){
       if(film==='ridge'){
         const goal=ridgeGait(t-dt);
@@ -502,6 +622,13 @@ async function run(){
     const previousX=path.x,previousS=path.s;
     travel(path,dt,gait,steer,film==='tour'||film==='prologue',sprint);
     s=path.s;speed=path.speed;lane=path.offset;
+    if(path.overlook&&!path.viewed&&s>=overlook.at-speed*.32){
+      path.viewed=true;changeGait(-1);
+      if(lensId===0&&wardrobe.hidden){
+        orbit=-Math.atan2(summit.x-path.x,summit.s-s)-path.yaw;
+        height=-.036;zoom=7.8;
+      }
+    }
     const {x,yaw}=path,y=ground(x,s);
     // Only count real motion. Chapter cuts and the nominal 14.8 → 5.32
     // milepost change are never part of the measured distance.
@@ -561,6 +688,7 @@ async function run(){
       camera.fov=vertical?53:38;camera.updateProjectionMatrix();
     }else{
       const rigView=rig(lensId,eye,aim,head,mount,camera,s,t,settings.sprintFov?speed:0);
+      if(escortView&&!lensId&&!detail&&wardrobe.hidden) shepherdView(eye,aim,mount.root.position,s,t,life.lamb(),camera.aspect);
       const lens=detail?33:rigView.lens+10*vista;
       if(lensId&&rigView.cut){cut=true;camReady=false;}
       if(!camReady||departure)camera.fov=lens;
@@ -588,14 +716,19 @@ async function run(){
   function render(photo:Photo|null=null){
     if(lost)return
     const weather=settings.weather;
-    const options={quality,weather,mark:milepost(path),bloom:quality||settings.tier===0||photo?settings.bloom:0,blur:settings.blur,...photo};
+    const options={quality,weather,season:settings.season,elapsed,mark:milepost(path),bloom:quality||settings.tier===0||photo?settings.bloom:0,blur:settings.blur,...photo};
     const lighting=photo?.hour??hour;
     mount.drawHair()
-    stage.render(s,t,lighting,photo?0:speed,density,options,cut);cut=false;
+    stage.render(s,t,lighting,photo?0:speed,density,options,cut,path.flags);cut=false;
 
   }
   card.hidden=true;changeGait(0);setQuality();resize();sound.music(settings.music);
   if(quickRoute==='ridge-film')startFilm('ridge');
+  else if(quickRoute==='birds')watchBirds();
+  else if(quickRoute==='flags')rideFlags();
+  else if(quickRoute==='ribbons')rideBells();
+  else if(quickRoute==='lamb')lambTrail();
+  else if(quickRoute==='herd')wildRide();
   else if(quickRoute==='sprint')sprintTrial(params.get('view')==='side');
   else if(freeTrial)fieldTrial();
   else if(quickRoute==='lookout')visitSummit();
@@ -640,7 +773,8 @@ async function run(){
     requestAnimationFrame(draw);
   }
   if(params.has('inspect')){
-    Object.assign(window,{rideInspect:{state:()=>({film:!!film,tour:film==='tour',ridgeFilm:film==='ridge',opening,chapter:chapterAt(milepost(path)),mark:milepost(path),quality,lensId,photo:studio.active,weather:settings.weather,shot,path,meters,s,lane,speed,gait,hour,t,paused,orbit,
+    Object.assign(window,{rideInspect:{state:()=>({film:!!film,tour:film==='tour',ridgeFilm:film==='ridge',opening,chapter:chapterAt(milepost(path)),mark:milepost(path),quality,lensId,photo:studio.active,weather:settings.weather,
+      season:settings.season,seasonName:seasonName(settings.season,elapsed),sky:conditions(milepost(path),settings.weather,elapsed,settings.season),shot,path,meters,s,lane,speed,gait,hour,t,paused,orbit,
       sprint:{...sprint.snapshot(),active:sprint.active,charges:sprint.charges,refill:sprint.refill,canLink:sprint.canLink},
       objects:scene.children.length,backend,textures:renderer.inspect().textures,programs:renderer.inspect().programs,geometries:renderer.inspect().geometries}),
       snapshot:()=>({t,s,hour,x:path.x,yaw:path.yaw,head,pose:mount.snapshot(),horse:horse.id,rider:rider.id,

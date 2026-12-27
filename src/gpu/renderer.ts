@@ -120,7 +120,8 @@ function renderWorld(device:GPUDevice,context:GPUCanvasContext,passes:ReturnType
   return {backend:'WebGPU',software,reset,
     getPixelRatio:()=>ratio,getSize:target=>target.set(width,height),
     setPixelRatio(r){ratio=r;resize()},setSize(w,h){width=w;height=h;resize()},
-    contact(t,speed,feet,distance){
+    contact(t,speed,feet,distance,birds){
+      if(birds)for(const {dip} of birds)if(dip)frame.set([dip.x,dip.s,t,.38],156+4*(index++%10))
       if(t-previous>=.18){frame.set([horse.position.x,distance,t,1],196+4*(stamp++%16));previous=t}
       for(const {impact,sole} of feet)if(impact&&isWet(sole.y,-sole.z,sole.x)){
         frame.set([sole.x,-sole.z,t,Math.min(.95,.34+speed*.105)],156+4*(index++%10))
@@ -130,7 +131,8 @@ function renderWorld(device:GPUDevice,context:GPUCanvasContext,passes:ReturnType
       const quality=options.quality??1
       cascades=quality+1
       wet=visibleWater(camera,s)
-      const a=options.lighting??atmosphere(hour,t,options.mark??s,options.weather)
+      const a=options.lighting??atmosphere(hour,t,options.mark??s,options.weather,options.season,options.elapsed??t)
+      frame.set(a.tones,260)
       frame[99]=t;a.sunDir.toArray(frame,100);frame[103]=a.sunPower
       a.zenith.toArray(frame,104);frame[107]=a.night;a.horizon.toArray(frame,108);frame[111]=a.cloud
       a.lit.toArray(frame,112);frame[115]=a.bow;a.shade.toArray(frame,116);frame[119]=a.haze

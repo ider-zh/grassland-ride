@@ -16,6 +16,9 @@ export interface BirdSource extends SoundPoint {
   // The whole flock flushes together, staggered visually over a few ticks.
   lift:number|null
   airborne?:boolean
+  activity?:'alert'|'feeding'|'flight'|'landing'
+  size?:number
+  dip?:{x:number;s:number}
 }
 export type AnimalKind='bird'|'horse'|'dog'|'sheep'|'deer'
 export type WorldSounds=Partial<Record<AnimalKind,SoundPoint>>&{birds?:readonly BirdSource[]}

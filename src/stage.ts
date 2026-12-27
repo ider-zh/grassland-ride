@@ -9,13 +9,16 @@ import {createLife} from './life.js'
 import {createCamp} from './camp.js'
 import type {Surface} from './model.js'
 import type {Foot} from './stride.js'
+import type {SeasonMix} from './seasons.js'
+import type {Flags} from './ridgeline.js'
+import type {BirdSource} from './audio/listener.js'
 
 export interface Renderer extends Surface {
   backend:string
   software:boolean
   reset():void
   draw(s:number,t:number,speed:number,hour:number,options:ShutterOptions,cut:boolean):void
-  contact(t:number,speed:number,feet:Foot[],distance:number):void
+  contact(t:number,speed:number,feet:Foot[],distance:number,birds?:readonly BirdSource[]):void
   inspect():{geometries:number;[key:string]:unknown}
   dispose():void
 }
@@ -69,19 +72,20 @@ export async function createStage(canvas:HTMLCanvasElement,horse:T.Group){
   const requested=new URLSearchParams(location.search).get('renderer')
   const gpu=requested==='webgl2'?null:await tryGPU(canvas,scene,camera,horse,requested==='webgpu')
   const renderer=gpu??webgl(canvas,scene,camera,horse)
-  const step=(dt:number,t:number,s:number,speed:number,hour:number,density:number,feet:Foot[],water:boolean,cue:number,climate:ReturnType<typeof conditions>)=>{
+  const step=(dt:number,t:number,s:number,speed:number,hour:number,density:number,feet:Foot[],water:boolean,cue:number,climate:ReturnType<typeof conditions>,tones:SeasonMix)=>{
     shadow(horse,water)
-    renderer.contact(t,speed,feet,s);air(dt,t,s,speed,feet,horse.position.x)
+    air(dt,t,s,speed,feet,horse.position.x,tones,climate.wind)
     dust.step(t,s,speed,feet,{yaw:horse.rotation.y,cue,water,rain:climate.rain,snow:climate.snow,hour})
     land.prepare(s,horse.position.x,t)
-    life(t,s,horse.position.x,hour,density,speed)
+    life(t,s,horse.position.x,hour,density,speed,Math.max(tones[3],climate.snow))
+    renderer.contact(t,speed,feet,s,life.sources().birds)
   }
-  function render(s:number,t:number,hour:number,speed:number,density:number,options:ShutterOptions,cut:boolean){
+  function render(s:number,t:number,hour:number,speed:number,density:number,options:ShutterOptions,cut:boolean,flags?:Flags){
     dust.draw(camera)
-    const {rain,wind}=conditions(options.mark??s,options.weather)
-    land(s,t,density,horse.position.x,rain,wind,hour)
+    const {rain,wind}=conditions(options.mark??s,options.weather,options.elapsed??t,options.season)
+    land(s,t,density,horse.position.x,rain,wind,hour,options.season,options.elapsed??t)
     const lighting=sky(hour,t,s,camera,horse.position,options)
-    camp(s,t,horse.position.x);renderer.draw(s,t,speed,hour,{...options,lighting},cut)
+    camp(s,t,horse.position.x,flags);renderer.draw(s,t,speed,hour,{...options,lighting},cut)
   }
   function reset(){land.reset();air.reset();dust.reset();renderer.reset();life.restore();camp.restore()}
   function dispose(){

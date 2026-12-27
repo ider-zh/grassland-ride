@@ -1,6 +1,6 @@
 {
   "name": "snowline-meadows",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "Snowline Meadows, a browser horseback riding game with a 13-chapter trail and a 9.6 km mountain loop.",
   "homepage": "https://grassland-ride.9992099.xyz/",
@@ -15,7 +15,8 @@
     "build": "npm run check && vite build && node tools/standalone.mjs && node tools/verify-assets.mjs",
     "test:audio": "node --import tsx --test tests/spatial.test.js && node tests/sound.browser.cjs && node tests/spatial.browser.cjs",
     "test:fresh": "node tests/fresh.browser.cjs",
-    "test:browser": "npm run test:fresh && node tools/test-cast.cjs && node tools/test-journey.cjs && npm run test:ridge && npm run test:sprint && npm run test:passage && npm run test:summit",
+    "test:outings": "node tests/outings.browser.cjs",
+    "test:browser": "npm run test:fresh && npm run test:outings && node tools/test-cast.cjs && node tools/test-journey.cjs && npm run test:ridge && npm run test:sprint && npm run test:passage && npm run test:summit",
     "test:summit": "node tests/summit.browser.cjs",
     "test:circuit": "node tools/test-circuit.cjs",
     "verify:evidence": "node tools/verify-assets.mjs && node tools/verify-evidence.mjs",

@@ -39,3 +39,14 @@ test('wildlife stays within fixed instance budgets through chapter changes and r
   update(2,1110,routeX(1110),22,1);
   assert.ok(batches.every(m=>!m.visible));
 });
+
+test('butterflies leave the flower meadow in winter and reappear in warm weather',()=>{
+  const scene=new T.Scene(),life=createLife(scene)
+  const count=winter=>{
+    life(1,1024,routeX(1024),11,1,0,winter)
+    return scene.children.reduce((sum,batch)=>sum+batch.count,0)
+  }
+  const warm=count(0),cool=count(.5),frost=count(1)
+  assert.ok(warm>cool&&cool>frost)
+  assert.equal(count(0),warm)
+})

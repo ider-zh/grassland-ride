@@ -16,6 +16,16 @@ Start in the pasture and let your horse follow the road. Take the reins to ford 
 
 Snowline Meadows runs on [Three.js](https://threejs.org/) and TypeScript with WebGPU and WebGL 2 rendering. The offline HTML file includes the game, models and sounds. Use a desktop browser with hardware acceleration enabled. **The in-game menus are in Chinese.** Select **启程骑行** for a fresh ride from the pasture. Press **Tab** to open the journal. Reloading or returning to the title ends the ride.
 
+## 2.2 · Encounters on the trail
+
+Open **Tab → 旅程 → 沿途奇遇** to jump to any of the five encounters. You can also find them on the trail and ride straight past.
+
+- **浅滩寻鸟** — Stop by the water in daylight. Wait for the birds to feed, press **P** and choose **对焦水鸟** to photograph the ripples. Sprint to catch them taking flight.
+- **山脊穿旗** and **风铃寻景** — Press **E** on the main ridge and tap **A / D** to weave through three flag gates. For a quieter route, choose **Q** at the fork, then **E** by the teal ribbons to reach the overlook.
+- **营火寻羊** and **野马同行** — Stoke the fire with **E** and call the dog with **L**. Walk beside the lamb until it reaches the pen. On the long slope, wave with **F** and hold a canter for four seconds to ride alongside two wild horses.
+
+In **Tab → 设置**, try **动态云雨** for changing weather and **四季流转** for the eight-minute seasonal cycle. Both can be set independently.
+
 ## Ride from the ridge to the summit
 
 Click either image to start a trial ride at that location.
